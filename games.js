@@ -99,7 +99,7 @@
 
   const g = {
     current: null,
-    topicId: 'all',
+    topicId: 'age',
     difficulty: 'medium',
     timers: [],
     memory: {},
@@ -115,11 +115,30 @@
   /* ------------------------------------------------------------------
      Shared helpers
      ------------------------------------------------------------------ */
+  function getAgeMatchedTopics() {
+    const isLittle = typeof window.isLittleKidsMode === 'function' && window.isLittleKidsMode();
+    if (isLittle) {
+      return TOPICS_DATA.filter(t => t.level === 'Pre-A1');
+    }
+    const ag = typeof window.getActiveAgeGroup === 'function' ? window.getActiveAgeGroup() : null;
+    const levels = (ag && Array.isArray(ag.levels) && ag.levels.length) ? ag.levels : ['Pre-A1', 'A1'];
+    const matched = TOPICS_DATA.filter(t => levels.includes(t.level));
+    return matched.length ? matched : TOPICS_DATA.filter(t => t.level === 'Pre-A1');
+  }
+
   function getPool() {
-    const all = TOPICS_DATA.flatMap(t => t.cards.map(c => ({ ...c, topicId: t.id, topicTitleVi: t.titleVi, topicIcon: t.icon })));
-    if (g.topicId === 'all') return all;
+    const isLittle = typeof window.isLittleKidsMode === 'function' && window.isLittleKidsMode();
+    if (g.topicId === 'age' || (isLittle && g.topicId === 'all')) {
+      return getAgeMatchedTopics().flatMap(t => t.cards.map(c => ({ ...c, topicId: t.id, topicTitleVi: t.titleVi, topicIcon: t.icon, level: t.level })));
+    }
+    if (g.topicId === 'all') {
+      return TOPICS_DATA.flatMap(t => t.cards.map(c => ({ ...c, topicId: t.id, topicTitleVi: t.titleVi, topicIcon: t.icon, level: t.level })));
+    }
     const topic = TOPICS_DATA.find(t => t.id === g.topicId);
-    return topic ? topic.cards.map(c => ({ ...c, topicId: topic.id, topicTitleVi: topic.titleVi, topicIcon: topic.icon })) : all;
+    if (topic) {
+      return topic.cards.map(c => ({ ...c, topicId: topic.id, topicTitleVi: topic.titleVi, topicIcon: topic.icon, level: topic.level }));
+    }
+    return getAgeMatchedTopics().flatMap(t => t.cards.map(c => ({ ...c, topicId: t.id, topicTitleVi: t.titleVi, topicIcon: t.icon, level: t.level })));
   }
 
   function uniquePool() {
@@ -214,12 +233,36 @@
      ------------------------------------------------------------------ */
   function populateTopicSelect() {
     const select = $('game-topic-select');
-    const options = [`<option value="all">🌈 Tất cả chủ đề (${ TOPICS_DATA.reduce((s, t) => s + t.cards.length, 0) } từ)</option>`].concat(
-      TOPICS_DATA.map(t => `<option value="${ t.id }">${ t.icon } ${ t.titleVi } (${ t.cards.length })</option>`)
-    );
+    if (!select) return;
+    const isLittle = typeof window.isLittleKidsMode === 'function' && window.isLittleKidsMode();
+    const ageTopics = getAgeMatchedTopics();
+    const ageWordCount = ageTopics.reduce((s, t) => s + t.cards.length, 0);
+    const ag = typeof window.getActiveAgeGroup === 'function' ? window.getActiveAgeGroup() : null;
+    const ageLabel = isLittle
+      ? `🐣 Bé Nhỏ (Pre-A1 • ${ ageWordCount } từ dễ)`
+      : `${ ag ? (ag.icon || '🌱') : '🌱' } Hợp tuổi bé (${ ag ? ag.levels.join('–') : 'Pre-A1–A1' } • ${ ageWordCount } từ)`;
+
+    const visibleTopics = isLittle ? ageTopics : TOPICS_DATA;
+    const options = [
+      `<option value="age">${ ageLabel }</option>`
+    ];
+    if (!isLittle) {
+      options.push(`<option value="all">🌈 Tất cả 50 chủ đề (${ TOPICS_DATA.reduce((s, t) => s + t.cards.length, 0) } từ • Pre-A1–B2)</option>`);
+    }
+    visibleTopics.forEach(t => {
+      options.push(`<option value="${ t.id }">[${ t.level }] ${ t.icon } ${ t.titleVi } (${ t.cards.length })</option>`);
+    });
     select.innerHTML = options.join('');
+    if (isLittle && g.topicId !== 'age' && !ageTopics.some(t => t.id === g.topicId)) {
+      g.topicId = 'age';
+    }
     select.value = g.topicId;
   }
+
+  window.refreshGamesUI = function (resetToAge = false) {
+    if (resetToAge) g.topicId = 'age';
+    populateTopicSelect();
+  };
 
   function openGame(name) {
     if (!GAMES_META[name]) name = 'memory';
@@ -635,16 +678,14 @@
     const totalItems = cfg.sortingItems;    // 6, 8, or 10
 
     // Choose 2 or 3 distinct topics to serve as Montessori Category Baskets
-    const ag = typeof window.getActiveAgeGroup === 'function' ? window.getActiveAgeGroup() : null;
-    let topicCandidates = TOPICS_DATA;
-    if (g.topicId !== 'all') {
+    const ageFit = getAgeMatchedTopics();
+    let topicCandidates = ageFit.length >= basketCount ? shuffleArray(ageFit) : shuffleArray(TOPICS_DATA);
+    if (g.topicId !== 'all' && g.topicId !== 'age') {
       const selectedTopic = TOPICS_DATA.find(t => t.id === g.topicId);
-      const others = shuffleArray(TOPICS_DATA.filter(t => t.id !== g.topicId));
-      topicCandidates = selectedTopic ? [selectedTopic, ...others] : TOPICS_DATA;
-    } else if (ag && ag.levels && ag.levels.length > 0) {
-      const ageFit = TOPICS_DATA.filter(t => ag.levels.includes(t.level));
-      if (ageFit.length >= basketCount) topicCandidates = shuffleArray(ageFit);
-    } else {
+      const samePool = ageFit.some(t => t.id === g.topicId) ? ageFit : TOPICS_DATA;
+      const others = shuffleArray(samePool.filter(t => t.id !== g.topicId));
+      topicCandidates = selectedTopic ? [selectedTopic, ...others] : topicCandidates;
+    } else if (g.topicId === 'all' && !(typeof window.isLittleKidsMode === 'function' && window.isLittleKidsMode())) {
       topicCandidates = shuffleArray(TOPICS_DATA);
     }
 
@@ -789,7 +830,7 @@
   function startWordBuilder() {
     const cfg = DIFF_CONFIG[g.difficulty];
     const candidates = uniquePool().filter(c => /^[a-zA-Z]{3,9}$/.test(c.en.trim()));
-    const fallback = TOPICS_DATA.flatMap(t => t.cards).filter(c => /^[a-zA-Z]{3,9}$/.test(c.en.trim()));
+    const fallback = getAgeMatchedTopics().flatMap(t => t.cards).filter(c => /^[a-zA-Z]{3,9}$/.test(c.en.trim()));
     const source = candidates.length >= cfg.wbRounds ? candidates : fallback;
     const queue = shuffleArray(source).slice(0, cfg.wbRounds);
 

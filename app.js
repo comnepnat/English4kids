@@ -70,7 +70,7 @@ const state = {
   completedEpisodes: new Set(),
   completedBooks: new Set(),
   lastActivity: null,
-  activeCefrFilter: 'all',
+  activeCefrFilter: 'age',
   soundEnabled: true,
   srs: {
     cards: {},
@@ -127,7 +127,7 @@ function resetStateInMemory() {
   state.completedEpisodes = new Set();
   state.completedBooks = new Set();
   state.lastActivity = null;
-  state.activeCefrFilter = 'all';
+  state.activeCefrFilter = 'age';
   state.soundEnabled = true;
   state.srs = {
     cards: {},
@@ -228,6 +228,7 @@ window.reloadActiveProfileState = function () {
   if (typeof window.refreshSrsUI === 'function') window.refreshSrsUI();
   if (typeof window.refreshMilestonesUI === 'function') window.refreshMilestonesUI();
   if (typeof window.refreshQuestUI === 'function') window.refreshQuestUI();
+  if (typeof window.refreshGamesUI === 'function') window.refreshGamesUI(true);
   if (typeof window.refreshLittleModeUI === 'function') window.refreshLittleModeUI();
 };
 
@@ -1208,9 +1209,20 @@ function renderQuizQuestion() {
 
   document.getElementById('quiz-feedback-banner').classList.add('hidden');
 
-  // Build 4 options (1 target + 3 distractors)
-  const allCards = TOPICS_DATA.flatMap(t => t.cards);
-  const distractors = shuffleArray(allCards.filter(c => c.id !== targetCard.id)).slice(0, 3);
+  // Build 4 options (1 target + 3 distractors from the same topic/CEFR level, never B1/B2 in Pre-A1!)
+  const curTopic = getCurrentTopic();
+  const sameLevelCards = TOPICS_DATA
+    .filter(t => !curTopic || t.level === curTopic.level)
+    .flatMap(t => t.cards);
+  const preferredPool = (state.quiz.pool && state.quiz.pool.length >= 4)
+    ? state.quiz.pool
+    : (curTopic && curTopic.cards.length >= 4 ? curTopic.cards : sameLevelCards);
+  let distractors = shuffleArray(preferredPool.filter(c => c.id !== targetCard.id)).slice(0, 3);
+  if (distractors.length < 3) {
+    const usedIds = new Set([targetCard.id, ...distractors.map(c => c.id)]);
+    const extra = shuffleArray(sameLevelCards.filter(c => !usedIds.has(c.id))).slice(0, 3 - distractors.length);
+    distractors = distractors.concat(extra);
+  }
   const options = shuffleArray([targetCard, ...distractors]);
 
   const grid = document.getElementById('quiz-options-grid');
@@ -1361,7 +1373,7 @@ function bindEvents() {
   // 6 Main Content Hub buttons on Home
   document.getElementById('hub-btn-vocab').addEventListener('click', () => {
     playSoundEffect('pop');
-    openVocabHub('all');
+    openVocabHub('age');
   });
   const srsHubBtn = document.getElementById('hub-btn-srs');
   if (srsHubBtn) {
@@ -1438,14 +1450,28 @@ function bindEvents() {
     });
   });
 
-  // Quick Quiz All Topics button inside Vocabulary Library
+  // Quick Quiz button inside Vocabulary Library (respects active CEFR / age filter!)
   document.getElementById('btn-quick-quiz-all').addEventListener('click', () => {
     playSoundEffect('pop');
-    openTopicDeck(TOPICS_DATA[0].id, 'quiz');
-    const allCards = TOPICS_DATA.flatMap(t => t.cards);
+    const ag = typeof window.getActiveAgeGroup === 'function' ? window.getActiveAgeGroup() : null;
+    const isLittle = typeof window.isLittleKidsMode === 'function' && window.isLittleKidsMode();
+    let targetTopics = TOPICS_DATA;
+    let label = 'Ôn Tập Tất Cả Chủ Đề';
+    if (isLittle) {
+      targetTopics = TOPICS_DATA.filter(t => t.level === 'Pre-A1');
+      label = 'Ôn Tập Nhanh (Pre-A1 • Bé Nhỏ)';
+    } else if (state.activeCefrFilter === 'age' && ag && ag.levels) {
+      targetTopics = TOPICS_DATA.filter(t => ag.levels.includes(t.level));
+      label = `Ôn Tập Hợp Tuổi (${ ag.levels.join('–') })`;
+    } else if (state.activeCefrFilter && state.activeCefrFilter !== 'all') {
+      targetTopics = TOPICS_DATA.filter(t => t.level === state.activeCefrFilter);
+      label = `Ôn Tập Trình Độ ${ state.activeCefrFilter }`;
+    }
+    const pool = targetTopics.flatMap(t => t.cards);
+    openTopicDeck((targetTopics[0] || TOPICS_DATA[0]).id, 'quiz');
     document.getElementById('current-topic-icon').textContent = '🎮';
-    document.getElementById('current-topic-title').textContent = 'Ôn Tập Tất Cả Chủ Đề';
-    startTopicQuiz(allCards);
+    document.getElementById('current-topic-title').textContent = label;
+    startTopicQuiz(pool);
   });
 
   // Sound toggle

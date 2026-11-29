@@ -73,6 +73,10 @@
       openView('view-home');
     }
 
+    if (typeof window.refreshGamesUI === 'function') {
+      window.refreshGamesUI(true);
+    }
+
     if (isLittleMode) {
       // Gently default game difficulty to Easy for 3–5 year olds
       const easyBtn = $('btn-diff-easy');
@@ -93,6 +97,9 @@
     // Restore saved mode silently on startup
     isLittleMode = loadPreference();
     syncToggleButtonsUI();
+    if (isLittleMode && typeof window.refreshGamesUI === 'function') {
+      window.refreshGamesUI(true);
+    }
 
     $('btn-little-mode-toggle')?.addEventListener('click', toggleLittleKidsMode);
     $('btn-little-exit-mode')?.addEventListener('click', () => {
@@ -153,6 +160,7 @@
 
     $('little-btn-games')?.addEventListener('click', () => {
       if (typeof playSoundEffect === 'function') playSoundEffect('pop');
+      if (typeof window.refreshGamesUI === 'function') window.refreshGamesUI(true);
       const easyBtn = $('btn-diff-easy');
       if (easyBtn && !easyBtn.classList.contains('active')) easyBtn.click();
       if (typeof openView === 'function') openView('view-games-hub');

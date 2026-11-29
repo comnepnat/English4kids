@@ -183,6 +183,13 @@
   function getCardsForDeck(deckKey) {
     const all = window.getAllVocabCards();
     if (!deckKey || deckKey === 'all') return all;
+    if (deckKey === 'age') {
+      const isLittle = typeof window.isLittleKidsMode === 'function' && window.isLittleKidsMode();
+      if (isLittle) return all.filter(c => c.level === 'Pre-A1');
+      const ag = typeof window.getActiveAgeGroup === 'function' ? window.getActiveAgeGroup() : null;
+      const levels = (ag && Array.isArray(ag.levels) && ag.levels.length) ? ag.levels : ['Pre-A1', 'A1'];
+      return all.filter(c => levels.includes(c.level));
+    }
     if (deckKey.startsWith('topic:')) {
       const tid = deckKey.slice(6);
       return all.filter(c => c.topicId === tid);
@@ -404,15 +411,18 @@
     if (!deckList) return;
     deckList.innerHTML = '';
 
+    const ag = typeof window.getActiveAgeGroup === 'function' ? window.getActiveAgeGroup() : null;
+    const ageLevelsLabel = ag ? ag.levels.join('–') : 'Pre-A1–A1';
     const deckDefs = [
-      { key: 'all', icon: '🌈', title: 'Tổng Hợp Tất Cả Từ Vựng', sub: '50 Chủ đề • 2.500 Từ (Pre-A1 ➔ B2)', color: '#FF7A00' },
+      { key: 'age', icon: ag ? (ag.icon || '🌱') : '🌱', title: `Bộ Thẻ Hợp Tuổi Bé (${ ageLevelsLabel })`, sub: 'Gợi ý chuẩn theo lứa tuổi • Không trộn từ quá khó', color: '#10B981' },
       ...CEFR_LEVELS.map(lvl => ({
         key: lvl.id,
         icon: lvl.icon,
         title: `Bộ Thẻ ${ lvl.name } — ${ lvl.subtitle }`,
         sub: `10 Chủ đề • 500 Từ chuẩn ${ lvl.name }`,
         color: lvl.color
-      }))
+      })),
+      { key: 'all', icon: '🌈', title: 'Tổng Hợp Tất Cả Từ Vựng', sub: '50 Chủ đề • 2.500 Từ (Pre-A1 ➔ B2)', color: '#FF7A00' }
     ];
 
     deckDefs.forEach(deck => {
@@ -467,6 +477,7 @@
     srsSession.lastUndo = null;
 
     const labelMap = {
+      age: 'Bộ thẻ hợp tuổi bé',
       all: 'Tất cả 2.500 từ',
       'Pre-A1': 'Bộ thẻ Pre-A1',
       A1: 'Bộ thẻ A1',
