@@ -17,12 +17,17 @@
   function buildBackupPayload() {
     return {
       app: 'English4Kids',
-      version: 4,
+      version: 5,
       exportedAt: new Date().toISOString(),
       stars: state.stars,
       learnedIds: Array.from(state.learnedIds),
       learnedLetters: Array.from(state.learnedLetters),
+      tracedLetters: Array.from(state.tracedLetters || []),
+      spokenIds: Array.from(state.spokenIds || []),
+      writingCompleted: Array.from(state.writingCompleted || []),
       completedEpisodes: Array.from(state.completedEpisodes || []),
+      completedBooks: Array.from(state.completedBooks || []),
+      journey: state.journey || { completedSteps: {}, completedUnits: [], activeLevel: null, selectedUnitId: null },
       lastActivity: state.lastActivity || null,
       soundEnabled: state.soundEnabled,
       srs: state.srs || { cards: {}, stats: {} },
@@ -39,7 +44,7 @@
       throw new Error('File sao lưu không hợp lệ.');
     }
 
-    // If v4 multi-profile family backup is present, restore all children's profiles cleanly!
+    // If v4+ multi-profile family backup is present, restore all children's profiles cleanly!
     if (data.familyProfiles && typeof window.restoreAllProfilesBundle === 'function') {
       window.restoreAllProfilesBundle(data.familyProfiles);
       return;
@@ -48,7 +53,19 @@
     if (typeof data.stars === 'number') state.stars = data.stars;
     if (Array.isArray(data.learnedIds)) state.learnedIds = new Set(data.learnedIds);
     if (Array.isArray(data.learnedLetters)) state.learnedLetters = new Set(data.learnedLetters);
+    if (Array.isArray(data.tracedLetters)) state.tracedLetters = new Set(data.tracedLetters);
+    if (Array.isArray(data.spokenIds)) state.spokenIds = new Set(data.spokenIds);
+    if (Array.isArray(data.writingCompleted)) state.writingCompleted = new Set(data.writingCompleted);
     if (Array.isArray(data.completedEpisodes)) state.completedEpisodes = new Set(data.completedEpisodes);
+    if (Array.isArray(data.completedBooks)) state.completedBooks = new Set(data.completedBooks);
+    if (data.journey && typeof data.journey === 'object') {
+      state.journey = {
+        completedSteps: data.journey.completedSteps && typeof data.journey.completedSteps === 'object' ? data.journey.completedSteps : {},
+        completedUnits: Array.isArray(data.journey.completedUnits) ? data.journey.completedUnits : [],
+        activeLevel: data.journey.activeLevel || null,
+        selectedUnitId: data.journey.selectedUnitId || null
+      };
+    }
     if (data.lastActivity && typeof data.lastActivity === 'object') state.lastActivity = data.lastActivity;
     if (typeof data.soundEnabled === 'boolean') state.soundEnabled = data.soundEnabled;
     if (data.srs && typeof data.srs === 'object') {
@@ -76,6 +93,10 @@
     if (typeof renderRecentActivityCard === 'function') renderRecentActivityCard();
     if (typeof renderTopicsGrid === 'function') renderTopicsGrid();
     if (typeof window.refreshPhonicsUI === 'function') window.refreshPhonicsUI();
+    if (typeof window.refreshBooksUI === 'function') window.refreshBooksUI();
+    if (typeof window.refreshTalkUI === 'function') window.refreshTalkUI();
+    if (typeof window.refreshWritingUI === 'function') window.refreshWritingUI();
+    if (typeof window.refreshJourneyUI === 'function') window.refreshJourneyUI();
     if (typeof window.refreshSrsUI === 'function') window.refreshSrsUI();
     if (typeof window.refreshMilestonesUI === 'function') window.refreshMilestonesUI();
     if (typeof window.refreshStoriesUI === 'function') window.refreshStoriesUI();

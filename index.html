@@ -123,6 +123,9 @@
       </div>
     </header>
 
+    <!-- Persistent Guided Step Bar when learning a step launched from the 50-Unit Adventure Map -->
+    <div class="journey-active-bar hidden" id="journey-active-bar" role="region" aria-label="Thanh dẫn đường chặng đang học"></div>
+
     <!-- Main Dynamic Views -->
     <main class="main-stage">
       <!-- VIEW 1: CLEAN TABLET-FIRST HOME DASHBOARD -->
@@ -189,72 +192,6 @@
           </div>
         </div>
 
-        <!-- Top Dashboard Row: Continue Learning + Learning Progress -->
-        <div class="home-dashboard-grid">
-          <!-- Card A: Bài mới nhất vừa học (Continue Learning) -->
-          <div class="dash-card recent-card" id="recent-activity-card">
-            <div class="dash-card-head">
-              <span class="dash-tag recent-tag" id="home-welcome-profile">🦁 Bé 1 • 🌱 6–7 tuổi (Pre-A1–A1)</span>
-              <div class="recent-head-right">
-                <span class="cefr-pill-mini" id="current-cefr-badge">🌱 Pre-A1</span>
-                <button type="button" class="btn-switch-mini" id="btn-home-switch-profile">👨‍👩‍👧‍👦 Đổi bé</button>
-              </div>
-            </div>
-            <div class="recent-body">
-              <div class="recent-icon-box" id="recent-icon">🦁</div>
-              <div class="recent-info">
-                <h1 id="home-heading" class="recent-title">Động Vật &amp; Thú Cưng</h1>
-                <p id="recent-subtitle">Bắt đầu hành trình chinh phục từ Pre-A1 tới B2 cùng Sư Tử Leo!</p>
-              </div>
-            </div>
-            <button class="btn-continue-primary" id="btn-continue-recent" type="button">
-              ▶ Tiếp tục học ngay ➔
-            </button>
-          </div>
-
-          <!-- Card B: Tiến trình học tập (Progress Overview) -->
-          <div class="dash-card progress-card" id="progress-overview-card">
-            <div class="dash-card-head">
-              <span class="dash-tag progress-tag">📊 Tiến trình học tập</span>
-              <span class="mission-progress-text" id="daily-mission-text">0 / 10 mục tiêu hôm nay</span>
-            </div>
-            <div class="progress-bar-track">
-              <div class="progress-bar-fill" id="daily-mission-bar" style="width: 0%"></div>
-            </div>
-            <div class="progress-metrics-row cols-4">
-              <div class="metric-chip">
-                <span class="m-icon">📚</span>
-                <div>
-                  <strong id="metric-words-val">0 / 2.500</strong>
-                  <span>Từ vựng</span>
-                </div>
-              </div>
-              <div class="metric-chip">
-                <span class="m-icon">🧠</span>
-                <div>
-                  <strong id="metric-anki-val">20 thẻ mới</strong>
-                  <span>Ôn ghi nhớ</span>
-                </div>
-              </div>
-              <div class="metric-chip">
-                <span class="m-icon">🏅</span>
-                <div>
-                  <strong id="metric-milestones-val">0 / 15 mốc</strong>
-                  <span>Vượt mốc</span>
-                </div>
-              </div>
-              <div class="metric-chip">
-                <span class="m-icon">🎬</span>
-                <div>
-                  <strong id="metric-videos-val">0/24 • 0/26</strong>
-                  <span>Phim &amp; ABC</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 6 Main Content Hubs (Clean Outside Navigation - 3x2 Tablet Grid) -->
         <!-- Install-as-app banner (shown only when Chrome offers installation) -->
         <div class="install-banner hidden" id="install-banner">
           <span class="install-banner-icon" aria-hidden="true">📲</span>
@@ -263,115 +200,219 @@
           <button type="button" class="install-banner-close" id="btn-install-dismiss" aria-label="Ẩn">✕</button>
         </div>
 
-        <!-- Leo's Daily Quest + Garden + Sticker album -->
-        <div class="quest-banner" id="quest-banner">
-          <div class="quest-banner-main">
-            <div class="quest-banner-icon" id="quest-banner-icon" aria-hidden="true">🦁</div>
-            <div class="quest-banner-text">
-              <span class="quest-banner-kicker">⭐ Nhiệm vụ của Leo hôm nay</span>
-              <strong id="quest-banner-title">12 thẻ • khoảng 5 phút</strong>
-              <span id="quest-banner-sub">Ôn từ cũ và học vài từ mới bằng trò chơi!</span>
+        <!-- TOP 2-MODE SWITCHER: Guided 50-Unit Adventure Map vs Free Explore Library -->
+        <div class="home-mode-tabs" id="home-mode-tabs" role="tablist" aria-label="Chọn chế độ học trên Trang chủ">
+          <button type="button" class="home-mode-tab active" id="home-tab-journey" role="tab" aria-selected="true">
+            <span class="hmt-icon" aria-hidden="true">🗺️</span>
+            <div class="hmt-copy">
+              <strong>Lộ Trình Theo Chặng (50 Chặng)</strong>
+              <span>Dẫn đường từng bước • Đủ 4 kỹ năng Nghe – Nói – Đọc – Viết</span>
             </div>
-            <button type="button" class="quest-start-btn" id="btn-start-quest">▶ Bắt đầu</button>
+          </button>
+          <button type="button" class="home-mode-tab" id="home-tab-library" role="tab" aria-selected="false">
+            <span class="hmt-icon" aria-hidden="true">📚</span>
+            <div class="hmt-copy">
+              <strong>Thư Viện Tự Do (Tất Cả Khu)</strong>
+              <span>Kho 2.500 từ, Ôn SRS, Truyện, Phim, Trò chơi, Viết &amp; Thi vượt mốc</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- PANE 1 (DEFAULT): GUIDED 50-UNIT ADVENTURE MAP (Pre-A1 -> B2) -->
+        <div class="home-pane-journey" id="home-pane-journey">
+          <div class="journey-toast-banner hidden" id="journey-toast-banner" role="status"></div>
+          <div id="journey-placement-card"></div>
+          <div class="journey-world-bar" id="journey-world-bar" role="tablist" aria-label="5 Vùng Đất CEFR"></div>
+          <div class="journey-unit-spotlight" id="journey-unit-spotlight"></div>
+          <div class="section-title-bar compact-bar journey-world-head" id="journey-world-heading"></div>
+          <div class="journey-islands-grid" id="journey-islands-grid"></div>
+        </div>
+
+        <!-- PANE 2: FREE EXPLORE LIBRARY (All Hubs, Daily Quest, Books, Talk, CEFR Grid) -->
+        <div class="home-pane-library hidden" id="home-pane-library">
+          <!-- Top Dashboard Row: Continue Learning + Learning Progress -->
+          <div class="home-dashboard-grid">
+            <!-- Card A: Bài mới nhất vừa học (Continue Learning) -->
+            <div class="dash-card recent-card" id="recent-activity-card">
+              <div class="dash-card-head">
+                <span class="dash-tag recent-tag" id="home-welcome-profile">🦁 Bé 1 • 🌱 6–7 tuổi (Pre-A1–A1)</span>
+                <div class="recent-head-right">
+                  <span class="cefr-pill-mini" id="current-cefr-badge">🌱 Pre-A1</span>
+                  <button type="button" class="btn-switch-mini" id="btn-home-switch-profile">👨‍👩‍👧‍👦 Đổi bé</button>
+                </div>
+              </div>
+              <div class="recent-body">
+                <div class="recent-icon-box" id="recent-icon">🦁</div>
+                <div class="recent-info">
+                  <h1 id="home-heading" class="recent-title">Động Vật &amp; Thú Cưng</h1>
+                  <p id="recent-subtitle">Bắt đầu hành trình chinh phục từ Pre-A1 tới B2 cùng Sư Tử Leo!</p>
+                </div>
+              </div>
+              <button class="btn-continue-primary" id="btn-continue-recent" type="button">
+                ▶ Tiếp tục học ngay ➔
+              </button>
+            </div>
+
+            <!-- Card B: Tiến trình học tập (Progress Overview) -->
+            <div class="dash-card progress-card" id="progress-overview-card">
+              <div class="dash-card-head">
+                <span class="dash-tag progress-tag">📊 Tiến trình học tập</span>
+                <span class="mission-progress-text" id="daily-mission-text">0 / 10 mục tiêu hôm nay</span>
+              </div>
+              <div class="progress-bar-track">
+                <div class="progress-bar-fill" id="daily-mission-bar" style="width: 0%"></div>
+              </div>
+              <div class="progress-metrics-row cols-4">
+                <div class="metric-chip">
+                  <span class="m-icon">📚</span>
+                  <div>
+                    <strong id="metric-words-val">0 / 2.500</strong>
+                    <span>Từ vựng</span>
+                  </div>
+                </div>
+                <div class="metric-chip">
+                  <span class="m-icon">🧠</span>
+                  <div>
+                    <strong id="metric-anki-val">20 thẻ mới</strong>
+                    <span>Ôn ghi nhớ</span>
+                  </div>
+                </div>
+                <div class="metric-chip">
+                  <span class="m-icon">🏅</span>
+                  <div>
+                    <strong id="metric-milestones-val">0 / 15 mốc</strong>
+                    <span>Vượt mốc</span>
+                  </div>
+                </div>
+                <div class="metric-chip">
+                  <span class="m-icon">🎬</span>
+                  <div>
+                    <strong id="metric-videos-val">0/24 • 0/26</strong>
+                    <span>Phim &amp; ABC</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="quest-banner-side">
-            <div class="garden-strip" id="garden-strip" aria-label="Khu vườn của Leo tuần này"></div>
-            <button type="button" class="album-open-btn" id="btn-open-album">
-              <span aria-hidden="true">📒</span> Album sticker <strong id="album-count-pill">0</strong>
+
+          <!-- Leo's Daily Quest + Garden + Sticker album -->
+          <div class="quest-banner" id="quest-banner">
+            <div class="quest-banner-main">
+              <div class="quest-banner-icon" id="quest-banner-icon" aria-hidden="true">🦁</div>
+              <div class="quest-banner-text">
+                <span class="quest-banner-kicker">⭐ Nhiệm vụ của Leo hôm nay</span>
+                <strong id="quest-banner-title">12 thẻ • khoảng 5 phút</strong>
+                <span id="quest-banner-sub">Ôn từ cũ và học vài từ mới bằng trò chơi!</span>
+              </div>
+              <button type="button" class="quest-start-btn" id="btn-start-quest">▶ Bắt đầu</button>
+            </div>
+            <div class="quest-banner-side">
+              <div class="garden-strip" id="garden-strip" aria-label="Khu vườn của Leo tuần này"></div>
+              <button type="button" class="album-open-btn" id="btn-open-album">
+                <span aria-hidden="true">📒</span> Album sticker <strong id="album-count-pill">0</strong>
+              </button>
+            </div>
+          </div>
+
+          <div class="section-title-bar compact-bar">
+            <h2>🌟 Khám Phá Nội Dung Chính</h2>
+          </div>
+          <div class="main-hubs-grid" id="main-hubs-grid">
+            <button class="main-hub-card" id="hub-btn-vocab" type="button" style="--hub-accent:#FF7A00; --hub-border:#FFD24C; --hub-shadow:#D98A00; --hub-soft:#FFF7E0;">
+              <div class="hub-icon-wrap">📚</div>
+              <h3>Kho Từ Vựng</h3>
+              <span class="hub-sub">50 Chủ đề • 2.500 Từ</span>
+              <p>Thẻ 3D đa giác quan, Micro đọc thử &amp; bài học 3 bước Montessori</p>
+              <span class="hub-cta">Mở kho từ ➔</span>
+            </button>
+
+            <button class="main-hub-card" id="hub-btn-writing" type="button" style="--hub-accent:#EA580C; --hub-border:#FDBA74; --hub-shadow:#C2410C; --hub-soft:#FFF7ED;">
+              <div class="hub-icon-wrap">✍️</div>
+              <h3>Luyện Viết &amp; Câu</h3>
+              <span class="hub-sub">50 Mẫu câu • 3 Chế độ</span>
+              <p>Tập tô từ ngắn, Sắp xếp câu ngữ pháp &amp; Nghe viết chính tả</p>
+              <span class="hub-cta">Vào xưởng viết ➔</span>
+            </button>
+
+            <button class="main-hub-card" id="hub-btn-srs" type="button" style="--hub-accent:#059669; --hub-border:#34D399; --hub-shadow:#047857; --hub-soft:#ECFDF5;">
+              <div class="hub-icon-wrap">🧠</div>
+              <h3>Ôn Tập Ghi Nhớ</h3>
+              <span class="hub-sub" id="hub-srs-sub">🔵 20 mới • 🟢 0 cần ôn</span>
+              <p>Phương pháp lặp lại ngắt quãng thông minh giúp nhớ lâu vượt trội</p>
+              <span class="hub-cta">Ôn tập ngay ➔</span>
+            </button>
+
+            <button class="main-hub-card" id="hub-btn-milestones" type="button" style="--hub-accent:#4F46E5; --hub-border:#818CF8; --hub-shadow:#3730A3; --hub-soft:#EEF2FF;">
+              <div class="hub-icon-wrap">🏅</div>
+              <h3>Thi Vượt Mốc</h3>
+              <span class="hub-sub" id="hub-milestones-sub">16 Bài thi • Đạt 0/15 mốc</span>
+              <p>Đánh giá 4 kỹ năng &amp; kiểm tra xếp trình độ CEFR tự động</p>
+              <span class="hub-cta">Vào phòng thi ➔</span>
+            </button>
+
+            <button class="main-hub-card" id="hub-btn-stories" type="button" style="--hub-accent:#EC4899; --hub-border:#F472B6; --hub-shadow:#BE185D; --hub-soft:#FCE7F3;">
+              <div class="hub-icon-wrap">🎬</div>
+              <h3>Phim Tương Tác</h3>
+              <span class="hub-sub">24 Tập • Đa Giác Quan</span>
+              <p>Hoạt hình chạm, đếm số, phân loại Montessori, sắp xếp &amp; hội thoại</p>
+              <span class="hub-cta">Xem phim ➔</span>
+            </button>
+
+            <button class="main-hub-card" id="hub-btn-games" type="button" style="--hub-accent:#22A2F2; --hub-border:#60A5FA; --hub-shadow:#1D4ED8; --hub-soft:#E0F2FE;">
+              <div class="hub-icon-wrap">🎮</div>
+              <h3>Khu Trò Chơi</h3>
+              <span class="hub-sub">6 Trò • 3 Mức độ</span>
+              <p>Phân loại giỏ, Chữ cái rời Montessori, Ghép câu, Lật thẻ &amp; Bắt bóng</p>
+              <span class="hub-cta">Chơi ngay ➔</span>
+            </button>
+
+            <button class="main-hub-card" id="hub-btn-phonics" type="button" style="--hub-accent:#8B5CF6; --hub-border:#A78BFA; --hub-shadow:#6D28D9; --hub-soft:#F3E8FF;">
+              <div class="hub-icon-wrap">🔤</div>
+              <h3>ABC, Tập Tô &amp; Phonics</h3>
+              <span class="hub-sub">Tập tô A–Z/a–z • 8 Âm ghép</span>
+              <p>Tập tô cảm ứng có mũi tên dẫn nét, hát A–Z, ghép vần 33 từ &amp; đố vui</p>
+              <span class="hub-cta">Học &amp; Tập tô ➔</span>
             </button>
           </div>
-        </div>
 
-        <div class="section-title-bar compact-bar">
-          <h2>🌟 Khám Phá Nội Dung Chính</h2>
-        </div>
-        <div class="main-hubs-grid" id="main-hubs-grid">
-          <button class="main-hub-card" id="hub-btn-vocab" type="button" style="--hub-accent:#FF7A00; --hub-border:#FFD24C; --hub-shadow:#D98A00; --hub-soft:#FFF7E0;">
-            <div class="hub-icon-wrap">📚</div>
-            <h3>Kho Từ Vựng</h3>
-            <span class="hub-sub">50 Chủ đề • 2.500 Từ</span>
-            <p>Thẻ 3D đa giác quan &amp; bài học 3 bước Montessori (Pre-A1 ➔ B2)</p>
-            <span class="hub-cta">Mở kho từ ➔</span>
-          </button>
-
-          <button class="main-hub-card" id="hub-btn-srs" type="button" style="--hub-accent:#059669; --hub-border:#34D399; --hub-shadow:#047857; --hub-soft:#ECFDF5;">
-            <div class="hub-icon-wrap">🧠</div>
-            <h3>Ôn Tập Ghi Nhớ</h3>
-            <span class="hub-sub" id="hub-srs-sub">🔵 20 mới • 🟢 0 cần ôn</span>
-            <p>Phương pháp lặp lại ngắt quãng thông minh giúp nhớ lâu vượt trội</p>
-            <span class="hub-cta">Ôn tập ngay ➔</span>
-          </button>
-
-          <button class="main-hub-card" id="hub-btn-milestones" type="button" style="--hub-accent:#4F46E5; --hub-border:#818CF8; --hub-shadow:#3730A3; --hub-soft:#EEF2FF;">
-            <div class="hub-icon-wrap">🏅</div>
-            <h3>Thi Vượt Mốc</h3>
-            <span class="hub-sub" id="hub-milestones-sub">16 Bài thi • Đạt 0/15 mốc</span>
-            <p>Đánh giá 4 kỹ năng &amp; kiểm tra xếp trình độ CEFR tự động</p>
-            <span class="hub-cta">Vào phòng thi ➔</span>
-          </button>
-
-          <button class="main-hub-card" id="hub-btn-stories" type="button" style="--hub-accent:#EC4899; --hub-border:#F472B6; --hub-shadow:#BE185D; --hub-soft:#FCE7F3;">
-            <div class="hub-icon-wrap">🎬</div>
-            <h3>Phim Tương Tác</h3>
-            <span class="hub-sub">24 Tập • Đa Giác Quan</span>
-            <p>Hoạt hình chạm, đếm số, phân loại Montessori, sắp xếp &amp; hội thoại</p>
-            <span class="hub-cta">Xem phim ➔</span>
-          </button>
-
-          <button class="main-hub-card" id="hub-btn-games" type="button" style="--hub-accent:#22A2F2; --hub-border:#60A5FA; --hub-shadow:#1D4ED8; --hub-soft:#E0F2FE;">
-            <div class="hub-icon-wrap">🎮</div>
-            <h3>Khu Trò Chơi</h3>
-            <span class="hub-sub">6 Trò • 3 Mức độ</span>
-            <p>Phân loại giỏ, Chữ cái rời Montessori, Ghép câu, Lật thẻ &amp; Bắt bóng</p>
-            <span class="hub-cta">Chơi ngay ➔</span>
-          </button>
-
-          <button class="main-hub-card" id="hub-btn-phonics" type="button" style="--hub-accent:#8B5CF6; --hub-border:#A78BFA; --hub-shadow:#6D28D9; --hub-soft:#F3E8FF;">
-            <div class="hub-icon-wrap">🔤</div>
-            <h3>ABC, Tập Tô &amp; Phonics</h3>
-            <span class="hub-sub">Tập tô A–Z/a–z • 8 Âm ghép</span>
-            <p>Tập tô cảm ứng có mũi tên dẫn nét, hát A–Z, ghép vần 33 từ &amp; đố vui</p>
-            <span class="hub-cta">Học &amp; Tập tô ➔</span>
-          </button>
-        </div>
-
-        <!-- Featured Illustrated Read & Listen Storybooks Shelf -->
-        <div class="home-books-shelf" id="home-books-shelf">
-          <div class="section-title-bar compact-bar books-shelf-head">
-            <div>
-              <h2>📖 Truyện Tranh Đọc Sáng Đèn &amp; Luyện Đọc</h2>
-              <span class="books-shelf-sub" id="home-books-sub">16 truyện tranh • Karaoke sáng đèn từng từ &amp; Micro bé đọc lại</span>
+          <!-- Featured Illustrated Read & Listen Storybooks Shelf -->
+          <div class="home-books-shelf" id="home-books-shelf">
+            <div class="section-title-bar compact-bar books-shelf-head">
+              <div>
+                <h2>📖 Truyện Tranh Đọc Sáng Đèn &amp; Luyện Đọc</h2>
+                <span class="books-shelf-sub" id="home-books-sub">16 truyện tranh • Karaoke sáng đèn từng từ &amp; Micro bé đọc lại</span>
+              </div>
+              <button type="button" class="btn-secondary-pill" id="btn-home-open-books">📚 Xem cả 16 truyện ➔</button>
             </div>
-            <button type="button" class="btn-secondary-pill" id="btn-home-open-books">📚 Xem cả 16 truyện ➔</button>
-          </div>
-          <div class="home-books-grid" id="home-books-grid">
-            <!-- Populated dynamically by books.js -->
-          </div>
-        </div>
-
-        <!-- Interactive Speaking & Roleplay Studio Banner -->
-        <div class="home-talk-banner" id="home-talk-banner">
-          <div class="htb-left">
-            <img class="htb-mascot" src="assets/art/painted_leo.webp" alt="Sư tử Leo" loading="lazy" decoding="async" draggable="false" />
-            <div class="htb-copy">
-              <span class="htb-kicker">🎙️ LUYỆN NÓI &amp; GIAO TIẾP TIẾNG ANH</span>
-              <h2>Trò Chuyện Tương Tác Cùng Leo &amp; Bạn Bè</h2>
-              <p id="home-talk-sub">8 tình huống nhập vai miễn phí + Micro nói thật &amp; AI Gemini (tùy chọn)</p>
+            <div class="home-books-grid" id="home-books-grid">
+              <!-- Populated dynamically by books.js -->
             </div>
           </div>
-          <div class="htb-actions">
-            <button type="button" class="btn-action-mastered" id="btn-home-open-talk">🎭 Nhập vai miễn phí ➔</button>
-            <button type="button" class="btn-secondary-pill" id="btn-home-open-talk-ai">✨ Chat AI tự do</button>
-          </div>
-        </div>
 
-        <!-- CEFR Level Progression Path: Pre-A1 -> A1 -> A2 -> B1 -> B2 -->
-        <div class="section-title-bar compact-bar cefr-title-bar">
-          <h2>📈 Lộ Trình Trình Độ (Pre-A1 ➔ B1, B2)</h2>
-          <button type="button" class="btn-secondary-pill" id="btn-cefr-open-milestones">🏅 Thi Vượt Mốc ➔</button>
-        </div>
-        <div class="cefr-path-grid" id="cefr-path-grid">
-          <!-- Populated dynamically by app.js with live progress & crown badges per CEFR level -->
+          <!-- Interactive Speaking & Roleplay Studio Banner -->
+          <div class="home-talk-banner" id="home-talk-banner">
+            <div class="htb-left">
+              <img class="htb-mascot" src="assets/art/painted_leo.webp" alt="Sư tử Leo" loading="lazy" decoding="async" draggable="false" />
+              <div class="htb-copy">
+                <span class="htb-kicker">🎙️ LUYỆN NÓI &amp; GIAO TIẾP TIẾNG ANH</span>
+                <h2>Trò Chuyện Tương Tác Cùng Leo &amp; Bạn Bè</h2>
+                <p id="home-talk-sub">16 tình huống nhập vai miễn phí (Pre-A1–B2) + Micro nói thật &amp; AI Gemini</p>
+              </div>
+            </div>
+            <div class="htb-actions">
+              <button type="button" class="btn-action-mastered" id="btn-home-open-talk">🎭 Nhập vai miễn phí ➔</button>
+              <button type="button" class="btn-secondary-pill" id="btn-home-open-talk-ai">✨ Chat AI tự do</button>
+            </div>
+          </div>
+
+          <!-- CEFR Level Progression Path: Pre-A1 -> A1 -> A2 -> B1 -> B2 -->
+          <div class="section-title-bar compact-bar cefr-title-bar">
+            <h2>📈 Lộ Trình Trình Độ (Pre-A1 ➔ B1, B2)</h2>
+            <button type="button" class="btn-secondary-pill" id="btn-cefr-open-milestones">🏅 Thi Vượt Mốc ➔</button>
+          </div>
+          <div class="cefr-path-grid" id="cefr-path-grid">
+            <!-- Populated dynamically by app.js with live progress & crown badges per CEFR level -->
+          </div>
         </div>
       </section>
 
@@ -522,7 +563,7 @@
         <!-- 2-Mode Switcher: Free Roleplay vs Gemini Free Tier AI -->
         <div class="talk-mode-tabs" id="talk-mode-tabs" role="tablist" aria-label="Chọn chế độ trò chuyện">
           <button type="button" class="talk-mode-tab active" data-talk-tab="roleplay" aria-pressed="true">
-            🎭 Nhập Vai Miễn Phí (8 Chủ Đề • 0đ)
+            🎭 Nhập Vai Miễn Phí (16 Chủ Đề • Pre-A1–B2)
           </button>
           <button type="button" class="talk-mode-tab" data-talk-tab="ai" aria-pressed="false">
             ✨ Chat AI Tự Do (Gemini Free Key)
@@ -531,11 +572,20 @@
 
         <!-- PANE 1: FREE ROLEPLAY MODE (No API Key Required) -->
         <div class="talk-pane" id="talk-pane-roleplay">
-          <!-- Hub Grid of 8 Roleplay Missions -->
+          <!-- Hub Grid of 16 Roleplay Missions -->
           <div id="talk-roleplay-hub">
             <p class="talk-intro-note">
               🌟 Bé chọn một tình huống bên dưới để luyện nghe – nói thật cùng <strong>Leo, Mimi, Toby và Lulu</strong>. Hỗ trợ <strong>🎙️ bấm Micro nói trực tiếp</strong>, nghe mẫu trước hoặc chạm thẻ gợi ý!
             </p>
+            <div class="cefr-filter-bar" id="talk-cefr-filter" role="group" aria-label="Lọc tình huống hội thoại theo trình độ">
+              <button class="filter-pill age-filter-pill active" data-tlevel="age" id="btn-talk-filter-age" type="button">🌱 Hợp tuổi bé</button>
+              <button class="filter-pill" data-tlevel="all" type="button">🌈 Tất cả (16)</button>
+              <button class="filter-pill" data-tlevel="Pre-A1" type="button">🌱 Pre-A1 (4)</button>
+              <button class="filter-pill" data-tlevel="A1" type="button">🌿 A1 (4)</button>
+              <button class="filter-pill" data-tlevel="A2" type="button">🌳 A2 (3)</button>
+              <button class="filter-pill" data-tlevel="B1" type="button">🚀 B1 (3)</button>
+              <button class="filter-pill" data-tlevel="B2" type="button">🏆 B2 (2)</button>
+            </div>
             <div class="talk-missions-grid" id="talk-missions-grid"></div>
           </div>
 
@@ -650,6 +700,45 @@
           <button type="button" class="qs-step-btn" data-speed-step="0.05" aria-label="Đọc nhanh hơn" title="Nhanh hơn (+0.05×)">🐇</button>
           <span class="qs-value" data-speed-badge>1.00×</span>
         </div>
+      </section>
+
+      <!-- VIEW 1H: WRITING & SENTENCE GRAMMAR STUDIO (Word Tracing, Sentence Scramble & Audio Dictation) -->
+      <section class="view-section" id="view-writing-studio" aria-label="Xưởng luyện viết và ngữ pháp câu">
+        <div class="deck-top-bar">
+          <button class="btn-back" id="btn-writing-back" type="button">
+            <span class="back-arrow">⬅</span> Trang chủ
+          </button>
+          <div class="topic-badge-header">
+            <span>✍️</span>
+            <span>Xưởng Luyện Viết &amp; Mẫu Câu Ngữ Pháp</span>
+          </div>
+          <span class="writing-progress-pill" id="writing-progress-pill">Câu 1 / 5 • ⭐ Đã viết: 0</span>
+        </div>
+
+        <div class="writing-controls-row">
+          <label class="writing-select-wrap" for="writing-topic-select">
+            <span>📚 Chủ đề luyện viết:</span>
+            <select id="writing-topic-select" class="srs-select"></select>
+          </label>
+
+          <div class="writing-mode-tabs" id="writing-mode-tabs" role="tablist" aria-label="Chọn kiểu bài luyện viết">
+            <button type="button" class="mode-tab active" data-wmode="wordtrace" aria-selected="true">
+              ✏️ Tập Tô Từ Ngắn
+            </button>
+            <button type="button" class="mode-tab" data-wmode="scramble" aria-selected="false">
+              🧩 Sắp Xếp Câu
+            </button>
+            <button type="button" class="mode-tab" data-wmode="dictation" aria-selected="false">
+              🎧✍️ Nghe &amp; Chính Tả
+            </button>
+          </div>
+        </div>
+
+        <!-- Core Sentence & Grammar Pattern Card for Selected Topic -->
+        <div class="writing-pattern-banner" id="writing-pattern-banner"></div>
+
+        <!-- Active Writing Interactive Stage -->
+        <div class="writing-stage-box" id="writing-stage-box"></div>
       </section>
 
       <!-- VIEW 1B: VOCABULARY LIBRARY (50 Topics • 2,500 Words • CEFR Filter & Search) -->
@@ -852,6 +941,9 @@
           </div>
         </div>
 
+        <!-- Core Topic Sentence & Grammar Banner -->
+        <div class="deck-pattern-banner hidden" id="deck-pattern-banner"></div>
+
         <!-- Lesson sets (10 words per lesson for 50-word topics) -->
         <div class="lesson-sets-bar" id="lesson-sets-bar" aria-label="Chọn bài học 10 từ"></div>
 
@@ -898,7 +990,12 @@
                   <button class="btn-speak-spell" id="btn-speak-spell" type="button" title="Đánh vần từng chữ cái">
                     🔤 Đánh vần
                   </button>
+                  <button class="btn-speak-mic-card" id="btn-speak-practice-card" type="button" title="Đọc thử từ này bằng Micro để chấm 1–3 sao">
+                    🎙️ Đọc thử
+                  </button>
                 </div>
+
+                <div class="card-mic-feedback hidden" id="card-mic-feedback" role="status"></div>
 
                 <div class="card-flip-hint">
                   <span>👆 Chạm vào thẻ để xem nghĩa Tiếng Việt & câu ví dụ</span>
@@ -924,9 +1021,15 @@
                   <div class="example-label">💬 Câu ví dụ giao tiếp:</div>
                   <p class="example-en" id="card-example-en">"The lion is the king of the jungle."</p>
                   <p class="example-vi" id="card-example-vi">Sư tử là chúa tể rừng xanh.</p>
-                  <button class="btn-speak-sentence" id="btn-speak-sentence" type="button">
-                    🔊 Nghe đọc cả câu
-                  </button>
+                  <div class="example-audio-row">
+                    <button class="btn-speak-sentence" id="btn-speak-sentence" type="button">
+                      🔊 Nghe đọc cả câu
+                    </button>
+                    <button class="btn-speak-mic-card is-sentence" id="btn-speak-practice-sentence" type="button">
+                      🎙️ Bé đọc cả câu
+                    </button>
+                  </div>
+                  <div class="card-mic-feedback hidden" id="card-sent-mic-feedback" role="status"></div>
                 </div>
 
                 <div class="fun-fact-box" id="card-fun-fact">
@@ -2127,6 +2230,8 @@
   <script src="milestones.js"></script>
   <script src="backup.js"></script>
   <script src="quest.js"></script>
+  <script src="writing.js"></script>
+  <script src="journey.js"></script>
   <script src="little-mode.js"></script>
   <script src="pwa.js"></script>
 </body>

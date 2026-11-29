@@ -295,6 +295,15 @@
   }
 
   window.openMiniGame = openGame;
+  window.openMiniGameForTopic = function (gameName, topicId) {
+    if (topicId) {
+      g.topicId = topicId;
+      populateTopicSelect();
+      const sel = $('game-topic-select');
+      if (sel) sel.value = topicId;
+    }
+    openGame(gameName || 'balloon');
+  };
 
   function startCurrent() {
     stopAll();

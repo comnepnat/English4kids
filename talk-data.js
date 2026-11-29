@@ -477,6 +477,462 @@ const TALK_MISSIONS = [
         fallbackReplyVi: 'Xuất sắc! Bạn đã sẵn sàng khám phá thế giới bằng tiếng Anh rồi!'
       }
     ]
+  },
+  {
+    id: 'talk_family_home',
+    level: 'Pre-A1',
+    ageHint: '3–6 tuổi',
+    mascot: 'lulu',
+    mascotName: 'Thỏ Lulu',
+    bg: 'assets/art/books/scene_cottage.webp',
+    icon: '👨‍👩‍👧‍👦',
+    accent: '#EC4899',
+    softBg: '#FCE7F3',
+    titleVi: 'Gia Đình Yêu Thương Của Bé',
+    titleEn: 'My Loving Family',
+    descVi: 'Kể cho Thỏ Lulu nghe về bố, mẹ, anh chị em và hoạt động vui ở nhà.',
+    turns: [
+      {
+        botEn: 'Welcome to my cozy cottage! Who is in your family?',
+        botVi: 'Chào mừng đến ngôi nhà nhỏ ấm áp của tớ! Gia đình bạn có những ai nào?',
+        options: [
+          { en: 'My mom, my dad, and me!', vi: 'Có mẹ, bố và tớ!', icon: '👨‍👩‍👧', keywords: ['mom', 'mother', 'dad', 'father', 'me', 'family'], replyEn: 'Aww, what a sweet and happy family!', replyVi: 'Ôi, một gia đình thật ngọt ngào và hạnh phúc!' },
+          { en: 'I have a brother and a sister!', vi: 'Tớ có anh/em trai và chị/em gái!', icon: '👫', keywords: ['brother', 'sister', 'baby', 'grandma', 'grandpa'], replyEn: 'Yay! Having siblings to play with is so much fun!', replyVi: 'Hoan hô! Có anh chị em chơi cùng vui lắm đấy!' },
+          { en: 'I live with my parents and grandparents!', vi: 'Tớ sống cùng bố mẹ và ông bà!', icon: '🏡', keywords: ['parents', 'grandma', 'grandpa', 'grandparents', 'live'], replyEn: 'How wonderful! Big families give the warmest hugs!', replyVi: 'Tuyệt quá! Đại gia đình luôn có những cái ôm ấm áp nhất!' }
+        ],
+        fallbackReplyEn: 'Your family sounds so loving and kind!',
+        fallbackReplyVi: 'Gia đình của bạn nghe thật ấm áp và yêu thương!'
+      },
+      {
+        botEn: 'What do you like doing with your mom or dad at home?',
+        botVi: 'Ở nhà bạn thích làm gì cùng bố hoặc mẹ nhất?',
+        options: [
+          { en: 'We read picture books together!', vi: 'Chúng tớ cùng đọc truyện tranh!', icon: '📖', keywords: ['read', 'book', 'books', 'story', 'stories'], replyEn: 'Bedtime stories are my favorite part of the day!', replyVi: 'Đọc truyện trước giờ ngủ là khoảnh khắc tớ thích nhất trong ngày!' },
+          { en: 'We cook yummy food in the kitchen!', vi: 'Chúng tớ nấu món ngon trong bếp!', icon: '🍳', keywords: ['cook', 'eat', 'kitchen', 'cake', 'food'], replyEn: 'Yum! Helping in the kitchen makes food taste even better!', replyVi: 'Ngon quá! Phụ giúp trong bếp làm món ăn càng ngon hơn!' },
+          { en: 'We play games and sing songs!', vi: 'Chúng tớ chơi trò chơi và hát vang!', icon: '🎶', keywords: ['play', 'game', 'games', 'sing', 'song'], replyEn: 'Haha, singing and laughing together makes a happy home!', replyVi: 'Haha, ca hát và cười đùa cùng nhau làm ngôi nhà ngập niềm vui!' }
+        ],
+        fallbackReplyEn: 'Spending time together at home is the best!',
+        fallbackReplyVi: 'Quây quần bên nhau ở nhà là tuyệt nhất!'
+      },
+      {
+        botEn: 'How do you help your family tidy up your room?',
+        botVi: 'Bạn thường giúp gia đình dọn phòng gọn gàng như thế nào?',
+        options: [
+          { en: 'I put away my toys!', vi: 'Tớ tự cất gọn đồ chơi!', icon: '🧸', keywords: ['toy', 'toys', 'put', 'box', 'clean'], replyEn: 'Good job! Putting toys in the basket is super helpful!', replyVi: 'Giỏi lắm! Cất đồ chơi vào giỏ giúp nhà cửa gọn tinh tươm!' },
+          { en: 'I make my bed every morning!', vi: 'Tớ tự gấp chăn mỗi sáng!', icon: '🛏️', keywords: ['bed', 'morning', 'fold', 'blanket'], replyEn: 'Wow, you are so independent and grown-up!', replyVi: 'Chà, bạn thật tự lập và chững chạc quá!' },
+          { en: 'I sweep the floor with Mom!', vi: 'Tớ quét nhà cùng mẹ!', icon: '🧹', keywords: ['sweep', 'floor', 'wash', 'help', 'mom'], replyEn: 'Teamwork makes the whole house sparkle!', replyVi: 'Làm việc cùng nhau giúp cả ngôi nhà sáng bóng!' }
+        ],
+        fallbackReplyEn: 'What a helpful little superstar you are!',
+        fallbackReplyVi: 'Bạn đúng là một siêu sao nhí chăm ngoan!'
+      },
+      {
+        botEn: 'What sweet words can we say to our family tonight?',
+        botVi: 'Tối nay chúng mình có thể nói câu ngọt ngào gì với gia đình nhỉ?',
+        options: [
+          { en: 'I love you, Mom and Dad!', vi: 'Con yêu bố mẹ nhiều lắm!', icon: '❤️', keywords: ['love', 'mom', 'dad', 'family'], replyEn: 'Aww, that will make them smile from ear to ear! Gold stars for you!', replyVi: 'Ôi, câu nói ấy sẽ làm bố mẹ cười tít mắt đấy! Tặng bạn sao vàng nhé!' },
+          { en: 'Good night! Sweet dreams!', vi: 'Chúc cả nhà ngủ ngon và mơ đẹp!', icon: '🌙', keywords: ['night', 'good', 'sleep', 'dream', 'dreams'], replyEn: 'Good night, sweet friend! You spoke English beautifully!', replyVi: 'Chúc ngủ ngon nhé bạn nhỏ! Bạn nói tiếng Anh hay lắm!' }
+        ],
+        fallbackReplyEn: 'So sweet! Your family will be super proud of your English!',
+        fallbackReplyVi: 'Ngọt ngào quá! Gia đình chắc chắn rất tự hào về tiếng Anh của bạn!'
+      }
+    ]
+  },
+  {
+    id: 'talk_colors_toys',
+    level: 'Pre-A1',
+    ageHint: '3–6 tuổi',
+    mascot: 'toby',
+    mascotName: 'Cáo Toby',
+    bg: 'assets/art/painted_bg_montessori.webp',
+    icon: '🧸',
+    accent: '#8B5CF6',
+    softBg: '#F3E8FF',
+    titleVi: 'Đồ Chơi & Màu Sắc Quanh Bé',
+    titleEn: 'Toys & Bright Colors',
+    descVi: 'Chọn món đồ chơi yêu thích, gọi tên màu sắc và tập đếm cùng Toby.',
+    turns: [
+      {
+        botEn: 'Look at our toy shelf! Which toy do you want to play with?',
+        botVi: 'Nhìn kệ đồ chơi của chúng mình kìa! Bạn muốn chơi món nào?',
+        options: [
+          { en: 'I want the teddy bear!', vi: 'Tớ muốn bạn gấu bông!', icon: '🧸', keywords: ['teddy', 'bear', 'doll'], replyEn: 'So soft and cuddly! This teddy bear loves hugs!', replyVi: 'Mềm mại đáng yêu quá! Bạn gấu bông này thích ôm lắm!' },
+          { en: 'Let us play with the toy car!', vi: 'Cùng chơi xe ô tô đồ chơi nhé!', icon: '🚗', keywords: ['car', 'train', 'truck', 'bus'], replyEn: 'Vroom, vroom! That fast little car is ready to race!', replyVi: 'Bíp bíp! Chiếc xe nhỏ chạy nhanh sẵn sàng đua rồi!' },
+          { en: 'I like building blocks!', vi: 'Tớ thích xếp hình khối gỗ!', icon: '🧱', keywords: ['block', 'blocks', 'puzzle', 'robot', 'ball'], replyEn: 'Awesome! Let us build a tall castle together!', replyVi: 'Tuyệt vời! Cùng xây một tòa lâu đài thật cao nhé!' }
+        ],
+        fallbackReplyEn: 'Yay! That is a super fun toy!',
+        fallbackReplyVi: 'Hoan hô! Món đồ chơi đó vui cực kỳ!'
+      },
+      {
+        botEn: 'What color is your favorite toy?',
+        botVi: 'Món đồ chơi yêu thích của bạn có màu gì thế?',
+        options: [
+          { en: 'It is bright yellow!', vi: 'Nó có màu vàng tươi!', icon: '🟡', keywords: ['yellow', 'gold', 'orange'], replyEn: 'Sunny yellow! Just like warm sunshine!', replyVi: 'Màu vàng tươi! Giống hệt ánh nắng ấm áp!' },
+          { en: 'It is blue and white!', vi: 'Nó màu xanh dương và trắng!', icon: '🔵', keywords: ['blue', 'white', 'green'], replyEn: 'Cool colors! Like white clouds in the blue sky!', replyVi: 'Màu mát mắt quá! Như mây trắng trên bầu trời xanh!' },
+          { en: 'It is red and purple!', vi: 'Nó màu đỏ và tím!', icon: '🟣', keywords: ['red', 'purple', 'pink', 'rainbow'], replyEn: 'Wow, colorful and magical like a rainbow!', replyVi: 'Chà, rực rỡ như cầu vồng vậy!' }
+        ],
+        fallbackReplyEn: 'Ooh, what a wonderful color!',
+        fallbackReplyVi: 'Ồ, màu sắc đẹp tuyệt vời!'
+      },
+      {
+        botEn: 'Can you count the balls on the rug with me? One, two...',
+        botVi: 'Bạn đếm bóng trên thảm cùng tớ nhé? Một, hai...',
+        options: [
+          { en: 'One, two, three, four!', vi: 'Một, hai, ba, bốn!', icon: '4️⃣', keywords: ['one', 'two', 'three', 'four', '4'], replyEn: 'Spot on! Four bouncy balls on the rug!', replyVi: 'Chuẩn luôn! Bốn quả bóng nảy tưng tưng trên thảm!' },
+          { en: 'Three, four, five!', vi: 'Ba, bốn, năm!', icon: '5️⃣', keywords: ['three', 'four', 'five', '5'], replyEn: 'High five! You count in English like a pro!', replyVi: 'Đập tay nào! Bạn đếm tiếng Anh siêu quá!' }
+        ],
+        fallbackReplyEn: 'Great counting! Every number sounded clear!',
+        fallbackReplyVi: 'Đếm giỏi lắm! Từng con số đều rất rõ ràng!'
+      },
+      {
+        botEn: 'Can we share our toys with Lulu too?',
+        botVi: 'Chúng mình cùng chia sẻ đồ chơi với bạn Lulu nữa nhé?',
+        options: [
+          { en: 'Yes! Sharing is fun!', vi: 'Đồng ý! Chia sẻ vui lắm!', icon: '🤗', keywords: ['yes', 'share', 'sharing', 'fun', 'sure'], replyEn: 'You have the kindest heart! Here are your shiny stars!', replyVi: 'Bạn có trái tim thật tốt bụng! Tặng bạn những ngôi sao lấp lánh!' },
+          { en: 'Here you go, Lulu! Let us play!', vi: 'Của cậu đây Lulu! Cùng chơi nào!', icon: '🌟', keywords: ['here', 'play', 'lulu', 'together'], replyEn: 'Hooray! Playing together makes everyone happy!', replyVi: 'Hoan hô! Chơi cùng nhau làm ai cũng vui vẻ!' }
+        ],
+        fallbackReplyEn: 'Thank you for sharing and speaking English so well!',
+        fallbackReplyVi: 'Cảm ơn bạn đã biết sẻ chia và nói tiếng Anh thật giỏi!'
+      }
+    ]
+  },
+  {
+    id: 'talk_morning_routine',
+    level: 'A1',
+    ageHint: '6–8 tuổi',
+    mascot: 'leo',
+    mascotName: 'Sư tử Leo',
+    bg: 'assets/art/books/scene_hills.webp',
+    icon: '☀️',
+    accent: '#F59E0B',
+    softBg: '#FEF3C7',
+    titleVi: 'Một Buổi Sáng Tự Lập',
+    titleEn: 'My Morning Routine',
+    descVi: 'Kể về giờ thức dậy, đánh răng rửa mặt, ăn sáng và chuẩn bị đi học.',
+    turns: [
+      {
+        botEn: 'Rise and shine! What time do you usually wake up in the morning?',
+        botVi: 'Dậy thôi nào! Buổi sáng bạn thường thức dậy lúc mấy giờ?',
+        options: [
+          { en: 'I wake up at six thirty.', vi: 'Tớ thức dậy lúc 6 giờ rưỡi.', icon: '⏰', keywords: ['six', '6', 'thirty', 'early', 'wake'], replyEn: 'Wow, an early bird! The morning air is so fresh at six thirty!', replyVi: 'Chà, dậy sớm thế! Không khí lúc 6 rưỡi sáng thật trong lành!' },
+          { en: 'I get up at seven o’clock.', vi: 'Tớ dậy lúc 7 giờ đúng.', icon: '🌤️', keywords: ['seven', '7', 'clock', 'get'], replyEn: 'Seven o’clock is a great time to start a bright new day!', replyVi: '7 giờ là khung giờ tuyệt đẹp để bắt đầu ngày mới!' },
+          { en: 'On weekends, I wake up at eight!', vi: 'Cuối tuần tớ dậy lúc 8 giờ!', icon: '😊', keywords: ['eight', '8', 'weekend', 'sunday'], replyEn: 'Haha, sleeping in a little on weekends feels wonderful!', replyVi: 'Haha, cuối tuần ngủ thêm một chút thật sảng khoái!' }
+        ],
+        fallbackReplyEn: 'Great! Starting the morning with energy is awesome!',
+        fallbackReplyVi: 'Tuyệt lắm! Bắt đầu buổi sáng đầy năng lượng thật thích!'
+      },
+      {
+        botEn: 'What do you do right after you get out of bed?',
+        botVi: 'Ngay sau khi bước ra khỏi giường, bạn làm gì đầu tiên?',
+        options: [
+          { en: 'I brush my teeth and wash my face.', vi: 'Tớ đánh răng và rửa mặt.', icon: '🪥', keywords: ['brush', 'teeth', 'wash', 'face'], replyEn: 'Sparkling clean teeth and a fresh face — awesome habit!', replyVi: 'Hàm răng trắng sạch và khuôn mặt tỉnh táo — thói quen xịn quá!' },
+          { en: 'I make my bed and do morning stretches.', vi: 'Tớ gấp chăn gối và tập thể dục nhẹ.', icon: '🤸', keywords: ['make', 'bed', 'stretch', 'exercise'], replyEn: 'Stretching wakes up every muscle! I love stretching my paws too!', replyVi: 'Vươn vai giúp đánh thức cơ thể! Tớ cũng thích duỗi chân lắm!' }
+        ],
+        fallbackReplyEn: 'That is a super healthy morning habit!',
+        fallbackReplyVi: 'Đó là một thói quen buổi sáng cực kỳ lành mạnh!'
+      },
+      {
+        botEn: 'Yum, breakfast time! What do you like to eat and drink for breakfast?',
+        botVi: 'Đến giờ ăn sáng rồi! Bạn thích ăn và uống gì vào bữa sáng?',
+        options: [
+          { en: 'I eat bread with eggs and drink warm milk.', vi: 'Tớ ăn bánh mì trứng và uống sữa ấm.', icon: '🥛', keywords: ['bread', 'egg', 'eggs', 'milk'], replyEn: 'Nutritious and delicious! That gives you lots of brain power!', replyVi: 'Đủ chất và ngon miệng quá! Bữa sáng ấy tiếp thêm bao nhiêu năng lượng!' },
+          { en: 'I love a warm bowl of noodles!', vi: 'Tớ thích một bát phở/mì nóng hổi!', icon: '🍜', keywords: ['noodle', 'noodles', 'pho', 'rice', 'soup'], replyEn: 'Ooh, warm noodles in the morning are unbeatable!', replyVi: 'Ồ, một bát mì/phở ấm buổi sáng thì ngon hết sảy!' },
+          { en: 'I eat cereal and fresh fruit.', vi: 'Tớ ăn ngũ cốc và trái cây tươi.', icon: '🥣', keywords: ['cereal', 'fruit', 'banana', 'apple', 'juice'], replyEn: 'Crunchy and sweet! Vitamins help you shine at school!', replyVi: 'Giòn tan và ngọt lành! Vitamin giúp bạn học thật tập trung!' }
+        ],
+        fallbackReplyEn: 'What a tasty breakfast to fuel your day!',
+        fallbackReplyVi: 'Bữa sáng ngon tuyệt để nạp năng lượng cho cả ngày!'
+      },
+      {
+        botEn: 'How do you go to school after breakfast?',
+        botVi: 'Ăn sáng xong, bạn đến trường bằng phương tiện gì?',
+        options: [
+          { en: 'My dad takes me by motorbike or car.', vi: 'Bố chở tớ bằng xe máy hoặc ô tô.', icon: '🛵', keywords: ['dad', 'mom', 'motorbike', 'car', 'bike'], replyEn: 'Put on your helmet and have a super day at school!', replyVi: 'Đội mũ bảo hiểm cẩn thận và chúc bạn một ngày đi học thật vui nhé!' },
+          { en: 'I walk or ride my bicycle to school!', vi: 'Tớ đi bộ hoặc đạp xe tới trường!', icon: '🚲', keywords: ['walk', 'bicycle', 'bus', 'foot'], replyEn: 'Healthy and eco-friendly! High five for your great English!', replyVi: 'Vừa khỏe vừa bảo vệ môi trường! Đập tay khen tiếng Anh siêu chuẩn của bạn!' }
+        ],
+        fallbackReplyEn: 'Have an amazing day at school! You earned gold stars!',
+        fallbackReplyVi: 'Chúc bạn một ngày học thật vui! Bạn nhận được sao vàng rồi!'
+      }
+    ]
+  },
+  {
+    id: 'talk_doctor_visit',
+    level: 'A1',
+    ageHint: '6–8 tuổi',
+    mascot: 'mimi',
+    mascotName: 'Bác sĩ Gấu Mimi',
+    bg: 'assets/art/books/scene_valley_green.webp',
+    icon: '🩺',
+    accent: '#14B8A6',
+    softBg: '#CCFBF1',
+    titleVi: 'Khám Sức Khỏe Cùng Bác Sĩ Mimi',
+    titleEn: 'Healthy Checkup with Dr. Mimi',
+    descVi: 'Mô tả triệu chứng cảm nhẹ và học cách giữ cơ thể khỏe mạnh.',
+    turns: [
+      {
+        botEn: 'Hello! Welcome to my friendly clinic. How are you feeling today?',
+        botVi: 'Xin chào! Chào mừng tới phòng khám thân thiện của tớ. Hôm nay bạn thấy trong người thế nào?',
+        options: [
+          { en: 'I have a little cough and a runny nose.', vi: 'Tớ hơi ho và sổ mũi một chút.', icon: '🤧', keywords: ['cough', 'nose', 'cold', 'sneeze'], replyEn: 'Oh dear, let me check! Don’t worry, you will feel better soon.', replyVi: 'Ồ, để bác sĩ kiểm tra nhé! Đừng lo, bạn sẽ nhanh khỏe lại thôi.' },
+          { en: 'My throat feels a bit sore.', vi: 'Cổ họng của tớ hơi đau rát.', icon: '🧣', keywords: ['throat', 'sore', 'hurt', 'fever', 'tired'], replyEn: 'Thank you for telling me clearly! Warm honey water will soothe your throat.', replyVi: 'Cảm ơn bạn đã mô tả rõ nhé! Nước ấm mật ong sẽ làm dịu cổ họng đấy.' },
+          { en: 'I feel healthy! I am here for a checkup.', vi: 'Tớ thấy khỏe! Tớ đến khám định kỳ thôi.', icon: '💪', keywords: ['healthy', 'good', 'strong', 'fine', 'checkup'], replyEn: 'Wonderful! Regular checkups keep strong kids growing tall!', replyVi: 'Tuyệt quá! Khám sức khỏe đều đặn giúp bạn luôn cao lớn khỏe mạnh!' }
+        ],
+        fallbackReplyEn: 'Thank you for sharing! Let us take good care of your health.',
+        fallbackReplyVi: 'Cảm ơn bạn nhé! Chúng mình cùng chăm sóc sức khỏe thật tốt nào.'
+      },
+      {
+        botEn: 'Open wide and say "Ahhh"! Did you drink enough water today?',
+        botVi: 'Há miệng to nói "Aaaa" nào! Hôm nay bạn đã uống đủ nước chưa?',
+        options: [
+          { en: 'Yes, I drank four glasses of water!', vi: 'Rồi ạ, tớ đã uống 4 cốc nước!', icon: '💧', keywords: ['yes', 'water', 'drink', 'drank', 'four', 'cup'], replyEn: 'Bravo! Drinking clean water helps your body stay strong!', replyVi: 'Giỏi quá! Uống đủ nước sạch giúp cơ thể luôn dẻo dai!' },
+          { en: 'Only a little. I will drink more warm water!', vi: 'Mới một ít thôi ạ. Tớ sẽ uống thêm nước ấm!', icon: '🍵', keywords: ['little', 'more', 'warm', 'will'], replyEn: 'Good promise! Sipping warm water all day works wonders!', replyVi: 'Hứa ngoan lắm! Uống từng ngụm nước ấm cả ngày rất tốt đấy!' }
+        ],
+        fallbackReplyEn: 'Remember to drink plenty of warm water today!',
+        fallbackReplyVi: 'Nhớ uống đầy đủ nước ấm hôm nay nhé!'
+      },
+      {
+        botEn: 'What healthy foods help our body fight germs?',
+        botVi: 'Những món ăn lành mạnh nào giúp cơ thể chúng mình tăng sức đề kháng nhỉ?',
+        options: [
+          { en: 'Oranges, apples, and green vegetables!', vi: 'Cam, táo và các loại rau xanh!', icon: '🍊', keywords: ['orange', 'oranges', 'apple', 'vegetable', 'vegetables', 'fruit'], replyEn: '100% right! Vitamin C in oranges and veggies is a superhero shield!', replyVi: 'Chuẩn 100%! Vitamin C trong cam và rau xanh là chiếc khiên siêu anh hùng!' },
+          { en: 'Warm soup, milk, and eggs!', vi: 'Súp nóng, sữa và trứng!', icon: '🍲', keywords: ['soup', 'milk', 'egg', 'eggs', 'fish'], replyEn: 'Delicious and full of protein! Doctor Mimi approves!', replyVi: 'Vừa ngon vừa giàu đạm! Bác sĩ Mimi khen ngợi 10 điểm!' }
+        ],
+        fallbackReplyEn: 'Great choice! Fresh fruits and warm meals keep us strong!',
+        fallbackReplyVi: 'Lựa chọn tuyệt vời! Trái cây tươi và bữa ăn ấm giúp cơ thể khỏe khoắn!'
+      },
+      {
+        botEn: 'Checkup finished! You are a brave patient. What will you do before eating?',
+        botVi: 'Khám xong rồi! Bạn là bệnh nhân rất dũng cảm. Trước khi ăn bạn sẽ nhớ làm gì nào?',
+        options: [
+          { en: 'I will wash my hands with soap!', vi: 'Tớ sẽ rửa tay sạch bằng xà phòng!', icon: '🧼', keywords: ['wash', 'hand', 'hands', 'soap', 'clean'], replyEn: 'Gold star answer! Clean hands keep everyone healthy and happy!', replyVi: 'Câu trả lời xứng đáng sao vàng! Đôi tay sạch giúp cả nhà luôn khỏe!' },
+          { en: 'Wash my hands and sleep early tonight!', vi: 'Rửa tay sạch và đi ngủ sớm tối nay!', icon: '🌟', keywords: ['sleep', 'early', 'rest', 'wash'], replyEn: 'Doctor Mimi gives you an A+ and shiny gold stars!', replyVi: 'Bác sĩ Mimi chấm điểm A+ và tặng bạn sao vàng lấp lánh!' }
+        ],
+        fallbackReplyEn: 'Awesome! Stay healthy and keep speaking great English!',
+        fallbackReplyVi: 'Tuyệt lắm! Luôn khỏe mạnh và nói tiếng Anh thật giỏi nhé!'
+      }
+    ]
+  },
+  {
+    id: 'talk_city_directions',
+    level: 'A2',
+    ageHint: '8–11 tuổi',
+    mascot: 'toby',
+    mascotName: 'Hướng dẫn viên Toby',
+    bg: 'assets/art/books/scene_path.webp',
+    icon: '🗺️',
+    accent: '#2563EB',
+    softBg: '#DBEAFE',
+    titleVi: 'Hỏi Đường & Khám Phá Phố Thị',
+    titleEn: 'Around the Town',
+    descVi: 'Luyện hỏi và chỉ đường lịch sự tới thư viện, công viên và hiệu sách.',
+    turns: [
+      {
+        botEn: 'Hello! I am new in town. Excuse me, where is the city library?',
+        botVi: 'Xin chào! Tớ mới tới thị trấn này. Cho tớ hỏi thăm thư viện thành phố ở đâu nhỉ?',
+        options: [
+          { en: 'Go straight ahead and turn left at the park.', vi: 'Bạn đi thẳng rồi rẽ trái ở chỗ công viên nhé.', icon: '⬅️', keywords: ['straight', 'left', 'park', 'turn', 'street'], replyEn: 'Go straight and turn left at the park — got it! Thank you!', replyVi: 'Đi thẳng rồi rẽ trái ở công viên — tớ nhớ rồi! Cảm ơn bạn!' },
+          { en: 'It is across from the school, next to the bakery.', vi: 'Nó nằm đối diện trường học, cạnh tiệm bánh.', icon: '🏫', keywords: ['across', 'next', 'school', 'bakery', 'near'], replyEn: 'Oh, right next to the bakery! That is super easy to find!', replyVi: 'Ồ, ngay cạnh tiệm bánh! Thế thì dễ tìm quá!' }
+        ],
+        fallbackReplyEn: 'Thank you for the clear directions!',
+        fallbackReplyVi: 'Cảm ơn bạn đã chỉ đường thật rõ ràng!'
+      },
+      {
+        botEn: 'Is it far from here, or can I walk there?',
+        botVi: 'Từ đây tới đó có xa không, hay tớ có thể đi bộ được?',
+        options: [
+          { en: 'It is quite close. It takes only five minutes on foot.', vi: 'Khá gần thôi. Đi bộ chỉ mất khoảng 5 phút.', icon: '🚶', keywords: ['close', 'five', 'minutes', 'walk', 'foot', 'near'], replyEn: 'Only five minutes on foot! Walking is great on a sunny day!', replyVi: 'Chỉ 5 phút đi bộ thôi à! Trời nắng đẹp đi bộ thích lắm!' },
+          { en: 'You can take bus number three for two stops.', vi: 'Bạn có thể bắt xe buýt số 3 đi 2 trạm.', icon: '🚌', keywords: ['bus', 'bike', 'far', 'stop', 'stops'], replyEn: 'Bus number three for two stops — super helpful tip!', replyVi: 'Xe buýt số 3 đi 2 trạm — mẹo hữu ích quá!' }
+        ],
+        fallbackReplyEn: 'Good to know! That makes my trip much easier!',
+        fallbackReplyVi: 'Biết vậy tiện quá! Chuyến đi của tớ dễ hơn nhiều rồi!'
+      },
+      {
+        botEn: 'What is your favorite place to visit in your neighborhood on weekends?',
+        botVi: 'Cuối tuần bạn thích ghé thăm địa điểm nào nhất trong khu phố của mình?',
+        options: [
+          { en: 'I love going to the bookstore and the park!', vi: 'Tớ rất thích tới hiệu sách và công viên!', icon: '📚', keywords: ['bookstore', 'library', 'park', 'playground'], replyEn: 'New books and green trees — what a relaxing weekend!', replyVi: 'Sách mới và hàng cây xanh — một cuối tuần thư giãn tuyệt vời!' },
+          { en: 'I enjoy visiting the science museum with my friends.', vi: 'Tớ thích đi bảo tàng khoa học cùng các bạn.', icon: '🏛️', keywords: ['museum', 'cinema', 'zoo', 'pool', 'sports', 'friends'], replyEn: 'Cool! Science museums have so many hands-on experiments!', replyVi: 'Hay quá! Bảo tàng khoa học có bao nhiêu thí nghiệm thú vị!' }
+        ],
+        fallbackReplyEn: 'Your neighborhood sounds lively and wonderful!',
+        fallbackReplyVi: 'Khu phố của bạn nghe nhộn nhịp và đáng sống quá!'
+      },
+      {
+        botEn: 'Thank you so much for being my town guide today!',
+        botVi: 'Cảm ơn bạn rất nhiều vì đã làm hướng dẫn viên cho tớ hôm nay!',
+        options: [
+          { en: 'You are welcome! Enjoy exploring our town!', vi: 'Không có gì đâu! Chúc bạn khám phá thị trấn thật vui!', icon: '🌟', keywords: ['welcome', 'enjoy', 'town', 'have', 'nice'], replyEn: 'You gave directions like a native speaker! Stars unlocked!', replyVi: 'Bạn chỉ đường tự nhiên như người bản xứ vậy! Mở khóa sao vàng!' },
+          { en: 'My pleasure! Have a great day, Toby!', vi: 'Rất vui được giúp bạn! Chúc một ngày tốt lành nhé Toby!', icon: '🦊', keywords: ['pleasure', 'great', 'day', 'bye'], replyEn: 'See you at the library soon, superstar!', replyVi: 'Hẹn gặp lại bạn ở thư viện nhé siêu sao nhỏ!' }
+        ],
+        fallbackReplyEn: 'Amazing job! Thank you, my friendly guide!',
+        fallbackReplyVi: 'Xuất sắc! Cảm ơn người bạn hướng dẫn thân thiện nhé!'
+      }
+    ]
+  },
+  {
+    id: 'talk_eco_science',
+    level: 'B1',
+    ageHint: '10–14 tuổi',
+    mascot: 'mimi',
+    mascotName: 'Nhà khoa học Mimi',
+    bg: 'assets/art/books/scene_forest.webp',
+    icon: '🌿',
+    accent: '#059669',
+    softBg: '#ECFDF5',
+    titleVi: 'Dự Án Khoa Học & Bảo Vệ Trái Đất',
+    titleEn: 'Eco-Science Project',
+    descVi: 'Thảo luận giải pháp giảm rác thải nhựa, tiết kiệm năng lượng và trồng cây.',
+    turns: [
+      {
+        botEn: 'Welcome to our Eco-Science Lab! Our school wants to reduce plastic waste. What practical idea should we try first?',
+        botVi: 'Chào mừng tới Phòng thí nghiệm Xanh! Trường mình muốn giảm rác thải nhựa. Chúng ta nên thử ý tưởng thiết thực nào trước?',
+        options: [
+          { en: 'Everyone can bring a reusable water bottle instead of plastic cups.', vi: 'Mọi người có thể mang bình nước cá nhân thay vì dùng cốc nhựa.', icon: '🍶', keywords: ['reusable', 'bottle', 'plastic', 'cup', 'water'], replyEn: 'Brilliant! One reusable bottle can replace hundreds of single-use cups every year!', replyVi: 'Xuất sắc! Một bình cá nhân có thể thay thế hàng trăm cốc nhựa dùng một lần mỗi năm!' },
+          { en: 'We should use cloth bags and set up recycling bins in each classroom.', vi: 'Chúng ta nên dùng túi vải và đặt thùng phân loại rác ở mỗi lớp.', icon: '♻️', keywords: ['recycle', 'recycling', 'bag', 'bags', 'bin', 'bins', 'sort'], replyEn: 'Smart thinking! Sorting paper, plastic, and cans makes recycling much more effective!', replyVi: 'Tư duy rất thông minh! Phân loại giấy, nhựa và lon giúp tái chế hiệu quả hơn hẳn!' }
+        ],
+        fallbackReplyEn: 'That is a very practical environmental solution!',
+        fallbackReplyVi: 'Đó là một giải pháp bảo vệ môi trường rất thiết thực!'
+      },
+      {
+        botEn: 'How can students save electricity and energy at home and at school?',
+        botVi: 'Học sinh có thể tiết kiệm điện và năng lượng ở nhà cũng như ở trường bằng cách nào?',
+        options: [
+          { en: 'We should turn off lights and fans whenever we leave a room.', vi: 'Chúng ta nên tắt đèn và quạt mỗi khi ra khỏi phòng.', icon: '💡', keywords: ['turn', 'off', 'light', 'lights', 'fan', 'save', 'energy'], replyEn: 'Simple Habits, Big Impact! Saving electricity reduces carbon emissions too.', replyVi: 'Thói quen nhỏ, tác động lớn! Tiết kiệm điện cũng giúp giảm khí thải carbon.' },
+          { en: 'We can use natural sunlight during the day and ride bicycles.', vi: 'Chúng ta có thể tận dụng ánh sáng tự nhiên ban ngày và đi xe đạp.', icon: '☀️', keywords: ['sunlight', 'natural', 'solar', 'bicycle', 'walk'], replyEn: 'Wonderful! Clean solar light and cycling keep both our planet and bodies healthy!', replyVi: 'Tuyệt vời! Ánh sáng tự nhiên và đạp xe giúp cả hành tinh lẫn cơ thể khỏe mạnh!' }
+        ],
+        fallbackReplyEn: 'Great point! Every kilowatt saved helps protect our planet.',
+        fallbackReplyVi: 'Ý kiến rất hay! Mỗi số điện tiết kiệm đều góp phần bảo vệ hành tinh.'
+      },
+      {
+        botEn: 'Why are trees and forests so important for wildlife and our climate?',
+        botVi: 'Vì sao cây xanh và rừng lại quan trọng đến vậy đối với động vật hoang dã và khí hậu?',
+        options: [
+          { en: 'Trees absorb carbon dioxide, produce oxygen, and cool the air.', vi: 'Cây hấp thụ khí CO2, tạo ra oxy và làm mát bầu không khí.', icon: '🌳', keywords: ['oxygen', 'carbon', 'air', 'cool', 'absorb', 'clean'], replyEn: 'Spoken like a true scientist! Forests are the green lungs of the Earth!', replyVi: 'Chuẩn phong thái nhà khoa học! Rừng chính là lá phổi xanh của Trái Đất!' },
+          { en: 'Forests provide shelter and food for thousands of species.', vi: 'Rừng cung cấp nơi trú ẩn và thức ăn cho hàng ngàn loài sinh vật.', icon: '🦋', keywords: ['shelter', 'home', 'animals', 'species', 'wildlife', 'food', 'habitat'], replyEn: 'Exactly! Protecting habitats keeps the entire ecosystem balanced.', replyVi: 'Chính xác! Bảo vệ môi trường sống giúp toàn bộ hệ sinh thái cân bằng.' }
+        ],
+        fallbackReplyEn: 'Spot on! Trees are essential for all living things on Earth.',
+        fallbackReplyVi: 'Chính xác! Cây xanh vô cùng thiết yếu với mọi sự sống trên Trái Đất.'
+      },
+      {
+        botEn: 'Let us create a catchy English slogan for our Green School Poster! Which one do you like?',
+        botVi: 'Hãy chọn một khẩu hiệu tiếng Anh thật ấn tượng cho áp phích Trường Học Xanh nhé!',
+        options: [
+          { en: 'Small actions today create a greener tomorrow!', vi: 'Hành động nhỏ hôm nay kiến tạo ngày mai xanh hơn!', icon: '🌍', keywords: ['small', 'action', 'actions', 'greener', 'tomorrow', 'green'], replyEn: 'Inspiring slogan! Our Eco-Science project wins first prize and gold stars!', replyVi: 'Khẩu hiệu truyền cảm hứng quá! Dự án của chúng mình xứng đáng giải Nhất và sao vàng!' },
+          { en: 'Protect nature, protect our future!', vi: 'Bảo vệ thiên nhiên là bảo vệ tương lai của chúng ta!', icon: '🌱', keywords: ['protect', 'nature', 'future', 'earth', 'planet'], replyEn: 'Short, powerful, and memorable! Bravo, young eco-leader!', replyVi: 'Ngắn gọn, mạnh mẽ và dễ nhớ! Hoan hô thủ lĩnh xanh nhí!' }
+        ],
+        fallbackReplyEn: 'Awesome slogan! Your B1 English communication is top-notch!',
+        fallbackReplyVi: 'Khẩu hiệu tuyệt lắm! Khả năng giao tiếp tiếng Anh B1 của bạn xuất sắc!'
+      }
+    ]
+  },
+  {
+    id: 'talk_debate_ai',
+    level: 'B2',
+    ageHint: '11–15+ tuổi',
+    mascot: 'toby',
+    mascotName: 'Điều phối viên Toby',
+    bg: 'assets/art/books/scene_night.webp',
+    icon: '🧠',
+    accent: '#6366F1',
+    softBg: '#EEF2FF',
+    titleVi: 'Tranh Luận: Công Nghệ & Tương Lai Học Tập',
+    titleEn: 'Debate: Technology & Learning',
+    descVi: 'Rèn tư duy phản biện B2: nêu lập luận, ưu nhược điểm của AI và cách dùng công nghệ thông minh.',
+    turns: [
+      {
+        botEn: 'Welcome to our B2 Youth Debate Forum! In your opinion, what is the biggest benefit of technology in education?',
+        botVi: 'Chào mừng tới Diễn đàn Tranh biện Trẻ B2! Theo bạn, lợi ích lớn nhất của công nghệ trong giáo dục là gì?',
+        options: [
+          { en: 'It personalizes learning so students can practice at their own pace anywhere.', vi: 'Công nghệ cá nhân hóa việc học, giúp học sinh luyện tập theo nhịp độ riêng ở bất cứ đâu.', icon: '💻', keywords: ['personalize', 'pace', 'anywhere', 'access', 'knowledge', 'interactive'], replyEn: 'Compelling argument! Personalized pacing empowers self-directed learners worldwide.', replyVi: 'Lập luận rất thuyết phục! Nhịp độ cá nhân hóa trao quyền tự chủ cho người học khắp thế giới.' },
+          { en: 'Interactive simulations make abstract science and languages much easier to grasp.', vi: 'Các mô phỏng tương tác giúp kiến thức khoa học trừu tượng và ngoại ngữ dễ hiểu hơn hẳn.', icon: '🔬', keywords: ['interactive', 'simulation', 'visual', 'understand', 'science', 'language'], replyEn: 'Well articulated! Visual experimentation bridges the gap between theory and practice.', replyVi: 'Diễn đạt sắc sảo lắm! Trực quan hóa giúp nối liền khoảng cách giữa lý thuyết và thực hành.' }
+        ],
+        fallbackReplyEn: 'Strong opening point! You expressed your perspective very clearly.',
+        fallbackReplyVi: 'Luận điểm mở đầu rất vững! Bạn trình bày góc nhìn rất mạch lạc.'
+      },
+      {
+        botEn: 'On the other hand, some educators worry that over-relying on AI might weaken critical thinking. How do you respond?',
+        botVi: 'Mặt khác, có ý kiến lo ngại việc phụ thuộc quá mức vào AI sẽ làm giảm tư duy phản biện. Bạn phản biện sao?',
+        options: [
+          { en: 'AI should serve as a supportive tutor, not a shortcut to copy answers.', vi: 'AI nên đóng vai trò gia sư hỗ trợ gợi mở, chứ không phải lối tắt để chép đáp án.', icon: '🧭', keywords: ['tutor', 'tool', 'support', 'copy', 'think', 'critical'], replyEn: 'Nuanced rebuttal! Treating AI as a thinking partner preserves intellectual curiosity.', replyVi: 'Phản biện rất tinh tế! Coi AI là người bạn đồng hành tư duy sẽ giữ vững trí tò mò học thuật.' },
+          { en: 'Students still need to verify evidence, ask deep questions, and solve problems independently.', vi: 'Học sinh vẫn cần kiểm chứng dẫn chứng, đặt câu hỏi sâu và tự giải quyết vấn đề.', icon: '⚖️', keywords: ['verify', 'evidence', 'question', 'questions', 'solve', 'independent'], replyEn: 'Spot-on analysis! Fact-checking and independent reasoning remain irreplaceable skills.', replyVi: 'Phân tích chuẩn xác! Kiểm chứng thông tin và tư duy độc lập luôn là kỹ năng không thể thay thế.' }
+        ],
+        fallbackReplyEn: 'Balanced and thoughtful counter-argument!',
+        fallbackReplyVi: 'Lập luận phản biện rất cân bằng và sâu sắc!'
+      },
+      {
+        botEn: 'Why can technology never fully replace inspiring human teachers and classmates?',
+        botVi: 'Vì sao công nghệ không bao giờ thay thế hoàn toàn được thầy cô truyền cảm hứng và bạn bè cùng lớp?',
+        options: [
+          { en: 'Because empathy, mentorship, and real teamwork come from human connection.', vi: 'Bởi sự thấu cảm, dìu dắt và tinh thần đồng đội thực thụ đến từ kết nối con người.', icon: '🤝', keywords: ['empathy', 'human', 'teamwork', 'teacher', 'connection', 'emotion', 'inspire'], replyEn: 'Beautifully stated! Empathy and shared human experiences shape character, not just grades.', replyVi: 'Câu nói tuyệt hay! Sự thấu cảm và trải nghiệm cùng nhau hun đúc nhân cách chứ không chỉ điểm số.' },
+          { en: 'Classrooms build communication confidence and lifelong friendships.', vi: 'Lớp học xây dựng sự tự tin giao tiếp và những tình bạn bền lâu.', icon: '🏫', keywords: ['confidence', 'friendship', 'friends', 'classroom', 'social', 'communicate'], replyEn: 'Absolutely! Collaborative dialogue in a real community is priceless.', replyVi: 'Hoàn toàn đồng ý! Đối thoại hợp tác trong cộng đồng thực tế là điều vô giá.' }
+        ],
+        fallbackReplyEn: 'Insightful point about the irreplaceable value of human empathy!',
+        fallbackReplyVi: 'Góc nhìn sâu sắc về giá trị không thể thay thế của sự thấu cảm con người!'
+      },
+      {
+        botEn: 'To conclude your speech, what golden rule would you propose for smart digital learners?',
+        botVi: 'Để kết lại bài hùng biện, bạn đề xuất nguyên tắc vàng nào cho người học thời đại số?',
+        options: [
+          { en: 'Use technology intentionally to create, question, and connect — never stop thinking for yourself!', vi: 'Hãy dùng công nghệ có chủ đích để sáng tạo, đặt câu hỏi và kết nối — đừng bao giờ ngừng tự tư duy!', icon: '🏆', keywords: ['create', 'question', 'think', 'intentionally', 'balance', 'smart'], replyEn: 'Standing ovation! That closing statement is B2 debate mastery! +15 Stars!', replyVi: 'Cả hội trường vỗ tay! Lời kết chuẩn đẳng cấp hùng biện B2! +15 Sao vàng!' },
+          { en: 'Balance screen time with real-world reading, sports, and meaningful conversations.', vi: 'Cân bằng thời gian màn hình với đọc sách, thể thao và những cuộc trò chuyện ý nghĩa.', icon: '🌟', keywords: ['balance', 'screen', 'real', 'read', 'sport', 'conversation'], replyEn: 'Wise, articulate, and persuasive! Congratulations, B2 Debate Champion!', replyVi: 'Sâu sắc, lưu loát và đầy thuyết phục! Chúc mừng Nhà vô địch Tranh biện B2!' }
+        ],
+        fallbackReplyEn: 'Outstanding B2 debate performance! You argued with clarity and wisdom!',
+        fallbackReplyVi: 'Phần tranh biện B2 xuất sắc! Bạn lập luận rất sáng rõ và sâu sắc!'
+      }
+    ]
+  },
+  {
+    id: 'talk_global_leader',
+    level: 'B2',
+    ageHint: '11–15+ tuổi',
+    mascot: 'leo',
+    mascotName: 'Cố vấn Lãnh đạo Leo',
+    bg: 'assets/art/books/scene_hills_wide.webp',
+    icon: '🌍',
+    accent: '#8B5CF6',
+    softBg: '#F3E8FF',
+    titleVi: 'Diễn Đàn Sáng Kiến Lãnh Đạo Trẻ',
+    titleEn: 'Young Global Leaders Pitch',
+    descVi: 'Thuyết trình dự án cộng đồng, phân công nhóm công bằng và giải quyết bất đồng tích cực (B2).',
+    turns: [
+      {
+        botEn: 'Welcome, Young Leader! You are pitching a community initiative today. Which social project would your team launch?',
+        botVi: 'Chào mừng Thủ lĩnh trẻ! Hôm nay bạn thuyết trình sáng kiến cộng đồng. Nhóm bạn muốn khởi xướng dự án nào?',
+        options: [
+          { en: 'A mobile mini-library that brings free English and science books to rural children.', vi: 'Một thư viện lưu động mang sách tiếng Anh và khoa học miễn phí tới trẻ em vùng xa.', icon: '📚', keywords: ['library', 'book', 'books', 'children', 'rural', 'education', 'read'], replyEn: 'What a transformative vision! Empowering kids through literacy creates lasting opportunity.', replyVi: 'Một tầm nhìn giàu sức lan tỏa! Trao tri thức cho trẻ em tạo nên cơ hội bền vững.' },
+          { en: 'A weekend urban garden where neighbors grow clean vegetables and compost food waste.', vi: 'Một khu vườn cộng đồng cuối tuần nơi cư dân trồng rau sạch và ủ phân hữu cơ.', icon: '🌱', keywords: ['garden', 'urban', 'green', 'food', 'community', 'tree', 'compost'], replyEn: 'Holistic and sustainable! It strengthens community bonds while promoting green living.', replyVi: 'Toàn diện và bền vững! Dự án vừa gắn kết cộng đồng vừa thúc đẩy lối sống xanh.' }
+        ],
+        fallbackReplyEn: 'Inspiring initiative! Your vision shows true leadership and empathy.',
+        fallbackReplyVi: 'Sáng kiến đầy cảm hứng! Tầm nhìn của bạn thể hiện tố chất lãnh đạo và lòng thấu cảm.'
+      },
+      {
+        botEn: 'How would you delegate tasks fairly so every team member feels valued and motivated?',
+        botVi: 'Bạn sẽ phân công công việc thế nào để mọi thành viên đều thấy được trân trọng và có động lực?',
+        options: [
+          { en: 'I would listen to each member’s strengths and match roles with their passions.', vi: 'Tớ sẽ lắng nghe thế mạnh của từng thành viên và giao vai trò khớp với đam mê của họ.', icon: '🎯', keywords: ['strength', 'strengths', 'listen', 'passion', 'role', 'roles', 'talent'], replyEn: 'Exemplary leadership! Aligning tasks with intrinsic strengths unlocks everyone’s best work.', replyVi: 'Phong thái lãnh đạo mẫu mực! Giao việc đúng sở trường khơi dậy năng lực tốt nhất của mỗi người.' },
+          { en: 'We would set clear milestones together and rotate responsibilities equitably.', vi: 'Chúng tớ sẽ cùng đặt các cột mốc rõ ràng và luân phiên trách nhiệm một cách công bằng.', icon: '⚖️', keywords: ['clear', 'milestone', 'fair', 'equitable', 'together', 'share'], replyEn: 'Transparent and equitable! Shared ownership builds deep trust across the team.', replyVi: 'Minh bạch và công bằng! Quyền làm chủ chung xây dựng niềm tin bền chặt trong nhóm.' }
+        ],
+        fallbackReplyEn: 'Great strategy! Inclusive leaders always bring out the best in others.',
+        fallbackReplyVi: 'Chiến lược tuyệt vời! Người lãnh đạo bao dung luôn khơi dậy điều tốt đẹp nhất ở đồng đội.'
+      },
+      {
+        botEn: 'Suppose two teammates strongly disagree on how to spend the budget. How would you mediate?',
+        botVi: 'Giả sử hai thành viên bất đồng gay gắt về cách phân bổ ngân sách. Bạn sẽ hòa giải thế nào?',
+        options: [
+          { en: 'I would invite both sides to present objective impact data and find a compromise.', vi: 'Tớ sẽ mời cả hai bên đưa ra số liệu tác động khách quan và tìm giải pháp dung hòa.', icon: '🤝', keywords: ['both', 'data', 'evidence', 'compromise', 'listen', 'mediate', 'calm'], replyEn: 'Calm, constructive mediation! Focusing on shared goals turns conflict into innovation.', replyVi: 'Hòa giải bình tĩnh và xây dựng! Tập trung vào mục tiêu chung biến bất đồng thành sáng tạo.' },
+          { en: 'We could test a small pilot of each idea first before committing the full budget.', vi: 'Chúng tớ có thể thử nghiệm quy mô nhỏ từng ý tưởng trước khi quyết định toàn bộ ngân sách.', icon: '🧪', keywords: ['test', 'pilot', 'small', 'try', 'experiment', 'budget'], replyEn: 'Pragmatic and brilliant! Prototyping removes guesswork and respects both ideas.', replyVi: 'Thực tế và cực kỳ thông minh! Thử nghiệm nhỏ giúp đánh giá khách quan và tôn trọng cả hai ý tưởng.' }
+        ],
+        fallbackReplyEn: 'Wise conflict resolution! Listening with empathy is the key to unity.',
+        fallbackReplyVi: 'Cách giải quyết mâu thuẫn rất khéo léo! Lắng nghe thấu cảm là chìa khóa của đoàn kết.'
+      },
+      {
+        botEn: 'Final question from the jury: What defines a great leader in the 21st century?',
+        botVi: 'Câu hỏi cuối từ ban giám khảo: Điều gì làm nên một nhà lãnh đạo xuất sắc trong thế kỷ 21?',
+        options: [
+          { en: 'A great leader leads by example with integrity, empathy, and a willingness to learn.', vi: 'Nhà lãnh đạo giỏi dẫn dắt bằng sự chính trực, lòng thấu cảm và tinh thần ham học hỏi.', icon: '👑', keywords: ['example', 'integrity', 'empathy', 'learn', 'humble', 'inspire'], replyEn: 'Bravo! The jury unanimously awards your pitch Gold Honours! +15 Stars!', replyVi: 'Xuất sắc! Ban giám khảo đồng thuận trao Giải Vàng cho bài thuyết trình của bạn! +15 Sao!' },
+          { en: 'Someone who empowers others to shine and leaves a positive legacy for the community.', vi: 'Người nâng đỡ người khác tỏa sáng và để lại giá trị tốt đẹp cho cộng đồng.', icon: '🌟', keywords: ['empower', 'others', 'shine', 'positive', 'legacy', 'community'], replyEn: 'Magnificent closing! Your B2 fluency and leadership mindset are truly inspiring!', replyVi: 'Lời kết tuyệt đẹp! Sự lưu loát B2 và tư duy lãnh đạo của bạn thực sự truyền cảm hứng!' }
+        ],
+        fallbackReplyEn: 'Remarkable pitch! You are ready to lead global conversations in English!',
+        fallbackReplyVi: 'Bài thuyết trình ấn tượng! Bạn đã sẵn sàng dẫn dắt các cuộc đối thoại quốc tế bằng tiếng Anh!'
+      }
+    ]
   }
 ];
 

@@ -261,10 +261,12 @@
     };
   }
 
+  let activeTalkFilter = 'age';
+
   function renderHomeTalkBanner() {
     const sub = $('home-talk-sub');
     if (sub && typeof TALK_MISSIONS !== 'undefined') {
-      sub.textContent = `${ TALK_MISSIONS.length } tình huống nhập vai miễn phí + Micro nói thật & AI Gemini • Hoàn thành ${ completedMissions.size }/${ TALK_MISSIONS.length }`;
+      sub.textContent = `${ TALK_MISSIONS.length } tình huống nhập vai miễn phí (Pre-A1 ➔ B2) + Micro nói thật & AI Gemini • Hoàn thành ${ completedMissions.size }/${ TALK_MISSIONS.length }`;
     }
   }
 
@@ -273,7 +275,28 @@
     if (!grid || typeof TALK_MISSIONS === 'undefined') return;
     grid.innerHTML = '';
 
-    TALK_MISSIONS.forEach(m => {
+    const isLittle = typeof window.isLittleKidsMode === 'function' && window.isLittleKidsMode();
+    const ag = typeof window.getActiveAgeGroup === 'function' ? window.getActiveAgeGroup() : null;
+    const ageBtn = $('btn-talk-filter-age');
+    if (ageBtn && ag) {
+      ageBtn.textContent = `${ ag.icon || '🌱' } Hợp tuổi bé (${ ag.levels.join('–') })`;
+    }
+
+    let list = TALK_MISSIONS;
+    if (isLittle) {
+      list = TALK_MISSIONS.filter(m => m.level === 'Pre-A1');
+    } else if (activeTalkFilter === 'age' && ag && Array.isArray(ag.levels)) {
+      const matched = TALK_MISSIONS.filter(m => ag.levels.includes(m.level));
+      list = matched.length ? matched : TALK_MISSIONS;
+    } else if (activeTalkFilter && activeTalkFilter !== 'all') {
+      list = TALK_MISSIONS.filter(m => m.level === activeTalkFilter);
+    }
+
+    document.querySelectorAll('#talk-cefr-filter [data-tlevel]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tlevel === activeTalkFilter);
+    });
+
+    list.forEach(m => {
       const done = completedMissions.has(m.id);
       const mascot = MASCOT_INFO[m.mascot] || MASCOT_INFO.leo;
       const card = document.createElement('button');
@@ -502,6 +525,7 @@
         renderRoleplayMessages();
         renderRoleplaySuggestions();
         renderHomeTalkBanner();
+        if (typeof window.refreshJourneyUI === 'function') window.refreshJourneyUI();
         if (typeof window.speakEnglish === 'function') window.speakEnglish(nextBotEn, 0.93);
       }
     }, 320);
@@ -758,11 +782,33 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  window.openTalkMission = function (missionId) {
+    window.openTalkStudio('roleplay');
+    if (missionId) startRoleplayMission(missionId);
+  };
+
+  window.getCompletedTalkMissions = function () {
+    return completedMissions;
+  };
+
+  window.refreshTalkUI = function () {
+    renderHomeTalkBanner();
+    renderMissionGrid();
+  };
+
   function bindTalkEvents() {
     loadPrefs();
     syncViToggleUI();
     renderHomeTalkBanner();
     renderMissionGrid();
+
+    document.querySelectorAll('#talk-cefr-filter [data-tlevel]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (typeof playSoundEffect === 'function') playSoundEffect('pop');
+        activeTalkFilter = btn.dataset.tlevel || 'all';
+        renderMissionGrid();
+      });
+    });
 
     // Home banner quick launchers
     $('btn-home-open-talk')?.addEventListener('click', () => {

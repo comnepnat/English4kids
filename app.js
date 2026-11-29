@@ -67,8 +67,16 @@ const state = {
   learnedIds: new Set(),
   learnedLetters: new Set(),
   tracedLetters: new Set(),
+  spokenIds: new Set(),
+  writingCompleted: new Set(),
   completedEpisodes: new Set(),
   completedBooks: new Set(),
+  journey: {
+    completedSteps: {},
+    completedUnits: [],
+    activeLevel: null,
+    selectedUnitId: null
+  },
   lastActivity: null,
   activeCefrFilter: 'age',
   soundEnabled: true,
@@ -124,8 +132,16 @@ function resetStateInMemory() {
   state.learnedIds = new Set();
   state.learnedLetters = new Set();
   state.tracedLetters = new Set();
+  state.spokenIds = new Set();
+  state.writingCompleted = new Set();
   state.completedEpisodes = new Set();
   state.completedBooks = new Set();
+  state.journey = {
+    completedSteps: {},
+    completedUnits: [],
+    activeLevel: null,
+    selectedUnitId: null
+  };
   state.lastActivity = null;
   state.activeCefrFilter = 'age';
   state.soundEnabled = true;
@@ -161,11 +177,27 @@ function loadProgress() {
     if (Array.isArray(parsed.tracedLetters)) {
       state.tracedLetters = new Set(parsed.tracedLetters);
     }
+    if (Array.isArray(parsed.spokenIds)) {
+      state.spokenIds = new Set(parsed.spokenIds);
+    }
+    if (Array.isArray(parsed.writingCompleted)) {
+      state.writingCompleted = new Set(parsed.writingCompleted);
+    }
     if (Array.isArray(parsed.completedEpisodes)) {
       state.completedEpisodes = new Set(parsed.completedEpisodes);
     }
     if (Array.isArray(parsed.completedBooks)) {
       state.completedBooks = new Set(parsed.completedBooks);
+    }
+    if (parsed.journey && typeof parsed.journey === 'object') {
+      state.journey = {
+        completedSteps: parsed.journey.completedSteps && typeof parsed.journey.completedSteps === 'object'
+          ? parsed.journey.completedSteps
+          : {},
+        completedUnits: Array.isArray(parsed.journey.completedUnits) ? parsed.journey.completedUnits : [],
+        activeLevel: parsed.journey.activeLevel || null,
+        selectedUnitId: parsed.journey.selectedUnitId || null
+      };
     }
     if (parsed.lastActivity && typeof parsed.lastActivity === 'object') {
       state.lastActivity = parsed.lastActivity;
@@ -203,8 +235,11 @@ function saveProgress() {
       learnedIds: Array.from(state.learnedIds),
       learnedLetters: Array.from(state.learnedLetters),
       tracedLetters: Array.from(state.tracedLetters),
+      spokenIds: Array.from(state.spokenIds),
+      writingCompleted: Array.from(state.writingCompleted),
       completedEpisodes: Array.from(state.completedEpisodes),
       completedBooks: Array.from(state.completedBooks),
+      journey: state.journey,
       lastActivity: state.lastActivity,
       soundEnabled: state.soundEnabled,
       srs: state.srs,
@@ -225,6 +260,9 @@ window.reloadActiveProfileState = function () {
   if (typeof window.refreshPhonicsUI === 'function') window.refreshPhonicsUI();
   if (typeof window.refreshStoriesUI === 'function') window.refreshStoriesUI();
   if (typeof window.refreshBooksUI === 'function') window.refreshBooksUI();
+  if (typeof window.refreshTalkUI === 'function') window.refreshTalkUI();
+  if (typeof window.refreshWritingUI === 'function') window.refreshWritingUI();
+  if (typeof window.refreshJourneyUI === 'function') window.refreshJourneyUI();
   if (typeof window.refreshSrsUI === 'function') window.refreshSrsUI();
   if (typeof window.refreshMilestonesUI === 'function') window.refreshMilestonesUI();
   if (typeof window.refreshQuestUI === 'function') window.refreshQuestUI();
@@ -501,11 +539,13 @@ function renderCefrRoadmap() {
 }
 
 function openView(viewId) {
+  if (typeof stopFlashcardMic === 'function') stopFlashcardMic();
   document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
   const target = document.getElementById(viewId);
   if (target) target.classList.add('active');
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (viewId === 'view-home' && typeof window.refreshQuestUI === 'function') window.refreshQuestUI();
+  if (typeof window.notifyViewChangedForJourney === 'function') window.notifyViewChangedForJourney(viewId);
 }
 
 function openVocabHub(cefrLevel = null) {
@@ -583,6 +623,39 @@ function getCurrentTopic() {
   return TOPICS_DATA.find(t => t.id === state.currentTopicId) || TOPICS_DATA[0];
 }
 
+function renderDeckPatternBanner(topic) {
+  const banner = document.getElementById('deck-pattern-banner');
+  if (!banner || !topic) return;
+  const pat = typeof window.getTopicSentencePattern === 'function'
+    ? window.getTopicSentencePattern(topic.id)
+    : null;
+  if (!pat) {
+    banner.classList.add('hidden');
+    return;
+  }
+  banner.classList.remove('hidden');
+  banner.innerHTML = `
+    <div class="dpb-main">
+      <span class="dpb-tag">💬 Mẫu câu giao tiếp chủ đề:</span>
+      <strong class="dpb-formula">${ pat.formula }</strong>
+      <span class="dpb-example"><em>“${ pat.en }”</em> — ${ pat.vi }</span>
+    </div>
+    <div class="dpb-actions">
+      <button type="button" class="btn-dpb-speak" id="btn-dpb-speak-pattern">🔊 Nghe mẫu</button>
+      <button type="button" class="btn-dpb-write" id="btn-dpb-open-writing">✍️ Luyện viết câu ➔</button>
+    </div>
+  `;
+  document.getElementById('btn-dpb-speak-pattern')?.addEventListener('click', () => {
+    speakEnglish(pat.en, 0.88);
+  });
+  document.getElementById('btn-dpb-open-writing')?.addEventListener('click', () => {
+    playSoundEffect('pop');
+    if (typeof window.openWritingStudio === 'function') {
+      window.openWritingStudio({ topicId: topic.id });
+    }
+  });
+}
+
 function openTopicDeck(topicId, initialMode = 'learn', startIndex = 0) {
   state.currentTopicId = topicId;
   state.currentCardIndex = startIndex;
@@ -593,6 +666,7 @@ function openTopicDeck(topicId, initialMode = 'learn', startIndex = 0) {
   const topic = getCurrentTopic();
   document.getElementById('current-topic-icon').textContent = topic.icon;
   document.getElementById('current-topic-title').textContent = `${ topic.titleVi } [${ topic.level || 'A1' }]`;
+  renderDeckPatternBanner(topic);
 
   const lessonNum = Math.floor(startIndex / LESSON_SIZE) + 1;
   window.recordActivity({
@@ -1026,10 +1100,259 @@ function buildCardIllustrationHTML(card) {
   return `<div class="art-emoji-giant">${ card.emoji }</div>`;
 }
 
+/* ==========================================================================
+   Flashcard Pronunciation Microphone (1–3 ⭐ Instant Feedback on All 2,500 Cards)
+   ========================================================================== */
+let cardSpeechRec = null;
+let cardMicListeningBtnId = null;
+
+const NUM_WORD_ALIASES = {
+  '0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four', '5': 'five',
+  '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine', '10': 'ten',
+  '11': 'eleven', '12': 'twelve', '13': 'thirteen', '14': 'fourteen', '15': 'fifteen',
+  '16': 'sixteen', '17': 'seventeen', '18': 'eighteen', '19': 'nineteen', '20': 'twenty',
+  '100': 'one hundred'
+};
+
+function normalizeSpeechForCompare(str) {
+  let s = String(str || '')
+    .toLowerCase()
+    .replace(/['’]s\b/g, ' is')
+    .replace(/n['’]t\b/g, ' not')
+    .replace(/['’]re\b/g, ' are')
+    .replace(/['’]m\b/g, ' am')
+    .replace(/['’]ll\b/g, ' will')
+    .replace(/[-/]/g, ' ')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  s = s.split(' ').map(tok => NUM_WORD_ALIASES[tok] || tok).join(' ');
+  return s.trim();
+}
+
+function editDistance(a, b) {
+  const m = a.length;
+  const n = b.length;
+  if (!m) return n;
+  if (!n) return m;
+  const dp = Array.from({ length: m + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+    }
+  }
+  return dp[m][n];
+}
+
+function scoreSpokenAttempt(targetRaw, transcriptRaw) {
+  const target = normalizeSpeechForCompare(targetRaw);
+  const heard = normalizeSpeechForCompare(transcriptRaw);
+  if (!target || !heard) return 0;
+  if (heard === target || heard.includes(target)) return 1.0;
+
+  const tWords = target.split(' ').filter(Boolean);
+  const hWords = heard.split(' ').filter(Boolean);
+
+  if (tWords.length === 1) {
+    const tw = tWords[0];
+    let best = 0;
+    hWords.forEach(hw => {
+      const maxLen = Math.max(tw.length, hw.length);
+      const sim = maxLen > 0 ? 1 - editDistance(tw, hw) / maxLen : 0;
+      if (sim > best) best = sim;
+    });
+    return best;
+  }
+
+  // Multi-word phrase / full example sentence
+  let matched = 0;
+  tWords.forEach(tw => {
+    const hit = hWords.some(hw => {
+      if (hw === tw) return true;
+      const maxLen = Math.max(tw.length, hw.length);
+      return maxLen >= 4 && (1 - editDistance(tw, hw) / maxLen) >= 0.75;
+    });
+    if (hit) matched += 1;
+  });
+  return matched / tWords.length;
+}
+
+function stopFlashcardMic() {
+  if (cardSpeechRec) {
+    try { cardSpeechRec.abort(); } catch (e) { /* ignore */ }
+    cardSpeechRec = null;
+  }
+  ['btn-speak-practice-card', 'btn-speak-practice-sentence'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) btn.classList.remove('is-listening');
+  });
+  cardMicListeningBtnId = null;
+  updateCardMicButtonsUI();
+}
+
+function updateCardMicButtonsUI() {
+  const topic = getCurrentTopic();
+  const card = topic && topic.cards ? topic.cards[state.currentCardIndex] : null;
+  const wordBtn = document.getElementById('btn-speak-practice-card');
+  if (wordBtn && card && cardMicListeningBtnId !== 'btn-speak-practice-card') {
+    const spoken = state.spokenIds && state.spokenIds.has(card.id);
+    wordBtn.classList.toggle('is-spoken', !!spoken);
+    wordBtn.innerHTML = spoken ? '🎙️ Đọc lại ⭐' : '🎙️ Đọc thử';
+  }
+  const sentBtn = document.getElementById('btn-speak-practice-sentence');
+  if (sentBtn && cardMicListeningBtnId !== 'btn-speak-practice-sentence') {
+    sentBtn.innerHTML = '🎙️ Bé đọc cả câu';
+  }
+}
+
+function markCardSpokenSuccess(card) {
+  if (!card) return false;
+  let firstTime = false;
+  if (!state.spokenIds.has(card.id)) {
+    state.spokenIds.add(card.id);
+    state.stars += 1;
+    firstTime = true;
+    saveProgress();
+    updateHeaderAndMissionUI();
+    if (typeof window.refreshJourneyUI === 'function') window.refreshJourneyUI();
+  }
+  updateCardMicButtonsUI();
+  return firstTime;
+}
+
+function startFlashcardMicPractice(targetText, isSentence, feedbackId, btnId) {
+  const topic = getCurrentTopic();
+  const card = topic && topic.cards ? topic.cards[state.currentCardIndex] : null;
+  if (!card || !targetText) return;
+
+  // Toggle off if already listening on this button
+  if (cardMicListeningBtnId === btnId) {
+    stopFlashcardMic();
+    return;
+  }
+
+  stopFlashcardMic();
+  if (typeof window.stopAllSpeech === 'function') window.stopAllSpeech();
+
+  const fb = document.getElementById(feedbackId);
+  const btn = document.getElementById(btnId);
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRec) {
+    if (fb) {
+      fb.className = 'card-mic-feedback is-fallback';
+      fb.innerHTML = `
+        <span>🎙️ Trình duyệt này chưa bật nhận diện giọng nói tự động. Bé hãy nghe mẫu rồi đọc to <strong>“${ targetText }”</strong> nhé!</span>
+        <button type="button" class="btn-mic-self-ok" id="${ feedbackId }-self-ok">✅ Bé đã đọc to rõ ràng! (+1 ⭐)</button>
+      `;
+      document.getElementById(`${ feedbackId }-self-ok`)?.addEventListener('click', ev => {
+        ev.stopPropagation();
+        const first = markCardSpokenSuccess(card);
+        playSoundEffect('star');
+        fb.className = 'card-mic-feedback is-good';
+        fb.textContent = `⭐⭐⭐ Giỏi lắm! Bé đã luyện đọc to “${ targetText }”${ first ? ' (+1 ⭐)' : '' }!`;
+      });
+    }
+    return;
+  }
+
+  try {
+    const rec = new SpeechRec();
+    rec.lang = 'en-US';
+    rec.interimResults = false;
+    rec.maxAlternatives = 3;
+    cardSpeechRec = rec;
+    cardMicListeningBtnId = btnId;
+
+    if (btn) {
+      btn.classList.add('is-listening');
+      btn.innerHTML = '🔴 Đang nghe bé nói...';
+    }
+    if (fb) {
+      fb.className = 'card-mic-feedback is-listening';
+      fb.textContent = `🎙️ Bé hãy đọc rõ tiếng Anh: “${ targetText }”...`;
+    }
+
+    let handled = false;
+    rec.onresult = event => {
+      handled = true;
+      let bestScore = 0;
+      let bestHeard = '';
+      for (let i = 0; i < event.results[0].length; i++) {
+        const alt = event.results[0][i].transcript || '';
+        const sc = scoreSpokenAttempt(targetText, alt);
+        if (sc >= bestScore) {
+          bestScore = sc;
+          bestHeard = alt;
+        }
+      }
+      stopFlashcardMic();
+
+      const stars = bestScore >= 0.82 ? 3 : bestScore >= 0.52 ? 2 : 1;
+      const starIcons = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+      if (stars >= 2) {
+        const first = markCardSpokenSuccess(card);
+        playSoundEffect('star');
+        if (stars === 3) launchConfettiBurst();
+        if (fb) {
+          fb.className = 'card-mic-feedback is-good';
+          fb.textContent = `${ starIcons } Tuyệt vời! Máy nghe: “${ bestHeard }”${ first ? ' (+1 ⭐)' : '' }`;
+        }
+      } else {
+        playSoundEffect('pop');
+        if (fb) {
+          fb.className = 'card-mic-feedback is-try';
+          fb.textContent = `${ starIcons } Máy nghe: “${ bestHeard || '...' }” — Nghe lại 🔊 rồi đọc to hơn chút nhé!`;
+        }
+      }
+    };
+
+    rec.onerror = err => {
+      handled = true;
+      stopFlashcardMic();
+      if (fb) {
+        fb.className = 'card-mic-feedback is-try';
+        const code = err && err.error ? err.error : '';
+        fb.textContent = code === 'not-allowed'
+          ? '⚠️ Hãy bấm Cho phép Micro trên trình duyệt để chấm phát âm cho bé nhé!'
+          : '🎙️ Chưa nghe rõ giọng bé — bấm 🎙️ thử đọc lại nhé!';
+      }
+    };
+
+    rec.onend = () => {
+      if (!handled) {
+        stopFlashcardMic();
+        if (fb && fb.classList.contains('is-listening')) {
+          fb.className = 'card-mic-feedback is-try';
+          fb.textContent = '🎙️ Chưa bắt được tiếng — bé bấm 🎙️ rồi đọc ngay nhé!';
+        }
+      }
+    };
+
+    rec.start();
+  } catch (e) {
+    stopFlashcardMic();
+  }
+}
+
 function renderCurrentFlashcard(autoSpeak = false) {
+  stopFlashcardMic();
   const topic = getCurrentTopic();
   const card = topic.cards[state.currentCardIndex];
   if (!card) return;
+
+  const fbFront = document.getElementById('card-mic-feedback');
+  if (fbFront) {
+    fbFront.className = 'card-mic-feedback hidden';
+    fbFront.textContent = '';
+  }
+  const fbBack = document.getElementById('card-sent-mic-feedback');
+  if (fbBack) {
+    fbBack.className = 'card-mic-feedback hidden';
+    fbBack.textContent = '';
+  }
 
   const flashcard3d = document.getElementById('flashcard-3d');
   flashcard3d.classList.toggle('is-flipped', state.isFlipped);
@@ -1078,6 +1401,8 @@ function renderCurrentFlashcard(autoSpeak = false) {
   document.getElementById('card-example-vi').textContent = card.exampleVi;
   document.getElementById('card-fact-text').textContent = window.getCardStudyTip({ ...card, level: card.level || topic.level });
 
+  updateCardMicButtonsUI();
+
   // Mastered button state
   const markBtn = document.getElementById('btn-mark-learned');
   const markIcon = document.getElementById('mark-learned-icon');
@@ -1106,6 +1431,7 @@ function renderCurrentFlashcard(autoSpeak = false) {
 }
 
 function flipFlashcard() {
+  stopFlashcardMic();
   state.isFlipped = !state.isFlipped;
   playSoundEffect('flip');
   const flashcard3d = document.getElementById('flashcard-3d');
@@ -1116,6 +1442,7 @@ function flipFlashcard() {
 const quickCheckedLessons = new Set();
 
 function navigateCard(delta) {
+  stopFlashcardMic();
   const topic = getCurrentTopic();
   const count = topic.cards.length;
 
@@ -1167,6 +1494,7 @@ function toggleMarkCardLearned() {
 
   saveProgress();
   updateHeaderAndMissionUI();
+  if (typeof window.refreshJourneyUI === 'function') window.refreshJourneyUI();
   renderCurrentFlashcard(false);
 }
 
@@ -1434,6 +1762,12 @@ function bindEvents() {
       window.openMiniGame(act.gameName || 'memory');
     } else if (act.kind === 'phonics' && typeof window.openPhonicsView === 'function') {
       window.openPhonicsView(act.tab || 'board');
+    } else if (act.kind === 'writing' && typeof window.openWritingStudio === 'function') {
+      window.openWritingStudio({ topicId: act.topicId, mode: act.mode });
+    } else if (act.kind === 'talk' && typeof window.openTalkMission === 'function') {
+      window.openTalkMission(act.missionId);
+    } else if (act.kind === 'journey' && typeof window.openJourneyLevel === 'function') {
+      window.openJourneyLevel(act.level, act.unitId);
     } else {
       openTopicDeck(act.topicId || TOPICS_DATA[0].id, 'learn', act.cardIndex || 0);
     }
@@ -1521,7 +1855,7 @@ function bindEvents() {
     flipFlashcard();
   });
 
-  // Audio controls on card
+  // Audio & Pronunciation Mic controls on card
   document.getElementById('btn-speak-normal').addEventListener('click', e => {
     e.stopPropagation();
     const card = getCurrentTopic().cards[state.currentCardIndex];
@@ -1540,10 +1874,22 @@ function bindEvents() {
     if (card) spellWordOutLoud(card.en);
   });
 
+  document.getElementById('btn-speak-practice-card')?.addEventListener('click', e => {
+    e.stopPropagation();
+    const card = getCurrentTopic().cards[state.currentCardIndex];
+    if (card) startFlashcardMicPractice(card.en, false, 'card-mic-feedback', 'btn-speak-practice-card');
+  });
+
   document.getElementById('btn-speak-sentence').addEventListener('click', e => {
     e.stopPropagation();
     const card = getCurrentTopic().cards[state.currentCardIndex];
     if (card) speakEnglish(card.exampleEn, 0.85);
+  });
+
+  document.getElementById('btn-speak-practice-sentence')?.addEventListener('click', e => {
+    e.stopPropagation();
+    const card = getCurrentTopic().cards[state.currentCardIndex];
+    if (card) startFlashcardMicPractice(card.exampleEn, true, 'card-sent-mic-feedback', 'btn-speak-practice-sentence');
   });
 
   // Prev / Next Card Arrows + Keyboard Arrows
@@ -1601,8 +1947,11 @@ function bindEvents() {
     state.learnedIds.clear();
     state.learnedLetters.clear();
     state.tracedLetters.clear();
+    state.spokenIds.clear();
+    state.writingCompleted.clear();
     state.completedEpisodes.clear();
     state.completedBooks.clear();
+    state.journey = { completedSteps: {}, completedUnits: [], activeLevel: null, selectedUnitId: null };
     state.lastActivity = null;
     state.srs = {
       cards: {},
@@ -1615,6 +1964,9 @@ function bindEvents() {
     renderTopicsGrid();
     if (typeof window.refreshPhonicsUI === 'function') window.refreshPhonicsUI();
     if (typeof window.refreshBooksUI === 'function') window.refreshBooksUI();
+    if (typeof window.refreshTalkUI === 'function') window.refreshTalkUI();
+    if (typeof window.refreshWritingUI === 'function') window.refreshWritingUI();
+    if (typeof window.refreshJourneyUI === 'function') window.refreshJourneyUI();
     if (typeof window.refreshSrsUI === 'function') window.refreshSrsUI();
     if (typeof window.refreshMilestonesUI === 'function') window.refreshMilestonesUI();
     if (typeof window.refreshStoriesUI === 'function') window.refreshStoriesUI();

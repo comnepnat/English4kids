@@ -1275,6 +1275,9 @@
   };
 
   window.stopTracingDemo = stopDemo;
+  window.getTracingPathsForChar = function (ch) {
+    return LETTER_PATHS[ch] || null;
+  };
 
   // Exposed for automated verification / testing
   window._tracingDebug = {

@@ -840,13 +840,18 @@
         <h4>🧭 Đánh Giá Chi Tiết 5 Tầng CEFR</h4>
         ${ tierRows }
         <button type="button" class="btn-action-mastered ms-jump-level-btn" id="btn-ms-jump-rec">
-          🚀 Bắt đầu học ngay trình độ ${ rec } ➔
+          🗺️ Mở Bản đồ Lộ trình trình độ ${ rec } ➔
         </button>
       `;
       $('btn-ms-jump-rec').addEventListener('click', () => {
         playSoundEffect('pop');
-        openVocabHub(rec);
+        if (typeof window.openJourneyLevel === 'function') {
+          window.openJourneyLevel(rec);
+        } else {
+          openVocabHub(rec);
+        }
       });
+      if (typeof window.refreshJourneyUI === 'function') window.refreshJourneyUI();
     } else {
       placeBox.classList.add('hidden');
     }
@@ -928,6 +933,11 @@
   window.openMilestonesHub = function () {
     openView('view-milestones');
     showMilestonesHubPanel();
+  };
+
+  window.startPlacementExamDirectly = function () {
+    openView('view-milestones');
+    startMilestoneExam(getPlacementDefinition());
   };
 
   window.refreshMilestonesUI = function () {

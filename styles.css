@@ -13276,3 +13276,1332 @@ body.little-kids-mode #game-difficulty-bar {
   from { opacity: 0.4; transform: translateY(-3px) scale(0.97); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
+
+/* ==========================================================================
+   CURRICULUM & 4-SKILL UPGRADE:
+   1. Guided 50-Unit Adventure Map & Top 2-Mode Switcher (journey.js)
+   2. Writing & Sentence Grammar Studio (writing.js)
+   3. Flashcard Pronunciation Mic & Topic Sentence Pattern Banner (app.js)
+   ========================================================================== */
+
+/* Keep Little Kids Mode 100% pure (hide new Journey & Library wrappers too) */
+body.little-kids-mode #home-mode-tabs,
+body.little-kids-mode #home-pane-journey,
+body.little-kids-mode #home-pane-library,
+body.little-kids-mode #journey-active-bar,
+body.little-kids-mode #talk-cefr-filter {
+  display: none !important;
+}
+
+/* ---------- 1A. PERSISTENT GUIDED STEP BAR (#journey-active-bar) ---------- */
+.journey-active-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 0 0 16px;
+  padding: 12px 18px;
+  border-radius: 22px;
+  border: 3px solid #22C55E;
+  background: linear-gradient(135deg, #ECFDF5 0%, #DCFCE7 100%);
+  box-shadow: 0 5px 0 #15803D, 0 8px 20px rgba(21, 128, 61, 0.14);
+}
+
+.jab-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.jab-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #16A34A;
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.jab-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  color: #14532D;
+}
+
+.jab-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-jab-complete {
+  padding: 9px 16px;
+  border-radius: 14px;
+  border: none;
+  background: linear-gradient(180deg, #22C55E 0%, #16A34A 100%);
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 800;
+  box-shadow: 0 4px 0 #15803D;
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.btn-jab-complete:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+}
+
+.btn-jab-dismiss {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid #86EFAC;
+  background: #FFFFFF;
+  color: #166534;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+/* ---------- 1B. HOME TOP 2-MODE SWITCHER (#home-mode-tabs) ---------- */
+.home-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.home-mode-tab {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 24px;
+  border: 3px solid #E2E8F0;
+  background: rgba(255, 255, 255, 0.92);
+  color: #334155;
+  text-align: left;
+  box-shadow: 0 4px 0 #CBD5E1;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.home-mode-tab:hover {
+  transform: translateY(-2px);
+  border-color: #93C5FD;
+}
+
+.home-mode-tab.active {
+  border-color: #FF9F1C;
+  background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+  box-shadow: 0 5px 0 #D97706, 0 8px 18px rgba(217, 119, 6, 0.14);
+}
+
+.hmt-icon {
+  font-size: 2.1rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.hmt-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hmt-copy strong {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0F172A;
+}
+
+.home-mode-tab.active .hmt-copy strong {
+  color: #9A3412;
+}
+
+.hmt-copy span {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #64748B;
+}
+
+.home-mode-tab.active .hmt-copy span {
+  color: #B45309;
+}
+
+/* ---------- 1C. 50-UNIT ADVENTURE MAP (#home-pane-journey) ---------- */
+.home-pane-journey {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.journey-toast-banner {
+  padding: 13px 18px;
+  border-radius: 18px;
+  border: 2.5px solid #4ADE80;
+  background: linear-gradient(135deg, #DCFCE7 0%, #FEF9C3 100%);
+  color: #14532D;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.15);
+}
+
+.jp-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 15px 20px;
+  border-radius: 24px;
+  border: 3px solid #93C5FD;
+  background: linear-gradient(135deg, #EFF6FF 0%, #E0F2FE 100%);
+  box-shadow: 0 5px 0 #3B82F6;
+}
+
+.jp-card.is-placed {
+  border-color: #86EFAC;
+  background: linear-gradient(135deg, #F0FDF4 0%, #ECFDF5 100%);
+  box-shadow: 0 4px 0 #22C55E;
+}
+
+.jp-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1 1 360px;
+}
+
+.jp-icon {
+  font-size: 2.2rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.jp-copy strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #0F172A;
+}
+
+.jp-copy p {
+  margin: 3px 0 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+.btn-jp-start {
+  padding: 11px 18px;
+  border-radius: 16px;
+  border: none;
+  background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 800;
+  box-shadow: 0 4px 0 #1D4ED8;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* 5 CEFR World Tabs */
+.journey-world-bar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.journey-world-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: 20px;
+  border: 3px solid #E2E8F0;
+  background: #FFFFFF;
+  text-align: left;
+  box-shadow: 0 4px 0 #CBD5E1;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.journey-world-tab:hover {
+  transform: translateY(-2px);
+  border-color: var(--jw-border);
+}
+
+.journey-world-tab.active {
+  border-color: var(--jw-color);
+  background: var(--jw-bg);
+  box-shadow: 0 5px 0 var(--jw-color);
+}
+
+.jwt-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.jwt-icon {
+  font-size: 1.35rem;
+}
+
+.jwt-code {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--jw-color);
+}
+
+.jwt-fit {
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #FEF08A;
+  color: #854D0E;
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+
+.jwt-name {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #1E293B;
+}
+
+.jwt-prog {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #64748B;
+}
+
+/* Active Unit Spotlight Card */
+.journey-unit-spotlight {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px;
+  border-radius: 28px;
+  border: 3.5px solid var(--unit-border, #4ADE80);
+  background: linear-gradient(180deg, #FFFFFF 0%, var(--unit-bg, #DCFCE7) 100%);
+  box-shadow: 0 7px 0 var(--unit-color, #16A34A), var(--shadow-card);
+}
+
+.jus-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.jus-title-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1 1 380px;
+}
+
+.jus-unit-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: 22px;
+  background: #FFFFFF;
+  border: 3px solid var(--unit-border, #4ADE80);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.35rem;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+  flex-shrink: 0;
+}
+
+.jus-kicker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 3px;
+}
+
+.jus-unit-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--unit-color, #16A34A);
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.jus-step-counter {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #334155;
+}
+
+.jus-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.48rem;
+  font-weight: 800;
+  color: #0F172A;
+  line-height: 1.2;
+}
+
+.jus-title span {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+.jus-desc {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+.btn-jus-primary {
+  padding: 13px 22px;
+  border-radius: 18px;
+  border: none;
+  background: linear-gradient(180deg, #FF9F1C 0%, #EA580C 100%);
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 800;
+  box-shadow: 0 5px 0 #C2410C;
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.btn-jus-primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+}
+
+.jus-pattern-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-radius: 18px;
+  border: 2px dashed #F59E0B;
+  background: rgba(255, 251, 235, 0.94);
+}
+
+.jus-pat-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 320px;
+}
+
+.jus-pat-tag {
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #B45309;
+  text-transform: uppercase;
+}
+
+.jus-pat-formula {
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  font-weight: 800;
+  color: #78350F;
+}
+
+.jus-pat-example {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #92400E;
+}
+
+.btn-jus-pat-speak {
+  padding: 8px 14px;
+  border-radius: 14px;
+  border: 2px solid #F59E0B;
+  background: #FEF3C7;
+  color: #92400E;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* 5-Step 4-Skill Cards Grid */
+.jus-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.jus-step-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 20px;
+  border: 2.5px solid #E2E8F0;
+  background: #FFFFFF;
+  text-align: left;
+  box-shadow: 0 4px 0 #CBD5E1;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.jus-step-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--unit-color, #16A34A);
+}
+
+.jus-step-card.is-next {
+  border-color: #FF9F1C;
+  background: #FFFBEB;
+  box-shadow: 0 5px 0 #D97706, 0 0 0 3px rgba(251, 191, 36, 0.3);
+}
+
+.jus-step-card.is-done {
+  border-color: #4ADE80;
+  background: #F0FDF4;
+  box-shadow: 0 4px 0 #16A34A;
+}
+
+.jsc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.jsc-num {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  color: #334155;
+  font-size: 0.75rem;
+  font-weight: 900;
+}
+
+.jus-step-card.is-next .jsc-num {
+  background: #FF9F1C;
+  color: #FFFFFF;
+}
+
+.jus-step-card.is-done .jsc-num {
+  background: #DCFCE7;
+  color: #166534;
+}
+
+.jsc-skill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #64748B;
+}
+
+.jsc-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.jsc-icon {
+  font-size: 1.85rem;
+  line-height: 1;
+}
+
+.jsc-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.jsc-copy strong {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #0F172A;
+  line-height: 1.25;
+}
+
+.jsc-copy span {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #64748B;
+  line-height: 1.3;
+}
+
+.jsc-cta {
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #EA580C;
+}
+
+.jus-step-card.is-done .jsc-cta {
+  color: #16A34A;
+}
+
+/* 10-Island Unit Path Grid */
+.journey-world-head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.22rem;
+  color: #0F172A;
+}
+
+.jw-sub {
+  margin: 2px 0 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+.journey-islands-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.journey-island-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 12px;
+  border-radius: 22px;
+  border: 3px solid #E2E8F0;
+  background: rgba(255, 255, 255, 0.96);
+  text-align: center;
+  box-shadow: 0 4px 0 #CBD5E1;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.journey-island-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--ji-border);
+}
+
+.journey-island-card.is-selected {
+  border-color: var(--ji-color);
+  background: var(--ji-bg);
+  box-shadow: 0 5px 0 var(--ji-color), 0 0 0 3px rgba(59, 130, 246, 0.22);
+}
+
+.journey-island-card.is-current-target {
+  border-color: #FF9F1C;
+}
+
+.journey-island-card.is-done {
+  border-color: #4ADE80;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F0FDF4 100%);
+  box-shadow: 0 4px 0 #16A34A;
+}
+
+.jic-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 0.74rem;
+  font-weight: 900;
+}
+
+.jic-num {
+  color: var(--ji-color);
+}
+
+.jic-status {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  color: #475569;
+}
+
+.journey-island-card.is-current-target .jic-status {
+  background: #FEF3C7;
+  color: #9A3412;
+}
+
+.journey-island-card.is-done .jic-status {
+  background: #DCFCE7;
+  color: #166534;
+}
+
+.jic-icon {
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+.jic-title {
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: #0F172A;
+  line-height: 1.2;
+}
+
+.jic-en {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #64748B;
+}
+
+.jic-dots {
+  display: flex;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.jic-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #E2E8F0;
+}
+
+.jic-dot.on {
+  background: #22C55E;
+}
+
+/* ---------- 2. WRITING & SENTENCE GRAMMAR STUDIO (#view-writing-studio) ---------- */
+.writing-progress-pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #FFF7ED;
+  border: 2px solid #FDBA74;
+  color: #9A3412;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.writing-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 12px 0 14px;
+}
+
+.writing-select-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-weight: 800;
+  color: #334155;
+}
+
+.writing-mode-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.writing-pattern-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 14px 18px;
+  border-radius: 22px;
+  border: 2.5px solid #FDBA74;
+  background: linear-gradient(135deg, #FFFBEB 0%, #FFF7ED 100%);
+  box-shadow: 0 4px 0 #F59E0B;
+}
+
+.wpb-left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 340px;
+}
+
+.wpb-kicker {
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #C2410C;
+}
+
+.wpb-formula {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: #7C2D12;
+}
+
+.wpb-example {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #9A3412;
+}
+
+.wpb-tip {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #B45309;
+}
+
+.writing-stage-box {
+  padding: 22px;
+  border-radius: 28px;
+  border: 3px solid #E2E8F0;
+  background: #FFFFFF;
+  box-shadow: var(--shadow-card);
+}
+
+/* Mode 1: Word Tracing */
+.wt-card-wrap,
+.sc-card-wrap,
+.dc-card-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.wt-word-header,
+.sc-prompt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 20px;
+  background: #F8FAFC;
+  border: 2px solid #E2E8F0;
+}
+
+.wt-art {
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  background: #FFFBEB;
+  border: 2px solid #FDE68A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.wt-emoji {
+  font-size: 2.3rem;
+}
+
+.wt-meta,
+.sc-cue-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 240px;
+}
+
+.wt-slots-preview {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wt-letter-chip {
+  min-width: 42px;
+  height: 46px;
+  padding: 0 10px;
+  border-radius: 14px;
+  border: 2.5px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #64748B;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wt-letter-chip.is-active {
+  border-color: #FF7A00;
+  background: #FFF7ED;
+  color: #EA580C;
+  box-shadow: 0 3px 0 #EA580C;
+}
+
+.wt-letter-chip.is-done {
+  border-color: #22C55E;
+  background: #DCFCE7;
+  color: #15803D;
+}
+
+.wt-vi,
+.sc-vi-meaning {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #0F172A;
+}
+
+.wt-guide-banner {
+  width: 100%;
+  max-width: 520px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: #FEF3C7;
+  border: 2px solid #FBBF24;
+  color: #92400E;
+  text-align: center;
+  font-weight: 800;
+}
+
+.wt-guide-banner.is-done {
+  background: #DCFCE7;
+  border-color: #4ADE80;
+  color: #166534;
+}
+
+.wt-canvas-holder {
+  width: 300px;
+  height: 300px;
+  max-width: 82vw;
+  max-height: 82vw;
+  border-radius: 26px;
+  border: 4px solid #FDBA74;
+  background: #FFFDF7;
+  box-shadow: 0 6px 0 #EA580C;
+  overflow: hidden;
+  touch-action: none;
+}
+
+#wt-word-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.wt-actions-row,
+.sc-tools-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Mode 2: Sentence Scramble */
+.sc-kicker {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #64748B;
+}
+
+.sc-answer-lines {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  width: 100%;
+  min-height: 84px;
+  padding: 16px 20px;
+  border-radius: 22px;
+  border: 3px dashed #93C5FD;
+  background: repeating-linear-gradient(180deg, #F8FAFC 0px, #F8FAFC 40px, #E2E8F0 41px);
+}
+
+.sc-answer-lines.is-solved {
+  border-style: solid;
+  border-color: #22C55E;
+  background: #F0FDF4;
+}
+
+.sc-placeholder {
+  font-weight: 800;
+  color: #94A3B8;
+}
+
+.sc-word-bank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  width: 100%;
+  padding: 8px 4px;
+}
+
+.sc-word-pill {
+  padding: 10px 18px;
+  border-radius: 16px;
+  border: 2.5px solid #60A5FA;
+  background: #EFF6FF;
+  color: #1E3A8A;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 800;
+  box-shadow: 0 4px 0 #2563EB;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.sc-word-pill:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.sc-word-pill.is-placed {
+  border-color: #F59E0B;
+  background: #FEF3C7;
+  color: #78350F;
+  box-shadow: 0 4px 0 #D97706;
+}
+
+.sc-word-pill.is-used {
+  opacity: 0.3;
+  box-shadow: none;
+  cursor: default;
+}
+
+.sc-punct {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #15803D;
+}
+
+.sc-feedback {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 16px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.sc-feedback.is-correct {
+  background: #DCFCE7;
+  border: 2px solid #4ADE80;
+  color: #166534;
+}
+
+.sc-feedback.is-wrong {
+  background: #FEF3C7;
+  border: 2px solid #FBBF24;
+  color: #92400E;
+}
+
+/* Mode 3: Audio Dictation */
+.dc-context {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+.dc-audio-col {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dc-slots-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dc-char-box {
+  width: 44px;
+  height: 52px;
+  border-radius: 14px;
+  border: 3px solid #CBD5E1;
+  background: #F8FAFC;
+  color: #94A3B8;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dc-char-box.filled {
+  border-color: #3B82F6;
+  background: #EFF6FF;
+  color: #1E3A8A;
+}
+
+.dc-slots-row.is-solved .dc-char-box {
+  border-color: #22C55E;
+  background: #DCFCE7;
+  color: #15803D;
+}
+
+.dc-type-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+  max-width: 520px;
+}
+
+.dc-keyboard-input {
+  flex: 1 1 240px;
+  padding: 11px 16px;
+  border-radius: 16px;
+  border: 2.5px solid #93C5FD;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+/* ---------- 3. DECK PATTERN BANNER & FLASHCARD PRONUNCIATION MIC ---------- */
+.deck-pattern-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+  padding: 10px 16px;
+  border-radius: 18px;
+  border: 2px solid #FCD34D;
+  background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+}
+
+.dpb-main {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 1 1 320px;
+}
+
+.dpb-tag {
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #B45309;
+}
+
+.dpb-formula {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #78350F;
+}
+
+.dpb-example {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #92400E;
+}
+
+.dpb-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-dpb-speak,
+.btn-dpb-write {
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 2px solid #F59E0B;
+  background: #FFFFFF;
+  color: #9A3412;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-dpb-write {
+  background: #EA580C;
+  border-color: #C2410C;
+  color: #FFFFFF;
+}
+
+.btn-speak-mic-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 15px;
+  border-radius: 16px;
+  border: 2px solid #EC4899;
+  background: linear-gradient(180deg, #FDF2F8 0%, #FCE7F3 100%);
+  color: #9D174D;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 800;
+  box-shadow: 0 3px 0 #DB2777;
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.btn-speak-mic-card:hover {
+  transform: translateY(-2px);
+}
+
+.btn-speak-mic-card.is-spoken {
+  border-color: #22C55E;
+  background: #DCFCE7;
+  color: #166534;
+  box-shadow: 0 3px 0 #16A34A;
+}
+
+.btn-speak-mic-card.is-listening {
+  border-color: #EF4444;
+  background: #FEE2E2;
+  color: #991B1B;
+  box-shadow: 0 3px 0 #DC2626;
+  animation: micPulse 1s infinite ease-in-out;
+}
+
+@keyframes micPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+.example-audio-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.card-mic-feedback {
+  margin-top: 8px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.card-mic-feedback.is-listening {
+  background: #EFF6FF;
+  border: 2px solid #93C5FD;
+  color: #1E40AF;
+}
+
+.card-mic-feedback.is-good {
+  background: #DCFCE7;
+  border: 2px solid #4ADE80;
+  color: #166534;
+}
+
+.card-mic-feedback.is-try,
+.card-mic-feedback.is-fallback {
+  background: #FEF3C7;
+  border: 2px solid #FBBF24;
+  color: #92400E;
+}
+
+.btn-mic-self-ok {
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: none;
+  background: #16A34A;
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Auto-sizing 3D Flashcard stack so mic feedback never overlaps bottom action buttons */
+#view-flashcard .flashcard-3d {
+  display: grid;
+  height: auto !important;
+}
+
+#view-flashcard .flashcard-face {
+  position: relative;
+  inset: auto;
+  grid-area: 1 / 1;
+  gap: 10px;
+}
+
+#view-flashcard .flashcard-3d:not(.is-flipped) .flashcard-back,
+#view-flashcard .flashcard-3d.is-flipped .flashcard-front {
+  pointer-events: none;
+}
+
+.jsc-num {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ---------- RESPONSIVE BREAKPOINTS FOR JOURNEY & WRITING STUDIO ---------- */
+@media (max-width: 1040px) {
+  .jus-steps-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .journey-islands-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .journey-world-bar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .home-mode-tabs {
+    grid-template-columns: 1fr;
+  }
+  .journey-world-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .jus-steps-grid {
+    grid-template-columns: 1fr;
+  }
+  .journey-islands-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .journey-unit-spotlight {
+    padding: 16px;
+  }
+  .jus-title {
+    font-size: 1.24rem;
+  }
+  .writing-stage-box {
+    padding: 14px;
+  }
+}
