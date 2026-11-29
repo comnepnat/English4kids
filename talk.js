@@ -24,10 +24,22 @@
     lulu: { name: 'Thỏ Lulu',   enName: 'Lulu the cheerful bunny', img: 'assets/art/painted_lulu.webp', bg: 'assets/art/books/scene_cottage.webp' }
   };
 
+  const DEFAULT_GEMINI_MODELS = [
+    { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite (Khuyên dùng • Miễn phí nhanh)' },
+    { id: 'gemini-3.6-flash',      label: 'Gemini 3.6 Flash (Miễn phí • Thông minh)' },
+    { id: 'gemini-3.8-flash',      label: 'Gemini 3.8 Flash (Miễn phí • Mạnh nhất)' },
+    { id: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash-Lite (Miễn phí • Siêu nhẹ)' },
+    { id: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash-Lite (Key cũ)' },
+    { id: 'gemini-2.5-flash',      label: 'Gemini 2.5 Flash (Key cũ • Đang ngừng hỗ trợ)' }
+  ];
+
+  let discoveredModels = []; // populated dynamically from GET /v1beta/models
+  let modelsScannedForKey = '';
+
   let prefs = {
     showVi: true,
     geminiKey: '',
-    geminiModel: 'gemini-2.5-flash',
+    geminiModel: 'gemini-3.5-flash-lite',
     aiMascot: 'leo'
   };
 
@@ -579,50 +591,276 @@
     };
   }
 
-  async function callGeminiFreeChat(userText) {
-    const key = (prefs.geminiKey || '').trim();
-    if (!key) throw new Error('NO_KEY');
+  function scoreModelPriority(id) {
+    const s = id.toLowerCase();
+    if (s === 'gemini-3.5-flash-lite') return 100;
+    if (s === 'gemini-3.6-flash') return 98;
+    if (s === 'gemini-3.8-flash') return 96;
+    if (s === 'gemini-3.1-flash-lite') return 94;
+    if (s.includes('flash-lite') && !s.includes('2.5')) return 90;
+    if (s.includes('flash') && !s.includes('2.5') && !s.includes('2.0')) return 86;
+    if (s === 'gemini-2.5-flash-lite') return 75;
+    if (s.includes('gemma')) return 65;
+    if (s === 'gemini-2.5-flash') return 45;
+    if (s.includes('pro')) return 35;
+    return 50;
+  }
 
-    const model = prefs.geminiModel || 'gemini-2.5-flash';
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${ encodeURIComponent(model) }:generateContent?key=${ encodeURIComponent(key) }`;
-
-    const contents = [
-      ...aiHistory.slice(-10),
-      { role: 'user', parts: [{ text: userText }] }
+  function isChatCapableGeminiModel(m) {
+    if (!m || !m.name) return false;
+    const methods = Array.isArray(m.supportedGenerationMethods) ? m.supportedGenerationMethods : [];
+    if (!methods.includes('generateContent')) return false;
+    const id = String(m.name).replace(/^models\//, '').toLowerCase();
+    if (!id.startsWith('gemini-') && !id.startsWith('gemma-')) return false;
+    const blocked = [
+      'embedding', 'imagen', 'veo', 'tts', 'native-audio', 'audio', 'transcribe',
+      'robotics', 'computer-use', 'deep-research', 'live', 'aqa', 'vision-only', 'image'
     ];
+    return !blocked.some(tok => id.includes(tok));
+  }
+
+  function populateGeminiModelSelects() {
+    const sourceList = discoveredModels.length ? discoveredModels : DEFAULT_GEMINI_MODELS;
+    const seen = new Set();
+    const list = [];
+    sourceList.forEach(item => {
+      if (!item || !item.id || seen.has(item.id)) return;
+      seen.add(item.id);
+      list.push(item);
+    });
+    if (prefs.geminiModel && !seen.has(prefs.geminiModel)) {
+      list.push({ id: prefs.geminiModel, label: prefs.geminiModel });
+    }
+
+    const html = list.map(m =>
+      `<option value="${ escapeHtml(m.id) }">${ escapeHtml(m.label || m.id) }</option>`
+    ).join('');
+
+    ['talk-ai-quick-model', 'talk-gemini-model'].forEach(selId => {
+      const sel = $(selId);
+      if (!sel) return;
+      sel.innerHTML = html;
+      sel.value = prefs.geminiModel || (list[0] && list[0].id) || 'gemini-3.5-flash-lite';
+    });
+  }
+
+  async function fetchAvailableGeminiModels(apiKey, { quiet = false, autoPick = false } = {}) {
+    const key = String(apiKey || prefs.geminiKey || '').trim();
+    if (!key) return [];
+
+    const st = $('talk-ai-status');
+    const refreshBtn = $('btn-refresh-gemini-models');
+    if (refreshBtn) refreshBtn.disabled = true;
+    if (!quiet && st) st.textContent = '⏳ Đang quét danh sách model Gemini khả dụng với API Key của bạn...';
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 16000);
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key=${ encodeURIComponent(key) }`;
+      const res = await fetch(url, { signal: controller.signal });
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        let detail = `HTTP ${ res.status }`;
+        try {
+          const j = JSON.parse(errText);
+          if (j?.error?.message) detail = j.error.message;
+        } catch { /* ignore */ }
+        if (!quiet && st) {
+          st.textContent = `⚠️ Không tải được danh sách model (${ detail }). Kiểm tra lại API Key nhé!`;
+        }
+        return [];
+      }
+      const data = await res.json();
+      const rawModels = Array.isArray(data.models) ? data.models : [];
+      const usable = rawModels
+        .filter(isChatCapableGeminiModel)
+        .map(m => {
+          const id = String(m.name).replace(/^models\//, '');
+          const disp = (m.displayName || id).trim();
+          const label = disp.toLowerCase() === id.toLowerCase() ? id : `${ disp } (${ id })`;
+          return { id, label, prio: scoreModelPriority(id) };
+        })
+        .sort((a, b) => b.prio - a.prio || a.id.localeCompare(b.id));
+
+      if (usable.length) {
+        discoveredModels = usable;
+        modelsScannedForKey = key;
+        const currentValid = usable.some(m => m.id === prefs.geminiModel);
+        if (!currentValid || (autoPick && prefs.geminiModel === 'gemini-2.5-flash')) {
+          prefs.geminiModel = usable[0].id;
+          savePrefs();
+        }
+        populateGeminiModelSelects();
+        renderAiStage();
+        if (!quiet && st) {
+          st.textContent = `✅ Đã tìm thấy ${ usable.length } model phù hợp cho API Key của bạn! Đang chọn: ${ prefs.geminiModel }.`;
+        }
+      } else if (!quiet && st) {
+        st.textContent = 'ℹ️ Đã kết nối Key nhưng không thấy model chat mới; giữ danh sách mặc định.';
+      }
+      return usable;
+    } catch (err) {
+      if (!quiet && st) {
+        st.textContent = '⚠️ Lỗi mạng khi quét danh sách model. Bạn vẫn có thể chọn thủ công trong danh sách xổ.';
+      }
+      return [];
+    } finally {
+      clearTimeout(timer);
+      if (refreshBtn) refreshBtn.disabled = false;
+    }
+  }
+
+  async function sendGeminiRequestOnce(model, key, userText, plainMode = false) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${ encodeURIComponent(model) }:generateContent?key=${ encodeURIComponent(key) }`;
+    const sysPrompt = buildGeminiSystemPrompt();
+
+    let payload;
+    if (plainMode) {
+      const mergedHistory = aiHistory.slice(-8);
+      const firstPrompt = `${ sysPrompt }\n\nChild says: ${ userText }`;
+      payload = {
+        contents: [
+          ...mergedHistory,
+          { role: 'user', parts: [{ text: firstPrompt }] }
+        ],
+        generationConfig: {
+          temperature: 0.75,
+          maxOutputTokens: 1024
+        }
+      };
+    } else {
+      payload = {
+        systemInstruction: { parts: [{ text: sysPrompt }] },
+        contents: [
+          ...aiHistory.slice(-10),
+          { role: 'user', parts: [{ text: userText }] }
+        ],
+        generationConfig: {
+          temperature: 0.75,
+          maxOutputTokens: 1024,
+          responseMimeType: 'application/json'
+        }
+      };
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 18000);
     try {
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: controller.signal,
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: buildGeminiSystemPrompt() }] },
-          contents,
-          generationConfig: {
-            temperature: 0.75,
-            maxOutputTokens: 360,
-            responseMimeType: 'application/json'
-          }
-        })
+        body: JSON.stringify(payload)
       });
       if (!res.ok) {
         const errBody = await res.text().catch(() => '');
-        if (res.status === 400 || res.status === 403) throw new Error('BAD_KEY');
-        if (res.status === 429) throw new Error('RATE_LIMIT');
-        throw new Error(`HTTP_${ res.status }:${ errBody.slice(0, 80) }`);
+        let apiMsg = errBody.slice(0, 140);
+        try {
+          const errJson = JSON.parse(errBody);
+          if (errJson?.error?.message) apiMsg = errJson.error.message;
+        } catch { /* ignore */ }
+        const err = new Error(apiMsg || `HTTP ${ res.status }`);
+        err.httpStatus = res.status;
+        err.apiMsg = apiMsg;
+        throw err;
       }
       const data = await res.json();
-      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      const parsed = parseGeminiJson(raw);
-      aiHistory.push({ role: 'user', parts: [{ text: userText }] });
-      aiHistory.push({ role: 'model', parts: [{ text: JSON.stringify(parsed) }] });
-      return parsed;
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const raw = parts.map(p => (p && typeof p.text === 'string' ? p.text : '')).join('\n').trim();
+      if (!raw) {
+        const blockReason = data?.promptFeedback?.blockReason || data?.candidates?.[0]?.finishReason || 'EMPTY';
+        const err = new Error(`Phản hồi trống (${ blockReason })`);
+        err.httpStatus = 502;
+        throw err;
+      }
+      return parseGeminiJson(raw);
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  async function callGeminiFreeChat(userText) {
+    const key = (prefs.geminiKey || '').trim();
+    if (!key) throw new Error('NO_KEY');
+
+    // Build ordered candidate list: selected model first, then discovered/curated Flash fallbacks
+    const preferred = prefs.geminiModel || 'gemini-3.5-flash-lite';
+    const candidateIds = [preferred];
+    const pool = [
+      ...discoveredModels.map(m => m.id),
+      ...DEFAULT_GEMINI_MODELS.map(m => m.id)
+    ];
+    pool.forEach(id => {
+      if (id && !candidateIds.includes(id)) candidateIds.push(id);
+    });
+
+    let lastErr = null;
+    for (let i = 0; i < Math.min(candidateIds.length, 5); i += 1) {
+      const modelId = candidateIds[i];
+      const isGemma = modelId.toLowerCase().startsWith('gemma');
+      try {
+        const parsed = await sendGeminiRequestOnce(modelId, key, userText, isGemma);
+        if (modelId !== prefs.geminiModel) {
+          prefs.geminiModel = modelId;
+          savePrefs();
+          populateGeminiModelSelects();
+        }
+        aiHistory.push({ role: 'user', parts: [{ text: userText }] });
+        aiHistory.push({ role: 'model', parts: [{ text: JSON.stringify(parsed) }] });
+        return parsed;
+      } catch (err) {
+        lastErr = err;
+        const status = err?.httpStatus || 0;
+        const msgLower = String(err?.apiMsg || err?.message || '').toLowerCase();
+
+        // If model rejects JSON mode / systemInstruction, retry same model in plain mode once
+        if (status === 400 && !isGemma && (msgLower.includes('json') || msgLower.includes('system') || msgLower.includes('developer instruction'))) {
+          try {
+            const parsed = await sendGeminiRequestOnce(modelId, key, userText, true);
+            if (modelId !== prefs.geminiModel) {
+              prefs.geminiModel = modelId;
+              savePrefs();
+              populateGeminiModelSelects();
+            }
+            aiHistory.push({ role: 'user', parts: [{ text: userText }] });
+            aiHistory.push({ role: 'model', parts: [{ text: JSON.stringify(parsed) }] });
+            return parsed;
+          } catch (err2) {
+            lastErr = err2;
+          }
+        }
+
+        // Stop immediately on invalid API key (401/403 or explicit API_KEY_INVALID)
+        if (status === 401 || status === 403 || msgLower.includes('api key not valid') || msgLower.includes('api_key_invalid')) {
+          const e = new Error('BAD_KEY');
+          e.detail = err?.apiMsg || '';
+          throw e;
+        }
+        // On 404 (deprecated / unavailable model for new key) or 429 (quota on one model), try next model!
+        if (status === 404 || status === 429 || msgLower.includes('not found') || msgLower.includes('no longer available') || msgLower.includes('not supported')) {
+          continue;
+        }
+        break;
+      }
+    }
+
+    // Classify final error clearly
+    const finalStatus = lastErr?.httpStatus || 0;
+    const finalDetail = String(lastErr?.apiMsg || lastErr?.message || '');
+    if (finalStatus === 429) {
+      const e = new Error('RATE_LIMIT');
+      e.detail = finalDetail;
+      throw e;
+    }
+    if (finalStatus === 404) {
+      const e = new Error('MODEL_UNAVAILABLE');
+      e.detail = finalDetail;
+      throw e;
+    }
+    const e = new Error(finalDetail || 'NETWORK_ERR');
+    e.httpStatus = finalStatus;
+    e.detail = finalDetail;
+    throw e;
   }
 
   function resetAiChat() {
@@ -645,17 +883,23 @@
     const avEl = $('ai-room-avatar');
     if (avEl) { avEl.src = mascot.img; avEl.alt = mascot.name; }
     const nameEl = $('ai-room-mascot-name');
-    if (nameEl) nameEl.textContent = `${ mascot.name } • Trò chuyện AI tự do`;
+    if (nameEl) nameEl.textContent = `${ mascot.name } • Chat AI`;
 
     const badge = $('ai-key-status-badge');
     if (badge) {
       if (prefs.geminiKey) {
         badge.className = 'voice-kokoro-badge is-ready';
-        badge.textContent = `✅ Đã kết nối Gemini (${ prefs.geminiModel })`;
+        badge.textContent = `✅ Đã gắn Key • Đang dùng: ${ prefs.geminiModel }`;
       } else {
         badge.className = 'voice-kokoro-badge';
         badge.textContent = '🔑 Chưa dán Gemini API Key (miễn phí tại Google AI Studio)';
       }
+    }
+
+    const keyBtn = $('btn-toggle-ai-config');
+    if (keyBtn) {
+      keyBtn.textContent = prefs.geminiKey ? '⚙️ Đổi Key' : '🔑 Gắn Key';
+      keyBtn.classList.toggle('has-key', Boolean(prefs.geminiKey));
     }
 
     renderChatList('ai-messages', aiMessages, mascot);
@@ -728,12 +972,18 @@
       }
     } catch (err) {
       const code = String(err?.message || '');
-      let msgVi = 'Không kết nối được Gemini lúc này. Kiểm tra lại mạng hoặc thử lại sau nhé!';
-      if (code === 'BAD_KEY') msgVi = 'API Key chưa đúng hoặc đã bị thu hồi. Bạn kiểm tra lại Key từ Google AI Studio nhé!';
-      else if (code === 'RATE_LIMIT') msgVi = 'Gói miễn phí Gemini vừa chạm giới hạn phút — bé đợi 15 giây rồi nói tiếp, hoặc dùng tab Nhập vai miễn phí nhé!';
+      const detail = String(err?.detail || '').slice(0, 120);
+      let msgVi = `Không kết nối được Gemini (${ detail || 'kiểm tra mạng' }). Hãy bấm 🔄 ở thanh Model phía trên để quét model khả dụng cho Key của bạn nhé!`;
+      if (code === 'BAD_KEY') {
+        msgVi = 'API Key chưa đúng hoặc đã bị thu hồi. Hãy bấm "⚙️ Đổi Key" và kiểm tra lại Key từ aistudio.google.com nhé!';
+      } else if (code === 'RATE_LIMIT') {
+        msgVi = 'Model hiện tại vừa chạm giới hạn miễn phí — hãy chọn model khác (như Gemini 3.5 Flash-Lite) ở danh sách xổ phía trên hoặc đợi 15 giây nhé!';
+      } else if (code === 'MODEL_UNAVAILABLE') {
+        msgVi = `Model "${ prefs.geminiModel }" không hỗ trợ cho API Key này (HTTP 404). Hãy bấm nút 🔄 cạnh danh sách Model phía trên để tự tải đúng danh sách model khả dụng!`;
+      }
       aiMessages.push({
         role: 'bot',
-        en: 'Oops! I could not hear the cloud right now. Let us try again!',
+        en: 'Oops! I could not reach Gemini with that model. Let us pick another model above!',
         vi: msgVi
       });
       renderAiStage();
@@ -760,10 +1010,18 @@
     $('talk-pane-roleplay')?.classList.toggle('hidden', activeTab !== 'roleplay');
     $('talk-pane-ai')?.classList.toggle('hidden', activeTab !== 'ai');
 
-    if (activeTab === 'ai' && !aiMessages.length) {
-      resetAiChat();
-    } else if (activeTab === 'ai') {
-      renderAiStage();
+    if (activeTab === 'ai') {
+      const det = $('talk-ai-config-details');
+      if (det) det.open = !prefs.geminiKey;
+      populateGeminiModelSelects();
+      if (!aiMessages.length) {
+        resetAiChat();
+      } else {
+        renderAiStage();
+      }
+      if (prefs.geminiKey && modelsScannedForKey !== prefs.geminiKey) {
+        fetchAvailableGeminiModels(prefs.geminiKey, { quiet: true, autoPick: true });
+      }
     }
   }
 
@@ -872,9 +1130,38 @@
 
     // AI Mode controls
     const keyInp = $('talk-gemini-key');
-    const modSel = $('talk-gemini-model');
+    const det = $('talk-ai-config-details');
     if (keyInp) keyInp.value = prefs.geminiKey || '';
-    if (modSel) modSel.value = prefs.geminiModel || 'gemini-2.5-flash';
+    if (det) det.open = !prefs.geminiKey;
+    populateGeminiModelSelects();
+
+    const handleModelSelectChange = (newModel) => {
+      if (!newModel) return;
+      prefs.geminiModel = newModel;
+      savePrefs();
+      populateGeminiModelSelects();
+      renderAiStage();
+      if (typeof playSoundEffect === 'function') playSoundEffect('pop');
+    };
+
+    $('talk-ai-quick-model')?.addEventListener('change', (e) => handleModelSelectChange(e.target.value));
+    $('talk-gemini-model')?.addEventListener('change', (e) => handleModelSelectChange(e.target.value));
+
+    $('btn-refresh-gemini-models')?.addEventListener('click', () => {
+      if (typeof playSoundEffect === 'function') playSoundEffect('pop');
+      if (!prefs.geminiKey) {
+        if (det) det.open = true;
+        const st = $('talk-ai-status');
+        if (st) st.textContent = '🔑 Hãy dán Gemini API Key trước rồi bấm Lưu & Quét Model nhé!';
+        return;
+      }
+      fetchAvailableGeminiModels(prefs.geminiKey, { quiet: false, autoPick: false });
+    });
+
+    $('btn-toggle-ai-config')?.addEventListener('click', () => {
+      if (typeof playSoundEffect === 'function') playSoundEffect('pop');
+      if (det) det.open = !det.open;
+    });
 
     document.querySelectorAll('#talk-ai-mascots [data-ai-mascot]').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.aiMascot === prefs.aiMascot);
@@ -889,21 +1176,24 @@
       });
     });
 
-    $('btn-save-gemini-key')?.addEventListener('click', () => {
+    $('btn-save-gemini-key')?.addEventListener('click', async () => {
       prefs.geminiKey = ($('talk-gemini-key')?.value || '').trim();
-      prefs.geminiModel = $('talk-gemini-model')?.value || 'gemini-2.5-flash';
+      prefs.geminiModel = $('talk-gemini-model')?.value || prefs.geminiModel || 'gemini-3.5-flash-lite';
       savePrefs();
+      populateGeminiModelSelects();
       renderAiStage();
       if (typeof playSoundEffect === 'function') playSoundEffect('star');
       const st = $('talk-ai-status');
-      if (st) {
-        st.textContent = prefs.geminiKey
-          ? '✅ Đã lưu Gemini API Key trên máy! Bé bấm Micro hoặc chọn gợi ý bên dưới để trò chuyện ngay.'
-          : 'ℹ️ Đã xóa API Key. Bé vẫn có thể dùng thoải mái tab "🎭 Nhập vai miễn phí" nhé!';
+      if (!prefs.geminiKey) {
+        discoveredModels = [];
+        modelsScannedForKey = '';
+        populateGeminiModelSelects();
+        if (st) st.textContent = 'ℹ️ Đã xóa API Key. Bé vẫn có thể dùng thoải mái tab "🎭 Nhập vai miễn phí" nhé!';
+        return;
       }
-      if (prefs.geminiKey) {
-        const det = $('talk-ai-config-details');
-        if (det) det.open = false;
+      const found = await fetchAvailableGeminiModels(prefs.geminiKey, { quiet: false, autoPick: true });
+      if (found.length && det) {
+        det.open = false;
       }
     });
 

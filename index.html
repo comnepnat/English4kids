@@ -634,30 +634,55 @@
 
         <!-- PANE 2: OPTIONAL AI FREE CHAT (Gemini Free Tier) -->
         <div class="talk-pane hidden" id="talk-pane-ai">
-          <details class="gdrive-guide talk-ai-config" id="talk-ai-config-details" open>
+          <!-- Always-visible compact Model & API Key Toolbar -->
+          <div class="talk-ai-toolbar" id="talk-ai-toolbar">
+            <div class="talk-ai-model-row">
+              <label class="talk-model-label" for="talk-ai-quick-model">🤖 Model:</label>
+              <select id="talk-ai-quick-model" class="talk-quick-model-select" aria-label="Chọn model Gemini">
+                <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Miễn phí • Nhanh)</option>
+                <option value="gemini-3.6-flash">Gemini 3.6 Flash (Miễn phí • Thông minh)</option>
+                <option value="gemini-3.8-flash">Gemini 3.8 Flash (Miễn phí • Mạnh nhất)</option>
+                <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite (Miễn phí • Siêu nhẹ)</option>
+                <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (Key cũ)</option>
+                <option value="gemini-2.5-flash">Gemini 2.5 Flash (Key cũ)</option>
+              </select>
+              <button type="button" class="btn-ai-tool-icon" id="btn-refresh-gemini-models" title="Quét danh sách model hỗ trợ từ API Key của bạn" aria-label="Tải danh sách model">🔄</button>
+              <button type="button" class="btn-ai-key-toggle" id="btn-toggle-ai-config">🔑 API Key</button>
+            </div>
+            <div class="talk-ai-status-row">
+              <span class="voice-kokoro-badge" id="ai-key-status-badge">🔑 Chưa dán Gemini API Key</span>
+            </div>
+          </div>
+
+          <details class="gdrive-guide talk-ai-config" id="talk-ai-config-details">
             <summary>🔑 Cài đặt Gemini API Key (Miễn phí Free Tier — Không cần thẻ tín dụng)</summary>
             <p class="voice-cloud-desc">
               Dành cho phụ huynh muốn bé trò chuyện tiếng Anh <strong>tự do mọi chủ đề</strong>. Key chỉ lưu ngay trong máy bạn (không gửi đi đâu khác).
               Cách lấy miễn phí 30 giây: vào <strong>aistudio.google.com</strong> → đăng nhập Gmail → bấm <em>Create API key in new project</em> (không gắn thẻ Billing) → dán vào ô dưới:
             </p>
             <div class="voice-cloud-form">
-              <select id="talk-gemini-model" class="srs-select">
-                <option value="gemini-2.5-flash">Gemini 2.5 Flash (Thông minh &amp; tự nhiên)</option>
-                <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (Siêu nhanh • Hạn mức Free cao)</option>
+              <select id="talk-gemini-model" class="srs-select" aria-label="Chọn model Gemini trong cài đặt">
+                <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Khuyên dùng • Miễn phí)</option>
+                <option value="gemini-3.6-flash">Gemini 3.6 Flash (Thông minh • Miễn phí)</option>
+                <option value="gemini-3.8-flash">Gemini 3.8 Flash (Mạnh nhất • Miễn phí)</option>
+                <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite (Siêu nhẹ • Hạn mức cao)</option>
+                <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (Key cũ)</option>
+                <option value="gemini-2.5-flash">Gemini 2.5 Flash (Key cũ)</option>
               </select>
               <input type="password" id="talk-gemini-key" placeholder="Dán Gemini API Key (AIza...) vào đây" autocomplete="off" />
-              <button type="button" class="btn-save-cid" id="btn-save-gemini-key">Lưu</button>
+              <button type="button" class="btn-save-cid" id="btn-save-gemini-key">💾 Lưu &amp; Quét Model</button>
             </div>
             <div class="gdrive-last-sync" id="talk-ai-status"></div>
           </details>
 
           <div class="talk-ai-mascot-bar" id="talk-ai-mascots">
-            <span>Chọn bạn trò chuyện:</span>
-            <button type="button" class="filter-pill active" data-ai-mascot="leo">🦁 Sư tử Leo</button>
-            <button type="button" class="filter-pill" data-ai-mascot="mimi">🐼 Gấu Mimi</button>
-            <button type="button" class="filter-pill" data-ai-mascot="toby">🦊 Cáo Toby</button>
-            <button type="button" class="filter-pill" data-ai-mascot="lulu">🐰 Thỏ Lulu</button>
-            <span class="voice-kokoro-badge" id="ai-key-status-badge">🔑 Chưa dán Gemini API Key</span>
+            <span class="tam-label">Chọn bạn trò chuyện:</span>
+            <div class="tam-pills">
+              <button type="button" class="filter-pill active" data-ai-mascot="leo">🦁 Leo</button>
+              <button type="button" class="filter-pill" data-ai-mascot="mimi">🐼 Mimi</button>
+              <button type="button" class="filter-pill" data-ai-mascot="toby">🦊 Toby</button>
+              <button type="button" class="filter-pill" data-ai-mascot="lulu">🐰 Lulu</button>
+            </div>
           </div>
 
           <div class="talk-chat-shell">
@@ -666,10 +691,10 @@
               <div class="talk-room-overlay">
                 <img class="talk-room-avatar" id="ai-room-avatar" src="assets/art/painted_leo.webp" alt="Leo" draggable="false" />
                 <div class="talk-room-meta">
-                  <strong id="ai-room-mascot-name">Sư tử Leo • Trò chuyện AI tự do</strong>
-                  <span class="talk-room-pill">✨ Tự động chỉnh độ khó theo tuổi bé</span>
+                  <strong id="ai-room-mascot-name">Sư tử Leo • Chat AI</strong>
+                  <span class="talk-room-pill">✨ Tự chỉnh độ khó theo tuổi bé</span>
                 </div>
-                <button type="button" class="btn-secondary-pill talk-exit-btn" id="btn-ai-reset">🔄 Cuộc trò chuyện mới</button>
+                <button type="button" class="btn-secondary-pill talk-exit-btn" id="btn-ai-reset">🔄 Mới</button>
               </div>
             </div>
 
