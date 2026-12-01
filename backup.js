@@ -27,6 +27,7 @@
       writingCompleted: Array.from(state.writingCompleted || []),
       completedEpisodes: Array.from(state.completedEpisodes || []),
       completedBooks: Array.from(state.completedBooks || []),
+      completedTalkMissions: Array.from(state.completedTalkMissions || []),
       journey: state.journey || { completedSteps: {}, completedUnits: [], activeLevel: null, selectedUnitId: null },
       lastActivity: state.lastActivity || null,
       soundEnabled: state.soundEnabled,
@@ -58,6 +59,7 @@
     if (Array.isArray(data.writingCompleted)) state.writingCompleted = new Set(data.writingCompleted);
     if (Array.isArray(data.completedEpisodes)) state.completedEpisodes = new Set(data.completedEpisodes);
     if (Array.isArray(data.completedBooks)) state.completedBooks = new Set(data.completedBooks);
+    if (Array.isArray(data.completedTalkMissions)) state.completedTalkMissions = new Set(data.completedTalkMissions);
     if (data.journey && typeof data.journey === 'object') {
       state.journey = {
         completedSteps: data.journey.completedSteps && typeof data.journey.completedSteps === 'object' ? data.journey.completedSteps : {},

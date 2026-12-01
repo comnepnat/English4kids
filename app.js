@@ -71,6 +71,7 @@ const state = {
   writingCompleted: new Set(),
   completedEpisodes: new Set(),
   completedBooks: new Set(),
+  completedTalkMissions: new Set(),
   journey: {
     completedSteps: {},
     completedUnits: [],
@@ -136,6 +137,7 @@ function resetStateInMemory() {
   state.writingCompleted = new Set();
   state.completedEpisodes = new Set();
   state.completedBooks = new Set();
+  state.completedTalkMissions = new Set();
   state.journey = {
     completedSteps: {},
     completedUnits: [],
@@ -189,6 +191,9 @@ function loadProgress() {
     if (Array.isArray(parsed.completedBooks)) {
       state.completedBooks = new Set(parsed.completedBooks);
     }
+    if (Array.isArray(parsed.completedTalkMissions)) {
+      state.completedTalkMissions = new Set(parsed.completedTalkMissions);
+    }
     if (parsed.journey && typeof parsed.journey === 'object') {
       state.journey = {
         completedSteps: parsed.journey.completedSteps && typeof parsed.journey.completedSteps === 'object'
@@ -239,6 +244,7 @@ function saveProgress() {
       writingCompleted: Array.from(state.writingCompleted),
       completedEpisodes: Array.from(state.completedEpisodes),
       completedBooks: Array.from(state.completedBooks),
+      completedTalkMissions: Array.from(state.completedTalkMissions),
       journey: state.journey,
       lastActivity: state.lastActivity,
       soundEnabled: state.soundEnabled,
@@ -1951,6 +1957,7 @@ function bindEvents() {
     state.writingCompleted.clear();
     state.completedEpisodes.clear();
     state.completedBooks.clear();
+    state.completedTalkMissions.clear();
     state.journey = { completedSteps: {}, completedUnits: [], activeLevel: null, selectedUnitId: null };
     state.lastActivity = null;
     state.srs = {

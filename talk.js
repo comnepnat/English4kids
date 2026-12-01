@@ -43,7 +43,6 @@
     aiMascot: 'leo'
   };
 
-  let completedMissions = new Set();
   let activeTab = 'roleplay'; // 'roleplay' | 'ai'
   let activeMission = null;
   let missionTurnIdx = 0;
@@ -64,23 +63,41 @@
   /* ==========================================================================
      1. PERSISTENCE & HELPERS
      ========================================================================== */
+  function getCompletedMissionsSet() {
+    if (typeof state !== 'undefined') {
+      if (!(state.completedTalkMissions instanceof Set)) {
+        state.completedTalkMissions = new Set(Array.isArray(state.completedTalkMissions) ? state.completedTalkMissions : []);
+      }
+      return state.completedTalkMissions;
+    }
+    return new Set();
+  }
+
+  function migrateLegacyCompletedMissions() {
+    try {
+      const rawDone = localStorage.getItem(TALK_DONE_KEY);
+      if (!rawDone) return;
+      const legacy = JSON.parse(rawDone);
+      if (Array.isArray(legacy) && legacy.length) {
+        const set = getCompletedMissionsSet();
+        legacy.forEach(id => {
+          if (typeof id === 'string' && id) set.add(id);
+        });
+        if (typeof saveProgress === 'function') saveProgress();
+      }
+      localStorage.removeItem(TALK_DONE_KEY);
+    } catch { /* ignore */ }
+  }
+
   function loadPrefs() {
     try {
       const raw = localStorage.getItem(TALK_PREFS_KEY);
       if (raw) prefs = { ...prefs, ...JSON.parse(raw) };
     } catch { /* ignore */ }
-    try {
-      const rawDone = localStorage.getItem(TALK_DONE_KEY);
-      if (rawDone) completedMissions = new Set(JSON.parse(rawDone) || []);
-    } catch { completedMissions = new Set(); }
   }
 
   function savePrefs() {
     try { localStorage.setItem(TALK_PREFS_KEY, JSON.stringify(prefs)); } catch { /* ignore */ }
-  }
-
-  function saveCompleted() {
-    try { localStorage.setItem(TALK_DONE_KEY, JSON.stringify([...completedMissions])); } catch { /* ignore */ }
   }
 
   function escapeHtml(str) {
@@ -278,7 +295,7 @@
   function renderHomeTalkBanner() {
     const sub = $('home-talk-sub');
     if (sub && typeof TALK_MISSIONS !== 'undefined') {
-      sub.textContent = `${ TALK_MISSIONS.length } tình huống nhập vai miễn phí (Pre-A1 ➔ B2) + Micro nói thật & AI Gemini • Hoàn thành ${ completedMissions.size }/${ TALK_MISSIONS.length }`;
+      sub.textContent = `${ TALK_MISSIONS.length } tình huống nhập vai miễn phí (Pre-A1 ➔ B2) + Micro nói thật & AI Gemini • Hoàn thành ${ getCompletedMissionsSet().size }/${ TALK_MISSIONS.length }`;
     }
   }
 
@@ -308,8 +325,9 @@
       btn.classList.toggle('active', btn.dataset.tlevel === activeTalkFilter);
     });
 
+    const completedSet = getCompletedMissionsSet();
     list.forEach(m => {
-      const done = completedMissions.has(m.id);
+      const done = completedSet.has(m.id);
       const mascot = MASCOT_INFO[m.mascot] || MASCOT_INFO.leo;
       const card = document.createElement('button');
       card.type = 'button';
@@ -522,9 +540,10 @@
         missionFinished = true;
         missionBusy = false;
 
-        const firstTime = !completedMissions.has(activeMission.id);
-        completedMissions.add(activeMission.id);
-        saveCompleted();
+        const completedSet = getCompletedMissionsSet();
+        const firstTime = !completedSet.has(activeMission.id);
+        completedSet.add(activeMission.id);
+        if (typeof saveProgress === 'function') saveProgress();
         const bonus = firstTime ? 15 : 5;
         awardStars(bonus);
         if (typeof playSoundEffect === 'function') playSoundEffect('win');
@@ -1046,7 +1065,7 @@
   };
 
   window.getCompletedTalkMissions = function () {
-    return completedMissions;
+    return getCompletedMissionsSet();
   };
 
   window.refreshTalkUI = function () {
@@ -1056,6 +1075,7 @@
 
   function bindTalkEvents() {
     loadPrefs();
+    migrateLegacyCompletedMissions();
     syncViToggleUI();
     renderHomeTalkBanner();
     renderMissionGrid();
