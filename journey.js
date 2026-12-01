@@ -600,6 +600,12 @@
   /* ==========================================================================
      3. RENDER HOME ADVENTURE MAP (#home-pane-journey)
      ========================================================================== */
+  function escapeHtml(str) {
+    return String(str == null ? '' : str).replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+  }
+
   function renderPlacementBanner() {
     const box = $('journey-placement-card');
     if (!box) return;
@@ -611,6 +617,7 @@
     const ag = typeof window.getActiveAgeGroup === 'function' ? window.getActiveAgeGroup() : null;
     const allUnits = getJourneyUnits();
     const doneUnitsCount = allUnits.filter(u => isUnitCompleted(u)).length;
+    const safeName = prof ? escapeHtml(prof.name) : 'bé';
 
     if (!placement) {
       box.innerHTML = `
@@ -618,7 +625,7 @@
           <div class="jp-left">
             <span class="jp-icon" aria-hidden="true">🧭</span>
             <div class="jp-copy">
-              <strong>Định vị đúng Chặng cho ${ prof ? prof.name : 'bé' } (${ ag ? ag.label : '4–15 tuổi' })</strong>
+              <strong>Định vị đúng Chặng cho ${ safeName } (${ ag ? ag.label : '4–15 tuổi' })</strong>
               <p>Làm bài Kiểm tra xếp chặng nhanh 2 phút để Leo mở sẵn vùng đất vừa sức nhất — hoặc bé bấm chọn tự do bất kỳ chặng nào trong 50 chặng bên dưới!</p>
             </div>
           </div>
@@ -635,7 +642,7 @@
           <div class="jp-left">
             <span class="jp-icon" aria-hidden="true">${ wMeta.icon }</span>
             <div class="jp-copy">
-              <strong>Lộ trình của ${ prof ? prof.name : 'bé' }: Gợi ý từ ${ rec } (${ wMeta.worldName }) • Đã chinh phục 👑 ${ doneUnitsCount }/50 chặng</strong>
+              <strong>Lộ trình của ${ safeName }: Gợi ý từ ${ rec } (${ wMeta.worldName }) • Đã chinh phục 👑 ${ doneUnitsCount }/50 chặng</strong>
               <p>Mỗi chặng gồm 5 bước khép kín đủ <strong>Nghe – Nói – Đọc – Viết &amp; Ngữ pháp</strong>. Bé có thể chuyển tự do giữa cả 50 chặng bất cứ lúc nào.</p>
             </div>
           </div>

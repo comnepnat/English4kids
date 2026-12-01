@@ -932,7 +932,7 @@
         <div class="talk-chip-wrap">
           <button type="button" class="talk-chip-listen" data-ai-listen="${ idx }" title="Nghe mẫu trước" aria-label="Nghe mẫu">🔊</button>
           <button type="button" class="talk-chip-send" data-ai-send="${ idx }">
-            <span class="tc-en">${ opt.icon || '✨' } ${ escapeHtml(opt.en) }</span>
+            <span class="tc-en">${ escapeHtml(opt.icon || '✨') } ${ escapeHtml(opt.en) }</span>
             <span class="tc-vi">${ escapeHtml(opt.vi || '') }</span>
           </button>
         </div>
