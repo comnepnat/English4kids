@@ -1410,6 +1410,9 @@
       if (typeof saveProgress === 'function') saveProgress();
       if (typeof updateHeaderAndMissionUI === 'function') updateHeaderAndMissionUI();
     }
+    if (typeof window.notifyJourneyActivityDone === 'function') {
+      window.notifyJourneyActivityDone('book', { bookId: currentBook.id });
+    }
     if (typeof playSoundEffect === 'function') playSoundEffect('win');
     if (typeof launchConfetti === 'function') launchConfetti(70);
 

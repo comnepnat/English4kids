@@ -966,6 +966,7 @@ function renderMontessoriPeriod() {
               state.stars += 3;
               saveProgress();
               updateHeaderAndMissionUI();
+              if (typeof window.refreshJourneyUI === 'function') window.refreshJourneyUI();
               playSoundEffect('star');
               launchConfettiBurst();
               renderMontessoriPeriod();
@@ -1597,6 +1598,7 @@ function handleQuizOptionClick(clickedBtn, chosenCard) {
     state.learnedIds.add(target.id);
     saveProgress();
     updateHeaderAndMissionUI();
+    if (typeof window.refreshJourneyUI === 'function') window.refreshJourneyUI();
 
     clickedBtn.classList.add('correct');
     playSoundEffect('correct');

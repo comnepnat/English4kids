@@ -556,6 +556,9 @@
         renderRoleplayMessages();
         renderRoleplaySuggestions();
         renderHomeTalkBanner();
+        if (typeof window.notifyJourneyActivityDone === 'function') {
+          window.notifyJourneyActivityDone('talk', { talkId: activeMission.id });
+        }
         if (typeof window.refreshJourneyUI === 'function') window.refreshJourneyUI();
         if (typeof window.speakEnglish === 'function') window.speakEnglish(nextBotEn, 0.93);
       }

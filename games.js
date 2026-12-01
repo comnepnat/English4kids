@@ -222,6 +222,9 @@
       launchConfettiBurst();
       speakEnglish(rating >= 3 ? 'Excellent! You are a superstar!' : 'Well done!', 0.95);
     }
+    if (typeof window.notifyJourneyActivityDone === 'function') {
+      window.notifyJourneyActivityDone('game', { gameName: g.current, topicId: g.topicId, rating });
+    }
   }
 
   function hideResult() {

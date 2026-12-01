@@ -1251,6 +1251,9 @@
     if (!stage) return;
     if (typeof playSoundEffect === 'function') playSoundEffect('star');
     if (typeof launchConfettiBurst === 'function') launchConfettiBurst();
+    if (wState.queue.length > 0 && typeof window.notifyJourneyActivityDone === 'function') {
+      window.notifyJourneyActivityDone('writing', { topicId: wState.topicId, mode: wState.mode });
+    }
 
     stage.innerHTML = `
       <div class="mont-complete-card">

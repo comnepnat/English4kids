@@ -623,6 +623,9 @@
     saveProgress();
     updateHeaderAndMissionUI();
     renderEpisodesGrid();
+    if (typeof window.notifyJourneyActivityDone === 'function') {
+      window.notifyJourneyActivityDone('story', { storyIdx: sState.epIndex });
+    }
     playSoundEffect('star');
     launchConfettiBurst();
 

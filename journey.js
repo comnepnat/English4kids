@@ -359,6 +359,14 @@
   /* ==========================================================================
      2. GUIDED STEP LAUNCHER & TOP FLOATING BAR (#journey-active-bar)
      ========================================================================== */
+  function getActiveProfileId() {
+    if (typeof window.getActiveProfile === 'function') {
+      const prof = window.getActiveProfile();
+      return prof && prof.id ? prof.id : null;
+    }
+    return null;
+  }
+
   function launchUnitStep(unit, stepKey) {
     const steps = getStepDetails(unit);
     const stepMeta = steps.find(s => s.key === stepKey) || steps[0];
@@ -371,7 +379,12 @@
       stepKey: stepMeta.key,
       stepNum: stepMeta.num,
       stepTitle: stepMeta.title,
-      skillTag: stepMeta.skillTag
+      skillTag: stepMeta.skillTag,
+      profileId: getActiveProfileId(),
+      alreadyDone: isStepCompleted(unit, stepMeta.key),
+      completed: false,
+      starsEarned: 0,
+      crownedNow: false
     };
 
     if (typeof window.recordActivity === 'function') {
@@ -414,8 +427,15 @@
     renderGuidedActiveBar();
   }
 
-  function completeActiveGuidedStep() {
-    if (!guidedSession) return;
+  function markGuidedStepDone() {
+    if (!guidedSession || guidedSession.completed || guidedSession.alreadyDone) return;
+    const currentProfId = getActiveProfileId();
+    if (guidedSession.profileId && currentProfId && guidedSession.profileId !== currentProfId) {
+      guidedSession = null;
+      renderGuidedActiveBar();
+      return;
+    }
+
     const units = getJourneyUnits();
     const unit = units.find(u => u.id === guidedSession.unitId);
     if (!unit) {
@@ -459,29 +479,58 @@
     if (typeof saveProgress === 'function') saveProgress();
     if (typeof updateHeaderAndMissionUI === 'function') updateHeaderAndMissionUI();
 
-    const finishedStepNum = guidedSession.stepNum;
-    guidedSession = null;
-
-    if (typeof window.stopAllSpeech === 'function') window.stopAllSpeech();
-    if (typeof openView === 'function') {
-      openView('view-home');
-    }
-    switchHomeMainTab('journey');
-    renderJourneyMap();
-    renderGuidedActiveBar();
-
     if (crownedNow) {
       if (typeof playSoundEffect === 'function') playSoundEffect('star');
       if (typeof launchConfettiBurst === 'function') launchConfettiBurst();
       if (typeof window.speakEnglish === 'function') {
         setTimeout(() => window.speakEnglish(`Hooray! Unit ${ unit.num } completed!`, 0.95), 180);
       }
-      showJourneyCelebrationBanner(`👑 Chúc mừng bé chinh phục trọn vẹn Chặng ${ unit.num }: ${ unit.titleVi }! (+${ starsEarned } ⭐) — Đã mở gợi ý Chặng tiếp theo!`);
-    } else {
-      if (typeof playSoundEffect === 'function') playSoundEffect('star');
-      showJourneyCelebrationBanner(`✅ Đã hoàn thành Bước ${ finishedStepNum }/5 của Chặng ${ unit.num }! (+${ starsEarned > 0 ? starsEarned : 0 } ⭐) — Bé chọn bước kế tiếp nhé!`);
+    }
+
+    guidedSession.completed = true;
+    guidedSession.starsEarned = starsEarned;
+    guidedSession.crownedNow = crownedNow;
+    renderGuidedActiveBar();
+  }
+
+  function checkGuidedVocabStep() {
+    if (!guidedSession || guidedSession.completed || guidedSession.alreadyDone) return;
+    if (guidedSession.stepKey !== 'vocab') return;
+    const currentProfId = getActiveProfileId();
+    if (guidedSession.profileId && currentProfId && guidedSession.profileId !== currentProfId) return;
+    const unit = getJourneyUnits().find(u => u.id === guidedSession.unitId);
+    if (unit && isStepCompleted(unit, 'vocab')) {
+      markGuidedStepDone();
     }
   }
+
+  window.notifyJourneyActivityDone = function (kind, info = {}) {
+    if (!guidedSession || guidedSession.completed || guidedSession.alreadyDone) return;
+    const currentProfId = getActiveProfileId();
+    if (guidedSession.profileId && currentProfId && guidedSession.profileId !== currentProfId) return;
+
+    const unit = getJourneyUnits().find(u => u.id === guidedSession.unitId);
+    if (!unit) return;
+
+    let matched = false;
+    if (guidedSession.stepKey === 'listen') {
+      if (unit.listenMode === 'story' && kind === 'story') {
+        matched = info.storyIdx === unit.storyIdx;
+      } else if (unit.listenMode === 'game' && kind === 'game') {
+        matched = info.gameName === unit.gameName && info.topicId === unit.topicId && Number(info.rating) >= 1;
+      }
+    } else if (guidedSession.stepKey === 'read' && kind === 'book') {
+      matched = info.bookId === unit.bookId;
+    } else if (guidedSession.stepKey === 'speak' && kind === 'talk') {
+      matched = info.talkId === unit.talkId;
+    } else if (guidedSession.stepKey === 'write' && kind === 'writing') {
+      matched = info.topicId === unit.topicId;
+    }
+
+    if (matched) {
+      markGuidedStepDone();
+    }
+  };
 
   function showJourneyCelebrationBanner(msg) {
     const toast = $('journey-toast-banner');
@@ -498,28 +547,47 @@
     const bar = $('journey-active-bar');
     if (!bar) return;
 
+    const currentProfId = getActiveProfileId();
+    if (guidedSession && guidedSession.profileId && currentProfId && guidedSession.profileId !== currentProfId) {
+      guidedSession = null;
+    }
+
     const homeActive = $('view-home')?.classList.contains('active');
     if (!guidedSession || homeActive) {
       bar.classList.add('hidden');
       return;
     }
 
+    let statusText = '';
+    let btnLabel = '🗺️ Về Lộ trình';
+    if (guidedSession.completed) {
+      statusText = guidedSession.crownedNow
+        ? `👑 Chinh phục trọn Chặng ${ guidedSession.unitNum }! +${ guidedSession.starsEarned } ⭐`
+        : `✅ Đã xong Bước ${ guidedSession.stepNum }/5! +${ guidedSession.starsEarned } ⭐`;
+      btnLabel = '🗺️ Học bước tiếp ➔';
+    } else if (guidedSession.alreadyDone) {
+      statusText = `${ guidedSession.skillTag }: ${ guidedSession.stepTitle } • Ôn lại bước đã xong (không cộng thêm sao)`;
+    } else {
+      statusText = `${ guidedSession.skillTag }: ${ guidedSession.stepTitle } • Học xong là tự nhận +3 ⭐`;
+    }
+
     bar.classList.remove('hidden');
     bar.innerHTML = `
       <div class="jab-left">
         <span class="jab-pill">🗺️ Chặng ${ guidedSession.unitNum } (${ guidedSession.level }) • Bước ${ guidedSession.stepNum }/5</span>
-        <strong class="jab-title">${ guidedSession.skillTag }: ${ guidedSession.stepTitle }</strong>
+        <strong class="jab-title">${ statusText }</strong>
       </div>
       <div class="jab-actions">
-        <button type="button" class="btn-jab-complete" id="btn-jab-complete">
-          ✅ Hoàn thành bước &amp; Tiếp tục chặng (+3 ⭐) ➔
-        </button>
+        <button type="button" class="btn-jab-complete" id="btn-jab-complete">${ btnLabel }</button>
         <button type="button" class="btn-jab-dismiss" id="btn-jab-dismiss" title="Tắt thanh dẫn đường">✕</button>
       </div>
     `;
 
     $('btn-jab-complete')?.addEventListener('click', () => {
-      completeActiveGuidedStep();
+      if (typeof playSoundEffect === 'function') playSoundEffect('pop');
+      if (typeof window.stopAllSpeech === 'function') window.stopAllSpeech();
+      if (typeof openView === 'function') openView('view-home');
+      switchHomeMainTab('journey');
     });
 
     $('btn-jab-dismiss')?.addEventListener('click', () => {
@@ -848,13 +916,28 @@
   };
 
   window.refreshJourneyUI = function () {
+    checkGuidedVocabStep();
     renderJourneyMap();
     renderGuidedActiveBar();
   };
 
   window.notifyViewChangedForJourney = function (viewId) {
+    checkGuidedVocabStep();
     if (viewId === 'view-home') {
-      renderJourneyMap();
+      const currentProfId = getActiveProfileId();
+      if (guidedSession && guidedSession.profileId && currentProfId && guidedSession.profileId !== currentProfId) {
+        guidedSession = null;
+      }
+      if (guidedSession && guidedSession.completed) {
+        const msg = guidedSession.crownedNow
+          ? `👑 Chúc mừng bé chinh phục trọn vẹn Chặng ${ guidedSession.unitNum }: ${ guidedSession.unitTitleVi }! (+${ guidedSession.starsEarned } ⭐) — Đã mở gợi ý Chặng tiếp theo!`
+          : `✅ Đã hoàn thành Bước ${ guidedSession.stepNum }/5 của Chặng ${ guidedSession.unitNum }! (+${ guidedSession.starsEarned } ⭐) — Bé chọn bước kế tiếp nhé!`;
+        guidedSession = null;
+        renderJourneyMap();
+        showJourneyCelebrationBanner(msg);
+      } else {
+        renderJourneyMap();
+      }
     }
     renderGuidedActiveBar();
   };
