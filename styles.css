@@ -14012,6 +14012,13 @@ body.little-kids-mode #talk-cefr-filter {
   flex-wrap: wrap;
   font-weight: 800;
   color: #334155;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.writing-select-wrap select {
+  max-width: 100%;
+  min-width: 0;
 }
 
 .writing-mode-tabs {
