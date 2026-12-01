@@ -55,6 +55,7 @@
   let aiSuggestions = [];
   let aiBusy = false;
   let aiStarsAwardedSession = 0;
+  let lastTalkProfileId = null;
 
   let recognition = null;
   let isListening = false;
@@ -1072,11 +1073,26 @@
   };
 
   window.refreshTalkUI = function () {
+    const prof = typeof window.getActiveProfile === 'function' ? window.getActiveProfile() : null;
+    const currentProfId = prof && prof.id ? prof.id : null;
+    if (lastTalkProfileId !== null && currentProfId !== lastTalkProfileId) {
+      stopMicListening();
+      aiMessages = [];
+      aiHistory = [];
+      aiSuggestions = [];
+      aiStarsAwardedSession = 0;
+      if ($('view-talk-studio')?.classList.contains('active') && activeTab === 'ai') {
+        resetAiChat();
+      }
+    }
+    lastTalkProfileId = currentProfId;
     renderHomeTalkBanner();
     renderMissionGrid();
   };
 
   function bindTalkEvents() {
+    const initProf = typeof window.getActiveProfile === 'function' ? window.getActiveProfile() : null;
+    lastTalkProfileId = initProf && initProf.id ? initProf.id : null;
     loadPrefs();
     migrateLegacyCompletedMissions();
     syncViToggleUI();
