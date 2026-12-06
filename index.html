@@ -386,6 +386,14 @@
               <p>Dùng sao học được đổi mũ, kính, đồ trang trí &amp; thú cưng cho Leo!</p>
               <span class="hub-cta">Vào Nhà Trên Cây ➔</span>
             </button>
+
+            <button class="main-hub-card" id="hub-btn-bedtime" type="button" style="--hub-accent:#1D4ED8; --hub-border:#93C5FD; --hub-shadow:#1E40AF; --hub-soft:#EFF6FF;">
+              <div class="hub-icon-wrap">🎧</div>
+              <h3>Nghe Rảnh Tay (Ô Tô &amp; Ngủ)</h3>
+              <span class="hub-sub">16 Truyện MP3 Studio • Hẹn giờ tắt</span>
+              <p>Phát liên tiếp không cần nhìn màn hình, nền tối dịu mắt &amp; song ngữ Anh–Việt</p>
+              <span class="hub-cta">Bật nghe ngay ➔</span>
+            </button>
           </div>
 
           <!-- Featured Illustrated Read & Listen Storybooks Shelf -->
@@ -904,6 +912,111 @@
             </div>
             <div class="pd-pin-feedback hidden" id="pd-pin-feedback" role="status"></div>
           </div>
+        </div>
+      </section>
+
+      <!-- VIEW 1K: HANDS-FREE AUDIO PLAYER (CAR & BEDTIME MODE) -->
+      <section class="view-section is-night-mode" id="view-bedtime-audio" aria-label="Chế độ Nghe Rảnh Tay Đi Ô Tô và Trước Giờ Ngủ">
+        <div class="deck-top-bar bt-top-bar">
+          <button class="btn-back" id="btn-bedtime-back" type="button">
+            <span class="back-arrow">⬅</span> Trang chủ
+          </button>
+          <div class="topic-badge-header bt-badge-head">
+            <span>🎧</span>
+            <span>Nghe Rảnh Tay — Ô Tô &amp; Trước Giờ Ngủ</span>
+          </div>
+          <button type="button" class="btn-secondary-pill bt-night-btn" id="btn-bt-night-toggle" aria-pressed="true">
+            🌙 Nền Tối: BẬT
+          </button>
+        </div>
+
+        <!-- Source Switcher: 16 Audiobooks vs 50 Vocab Topics -->
+        <div class="bt-source-tabs" id="bt-source-tabs" role="tablist" aria-label="Chọn nguồn phát nghe rảnh tay">
+          <button type="button" class="bt-source-tab active" data-bt-source="books" role="tab" aria-selected="true">
+            📖 Kể Truyện Liên Tiếp (16 Sách • 96 MP3 Studio)
+          </button>
+          <button type="button" class="bt-source-tab" data-bt-source="vocab" role="tab" aria-selected="false">
+            📚 Chuỗi Từ Vựng &amp; Mẫu Câu (50 Chủ Đề)
+          </button>
+        </div>
+
+        <!-- Main Calm Night-Friendly Audio Stage -->
+        <div class="bt-player-card" id="bt-player-card">
+          <div class="bt-status-banner hidden" id="bt-status-banner" role="status"></div>
+
+          <div class="bt-now-grid">
+            <div class="bt-cover-art" id="bt-cover-art"></div>
+            <div class="bt-now-copy">
+              <div class="bt-source-meta">
+                <span id="bt-audio-source-tag" data-audio-src="">🎙️ Giọng Studio Kokoro MP3</span>
+                <span class="bt-sleep-countdown hidden" id="bt-sleep-countdown"></span>
+              </div>
+              <h2 class="bt-now-title" id="bt-now-title">📖 Quả Bóng Đỏ Của Leo</h2>
+              <p class="bt-now-sub" id="bt-now-subtitle">Leo's Big Red Ball</p>
+              <p class="bt-caption-en" id="bt-caption-en"></p>
+              <p class="bt-caption-vi" id="bt-caption-vi"></p>
+            </div>
+          </div>
+
+          <!-- Big 1-Tap Car/Bedtime Transport Controls -->
+          <div class="bt-controls-row">
+            <button type="button" class="bt-ctrl-btn" id="btn-bt-prev" aria-label="Bài trước">⏮ Trước</button>
+            <button type="button" class="bt-ctrl-btn is-main" id="btn-bt-play" aria-label="Phát hoặc tạm dừng">▶ Phát ngay</button>
+            <button type="button" class="bt-ctrl-btn" id="btn-bt-next" aria-label="Bài tiếp">Tiếp ⏭</button>
+          </div>
+
+          <!-- Language Mode + Sleep Timer + Synced Speed Slider -->
+          <div class="bt-settings-grid">
+            <div class="bt-setting-block">
+              <span class="bt-setting-label">🌐 Ngôn ngữ đọc:</span>
+              <div class="bt-pill-group">
+                <button type="button" class="bt-pill active" id="btn-bt-lang-en">🇬🇧 Chỉ tiếng Anh</button>
+                <button type="button" class="bt-pill" id="btn-bt-lang-bi">🇬🇧➔🇻🇳 Anh rồi Việt</button>
+              </div>
+            </div>
+
+            <div class="bt-setting-block">
+              <span class="bt-setting-label">⏲️ Hẹn giờ tự tắt:</span>
+              <div class="bt-pill-group" id="bt-sleep-pills">
+                <button type="button" class="bt-pill active" data-bt-sleep="0">Không hẹn</button>
+                <button type="button" class="bt-pill" data-bt-sleep="10">10 phút</button>
+                <button type="button" class="bt-pill" data-bt-sleep="20">20 phút</button>
+                <button type="button" class="bt-pill" data-bt-sleep="30">30 phút</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="quick-speed-bar bt-speed-bar" aria-label="Thanh điều chỉnh tốc độ nghe rảnh tay">
+            <span class="qs-label">⏱️ Tốc độ đọc</span>
+            <button type="button" class="qs-step-btn" data-speed-step="-0.05" aria-label="Đọc chậm hơn">🐢</button>
+            <input type="range" class="speed-range-input" data-speed-slider min="0.55" max="1.40" step="0.05" value="1" aria-label="Tốc độ đọc tiếng Anh" />
+            <button type="button" class="qs-step-btn" data-speed-step="0.05" aria-label="Đọc nhanh hơn">🐇</button>
+            <span class="qs-value-pill" data-speed-badge>1.00×</span>
+          </div>
+        </div>
+
+        <!-- Source Filter & Playlist Drawer -->
+        <div class="bt-playlist-panel">
+          <div id="bt-books-options">
+            <div class="bt-pl-head">
+              <h3>📋 Danh sách phát Truyện Tranh</h3>
+              <div class="bt-pill-group" id="bt-book-filter-pills">
+                <button type="button" class="bt-pill active" data-bt-bfilter="all">🌈 Tất cả (16)</button>
+                <button type="button" class="bt-pill" data-bt-bfilter="age">🌱 Hợp tuổi bé</button>
+                <button type="button" class="bt-pill" data-bt-bfilter="fairytale">🏰 Cổ tích</button>
+                <button type="button" class="bt-pill" data-bt-bfilter="fable">🦊 Ngụ ngôn</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="bt-vocab-options" class="hidden">
+            <div class="bt-pl-head">
+              <h3>📚 Chọn chủ đề Từ Vựng nghe thụ động</h3>
+              <select id="bt-vocab-topic-select" class="bt-topic-select" aria-label="Chọn chủ đề từ vựng nghe rảnh tay"></select>
+            </div>
+          </div>
+
+          <div class="bt-playlist-grid" id="bt-playlist-grid"></div>
         </div>
       </section>
 
@@ -2449,6 +2562,7 @@
   <script src="journey.js"></script>
   <script src="treehouse.js"></script>
   <script src="parent.js"></script>
+  <script src="bedtime.js"></script>
   <script src="little-mode.js"></script>
   <script src="pwa.js"></script>
 </body>

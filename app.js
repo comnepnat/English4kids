@@ -633,6 +633,12 @@ function renderCefrRoadmap() {
 
 function openView(viewId) {
   if (typeof stopFlashcardMic === 'function') stopFlashcardMic();
+  if (viewId !== 'view-bedtime-audio' && typeof window.stopBedtimePlayer === 'function') {
+    window.stopBedtimePlayer();
+  }
+  if (viewId !== 'view-talk-studio' && typeof window.stopTalkCall === 'function') {
+    window.stopTalkCall();
+  }
   document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
   const target = document.getElementById(viewId);
   if (target) target.classList.add('active');
