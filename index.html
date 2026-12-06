@@ -394,6 +394,14 @@
               <p>Phát liên tiếp không cần nhìn màn hình, nền tối dịu mắt &amp; song ngữ Anh–Việt</p>
               <span class="hub-cta">Bật nghe ngay ➔</span>
             </button>
+
+            <button class="main-hub-card" id="hub-btn-scavenger" type="button" style="--hub-accent:#D97706; --hub-border:#FCD34D; --hub-shadow:#B45309; --hub-soft:#FFFBEB;">
+              <div class="hub-icon-wrap">📸</div>
+              <h3>Săn Đồ Vật &amp; Camera AI</h3>
+              <span class="hub-sub" id="hub-scavenger-sub">🎯 0/42 nhiệm vụ • 📸 0 từ đã chụp</span>
+              <p>Tìm đồ vật thật quanh nhà (0đ Offline) &amp; chụp ảnh học từ cùng Gemini Vision</p>
+              <span class="hub-cta">Đi săn ngay ➔</span>
+            </button>
           </div>
 
           <!-- Featured Illustrated Read & Listen Storybooks Shelf -->
@@ -1026,6 +1034,45 @@
           </div>
 
           <div class="bt-playlist-grid" id="bt-playlist-grid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 1L: REAL-WORLD SCAVENGER HUNT & OPTIONAL GEMINI VISION CAMERA -->
+      <section class="view-section" id="view-scavenger" aria-label="Săn Đồ Vật Quanh Nhà và Camera AI">
+        <div class="deck-top-bar">
+          <button class="btn-back" id="btn-scavenger-back" type="button">
+            <span class="back-arrow">⬅</span> Trang chủ
+          </button>
+          <div class="topic-badge-header">
+            <span>📸</span>
+            <span>Săn Đồ Vật Quanh Nhà &amp; Camera AI</span>
+          </div>
+        </div>
+
+        <div class="scav-mode-tabs" id="scav-mode-tabs" role="tablist" aria-label="Chọn chế độ săn đồ vật">
+          <button type="button" class="scav-mode-tab active" data-scav-tab="offline" role="tab" aria-selected="true">
+            🎯 Săn Đồ Vật 0đ Offline (42 Nhiệm Vụ)
+          </button>
+          <button type="button" class="scav-mode-tab" data-scav-tab="camera" role="tab" aria-selected="false">
+            📷 Camera AI Học Từ (Gemini Vision)
+          </button>
+        </div>
+
+        <!-- TAB 1: OFFLINE REAL-WORLD SCAVENGER HUNT -->
+        <div id="scav-pane-offline">
+          <div class="cefr-filter-bar" id="scav-tier-pills" role="group" aria-label="Chọn mức độ nhiệm vụ săn đồ vật">
+            <button type="button" class="filter-pill active" data-scav-tier="age">🌱 Hợp tuổi bé</button>
+            <button type="button" class="filter-pill" data-scav-tier="Pre-A1">🔴 Pre-A1 (14)</button>
+            <button type="button" class="filter-pill" data-scav-tier="A1">⏰ A1 (14)</button>
+            <button type="button" class="filter-pill" data-scav-tier="A2-B2">🪵 A2–B2 (14)</button>
+            <button type="button" class="filter-pill" data-scav-tier="all">🌈 Tất cả (42)</button>
+          </div>
+          <div id="scav-offline-stage"></div>
+        </div>
+
+        <!-- TAB 2: OPTIONAL GEMINI VISION CAMERA AI -->
+        <div id="scav-pane-camera" class="hidden">
+          <div id="scav-camera-stage"></div>
         </div>
       </section>
 
@@ -2619,6 +2666,7 @@
   <script src="treehouse.js"></script>
   <script src="parent.js"></script>
   <script src="bedtime.js"></script>
+  <script src="scavenger.js"></script>
   <script src="little-mode.js"></script>
   <script src="pwa.js"></script>
 </body>

@@ -113,6 +113,11 @@ const state = {
   },
   // Daily 30-day rolling activity log for Parent Dashboard 7-day chart: { "YYYY-MM-DD": { actions, stars } }
   activityLog: {},
+  // Real-World Scavenger Hunt & Gemini Vision discovered words
+  scavenger: {
+    completedOffline: [],
+    capturedWords: []
+  },
   currentTopicId: 'animals',
   currentCardIndex: 0,
   isFlipped: false,
@@ -208,6 +213,7 @@ function resetStateInMemory() {
     placedPets: []
   };
   state.activityLog = {};
+  state.scavenger = { completedOffline: [], capturedWords: [] };
   _lastLoggedStars = 0;
   _lastLoggedLearned = 0;
 }
@@ -299,6 +305,16 @@ function loadProgress() {
       });
       state.activityLog = cleaned;
     }
+    if (parsed.scavenger && typeof parsed.scavenger === 'object') {
+      state.scavenger = {
+        completedOffline: Array.isArray(parsed.scavenger.completedOffline)
+          ? parsed.scavenger.completedOffline.filter(i => typeof i === 'string')
+          : [],
+        capturedWords: Array.isArray(parsed.scavenger.capturedWords)
+          ? parsed.scavenger.capturedWords.filter(w => w && typeof w === 'object' && typeof w.wordEn === 'string')
+          : []
+      };
+    }
     _lastLoggedStars = state.stars;
     _lastLoggedLearned = state.learnedIds.size;
   } catch (err) {
@@ -333,7 +349,8 @@ function saveProgress() {
       milestones: state.milestones,
       quest: state.quest,
       treehouse: state.treehouse,
-      activityLog: state.activityLog
+      activityLog: state.activityLog,
+      scavenger: state.scavenger
     };
     localStorage.setItem(getProgressStorageKey(), JSON.stringify(payload));
   } catch (err) {
@@ -357,6 +374,7 @@ window.reloadActiveProfileState = function () {
   if (typeof window.refreshQuestUI === 'function') window.refreshQuestUI();
   if (typeof window.refreshTreehouseUI === 'function') window.refreshTreehouseUI();
   if (typeof window.refreshParentDashboardUI === 'function') window.refreshParentDashboardUI();
+  if (typeof window.refreshScavengerUI === 'function') window.refreshScavengerUI();
   if (typeof window.refreshGamesUI === 'function') window.refreshGamesUI(true);
   if (typeof window.refreshLittleModeUI === 'function') window.refreshLittleModeUI();
 };
@@ -2070,6 +2088,7 @@ function bindEvents() {
       placedPets: []
     };
     state.activityLog = {};
+    state.scavenger = { completedOffline: [], capturedWords: [] };
     _lastLoggedStars = 0;
     _lastLoggedLearned = 0;
     saveProgress();
@@ -2085,6 +2104,7 @@ function bindEvents() {
     if (typeof window.refreshMilestonesUI === 'function') window.refreshMilestonesUI();
     if (typeof window.refreshStoriesUI === 'function') window.refreshStoriesUI();
     if (typeof window.refreshTreehouseUI === 'function') window.refreshTreehouseUI();
+    if (typeof window.refreshScavengerUI === 'function') window.refreshScavengerUI();
     closeRoadmap();
   });
 }

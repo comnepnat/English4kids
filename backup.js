@@ -36,6 +36,7 @@
       quest: state.quest || { days: [], stickersSeen: [] },
       treehouse: state.treehouse || { starsSpent: 0, ownedItems: [], activeMascot: 'leo', equippedAccessory: null, placedDecor: [], placedPets: [] },
       activityLog: state.activityLog || {},
+      scavenger: state.scavenger || { completedOffline: [], capturedWords: [] },
       familyProfiles: typeof window.getAllProfilesBundle === 'function'
         ? window.getAllProfilesBundle()
         : null
@@ -107,6 +108,13 @@
       state.activityLog = data.activityLog;
     }
 
+    if (data.scavenger && typeof data.scavenger === 'object') {
+      state.scavenger = {
+        completedOffline: Array.isArray(data.scavenger.completedOffline) ? data.scavenger.completedOffline.filter(i => typeof i === 'string') : [],
+        capturedWords: Array.isArray(data.scavenger.capturedWords) ? data.scavenger.capturedWords.filter(w => w && typeof w === 'object' && typeof w.wordEn === 'string') : []
+      };
+    }
+
     saveProgress();
     updateHeaderAndMissionUI();
     if (typeof renderRecentActivityCard === 'function') renderRecentActivityCard();
@@ -121,6 +129,7 @@
     if (typeof window.refreshStoriesUI === 'function') window.refreshStoriesUI();
     if (typeof window.refreshTreehouseUI === 'function') window.refreshTreehouseUI();
     if (typeof window.refreshParentDashboardUI === 'function') window.refreshParentDashboardUI();
+    if (typeof window.refreshScavengerUI === 'function') window.refreshScavengerUI();
   }
 
   function confirmOverwrite(sourceLabel) {

@@ -6,7 +6,7 @@
  * - Images, fonts and word-audio MP3s: cache first, so each picture or sound is
  *   downloaded once and then appears instantly.
  */
-const VERSION = 'e4k-v17';
+const VERSION = 'e4k-v18';
 const SHELL_CACHE = `${ VERSION }-shell`;
 const MEDIA_CACHE = `${ VERSION }-media`;
 const MAX_MEDIA_ENTRIES = 1500;
@@ -36,6 +36,10 @@ const SHELL_FILES = [
   'quest.js',
   'writing.js',
   'journey.js',
+  'treehouse.js',
+  'parent.js',
+  'bedtime.js',
+  'scavenger.js',
   'little-mode.js',
   'pwa.js',
   'manifest.json',
