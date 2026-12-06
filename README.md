@@ -56,3 +56,14 @@ https://comnepnat.github.io/English4kids/
 ## 🙏 Ghi công
 - Hình minh họa 3D: [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) © Microsoft Corporation, dùng theo giấy phép [MIT](https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE).
 - Hình minh họa dự phòng vector: [Twemoji](https://github.com/jdecked/twemoji) © Twitter, Inc. và các cộng tác viên, dùng theo giấy phép [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+## 🛠️ Phát triển
+App là file tĩnh, không cần build: mở `index.html` qua một web server bất kỳ là chạy.
+
+```bash
+npm install      # chỉ cần cho công cụ kiểm tra
+npm run lint     # ESLint: bắt tên biến/hàm gõ sai giữa các file
+npm test         # Smoke test Playwright: mở từng màn hình, kiểm tra cổng phụ huynh, hẹn giờ nghỉ mắt, Gemini, service worker
+```
+
+GitHub Actions tự chạy hai lệnh trên ở mỗi lần push. CSS nằm trong `css/` và được nạp theo thứ tự số (file sau ghi đè file trước).
