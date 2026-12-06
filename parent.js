@@ -39,19 +39,9 @@
   let tickTimer = null;
   let gateLockTimer = null;
 
-  function todayDateKey() {
-    const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${ y }-${ m }-${ day }`;
-  }
+  const todayDateKey = () => window.E4KUtils.todayStr();
 
-  function escapeHtml(str) {
-    return String(str == null ? '' : str).replace(/[&<>"']/g, ch => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[ch]));
-  }
+  const escapeHtml = window.E4KUtils.escapeHtml;
 
   function loadParentPrefs() {
     const today = todayDateKey();
@@ -381,7 +371,7 @@
 
     for (let i = 6; i >= 0; i--) {
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
-      const key = `${ d.getFullYear() }-${ String(d.getMonth() + 1).padStart(2, '0') }-${ String(d.getDate()).padStart(2, '0') }`;
+      const key = window.E4KUtils.todayStr(d);
       const entry = log[key];
       const stars = entry && typeof entry.stars === 'number' ? entry.stars : 0;
       const actions = entry && typeof entry.actions === 'number' ? entry.actions : 0;

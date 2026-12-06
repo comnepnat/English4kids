@@ -93,11 +93,7 @@
     return AGE_GROUPS.find(a => a.id === ageId) || AGE_GROUPS[1];
   }
 
-  function escapeHtml(str) {
-    return String(str == null ? '' : str).replace(/[&<>"']/g, ch => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[ch]));
-  }
+  const escapeHtml = window.E4KUtils.escapeHtml;
 
   function progressKeyFor(profileId) {
     return `${ PROGRESS_PREFIX }${ profileId }`;

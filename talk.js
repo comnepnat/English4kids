@@ -118,13 +118,7 @@
     try { localStorage.setItem(TALK_PREFS_KEY, JSON.stringify(prefs)); } catch { /* ignore */ }
   }
 
-  function escapeHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
+  const escapeHtml = window.E4KUtils.escapeHtml;
 
   function normalizeWords(str) {
     return String(str || '')

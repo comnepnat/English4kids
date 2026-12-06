@@ -164,13 +164,7 @@
     }
   }
 
-  function escapeHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
+  const escapeHtml = window.E4KUtils.escapeHtml;
 
   /* ==========================================================================
      1. BOOK COVER BUILDER (Shared by Home Shelf & Full Library)

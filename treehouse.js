@@ -283,11 +283,7 @@
   let activeCategory = 'all';
   let bubbleTimer = null;
 
-  function escapeHtml(str) {
-    return String(str == null ? '' : str).replace(/[&<>"']/g, ch => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[ch]));
-  }
+  const escapeHtml = window.E4KUtils.escapeHtml;
 
   function ensureTreehouseState() {
     if (typeof state === 'undefined') {

@@ -142,8 +142,7 @@ let _lastLoggedStars = 0;
 let _lastLoggedLearned = 0;
 
 function getLocalTodayKey() {
-  const d = new Date();
-  return `${ d.getFullYear() }-${ String(d.getMonth() + 1).padStart(2, '0') }-${ String(d.getDate()).padStart(2, '0') }`;
+  return window.E4KUtils.todayStr();
 }
 
 function recordDailyActivityDelta(starsDelta = 0, actionsDelta = 0) {
