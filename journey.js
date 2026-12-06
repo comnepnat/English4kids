@@ -619,6 +619,10 @@
     const doneUnitsCount = allUnits.filter(u => isUnitCompleted(u)).length;
     const safeName = prof ? escapeHtml(prof.name) : 'bé';
 
+    const spendable = typeof window.getTreehouseSpendableStars === 'function'
+      ? window.getTreehouseSpendableStars()
+      : (typeof state !== 'undefined' ? state.stars : 0);
+
     if (!placement) {
       box.innerHTML = `
         <div class="jp-card is-onboarding">
@@ -630,6 +634,7 @@
             </div>
           </div>
           <div class="jp-actions">
+            <button type="button" class="btn-jp-treehouse" id="journey-treehouse-pill">🌳 Nhà Trên Cây (${ spendable } ⭐)</button>
             <button type="button" class="btn-jp-start" id="btn-journey-start-placement">🧭 Kiểm tra xếp chặng (2 phút) ➔</button>
           </div>
         </div>
@@ -647,11 +652,18 @@
             </div>
           </div>
           <div class="jp-actions">
+            <button type="button" class="btn-jp-treehouse" id="journey-treehouse-pill">🌳 Nhà Trên Cây (${ spendable } ⭐)</button>
             <button type="button" class="btn-secondary-pill" id="btn-journey-start-placement">🔄 Thi lại xếp chặng</button>
           </div>
         </div>
       `;
     }
+
+    $('journey-treehouse-pill')?.addEventListener('click', () => {
+      if (typeof window.openTreehouseView === 'function') {
+        window.openTreehouseView();
+      }
+    });
 
     $('btn-journey-start-placement')?.addEventListener('click', () => {
       if (typeof playSoundEffect === 'function') playSoundEffect('pop');

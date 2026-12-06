@@ -89,7 +89,7 @@
           <span class="ps-caret">▾</span>
         </button>
 
-        <div class="stat-pill star-pill" id="star-counter-pill" title="Tổng số sao bé đạt được">
+        <div class="stat-pill star-pill is-clickable" id="star-counter-pill" role="button" tabindex="0" title="Tổng số sao bé đạt được — Bấm để mở Nhà Trên Cây &amp; Đổi Sao!">
           <span class="stat-icon">⭐</span>
           <span class="stat-val" id="total-stars-count">0</span>
           <span class="stat-label">Sao</span>
@@ -372,6 +372,14 @@
               <span class="hub-sub">Tập tô A–Z/a–z • 8 Âm ghép</span>
               <p>Tập tô cảm ứng có mũi tên dẫn nét, hát A–Z, ghép vần 33 từ &amp; đố vui</p>
               <span class="hub-cta">Học &amp; Tập tô ➔</span>
+            </button>
+
+            <button class="main-hub-card" id="hub-btn-treehouse" type="button" style="--hub-accent:#16A34A; --hub-border:#86EFAC; --hub-shadow:#15803D; --hub-soft:#F0FDF4;">
+              <div class="hub-icon-wrap">🌳</div>
+              <h3>Nhà Trên Cây &amp; Đổi Sao</h3>
+              <span class="hub-sub" id="hub-treehouse-sub">🛍️ 0 sao đổi quà • 0/24 món</span>
+              <p>Dùng sao học được đổi mũ, kính, đồ trang trí &amp; thú cưng cho Leo!</p>
+              <span class="hub-cta">Vào Nhà Trên Cây ➔</span>
             </button>
           </div>
 
@@ -764,6 +772,58 @@
 
         <!-- Active Writing Interactive Stage -->
         <div class="writing-stage-box" id="writing-stage-box"></div>
+      </section>
+
+      <!-- VIEW 1I: LEO'S TREEHOUSE & STAR SHOP -->
+      <section class="view-section" id="view-treehouse" aria-label="Nhà Trên Cây và Cửa Hàng Đổi Sao của Leo">
+        <div class="deck-top-bar">
+          <button class="btn-back" id="btn-treehouse-back" type="button">
+            <span class="back-arrow">⬅</span> Trang chủ
+          </button>
+          <div class="topic-badge-header">
+            <span>🌳</span>
+            <span>Nhà Trên Cây &amp; Cửa Hàng Đổi Sao</span>
+          </div>
+        </div>
+
+        <!-- Wallet Bar: Lifetime Stars preserved + Spendable Stars + Collection count -->
+        <div class="th-wallet-bar" id="treehouse-wallet-bar">
+          <div class="th-wallet-chip is-lifetime" title="Tổng số sao tích lũy trên thanh tiêu đề luôn được giữ nguyên!">
+            <span class="th-w-icon">⭐</span>
+            <div>
+              <strong id="th-wallet-lifetime">0</strong>
+              <span>Tổng tích lũy</span>
+            </div>
+          </div>
+          <div class="th-wallet-chip is-spendable" title="Số sao còn lại để bé đổi đồ trang trí &amp; thú cưng">
+            <span class="th-w-icon">🛍️</span>
+            <div>
+              <strong id="th-wallet-spendable">0</strong>
+              <span>Sao đổi quà</span>
+            </div>
+          </div>
+          <div class="th-wallet-chip is-collected">
+            <span class="th-w-icon">🎁</span>
+            <div>
+              <strong id="th-wallet-collected">0 / 24</strong>
+              <span>Đã sưu tầm</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mascot Selector Bar -->
+        <div class="th-mascot-bar" id="treehouse-mascot-bar" role="group" aria-label="Chọn nhân vật ở Nhà Trên Cây"></div>
+
+        <!-- Interactive Treehouse Stage -->
+        <div class="th-stage" id="treehouse-stage" aria-label="Sân khấu Nhà Trên Cây của bé"></div>
+
+        <!-- Star Shop Category Tabs & Grid -->
+        <div class="th-shop-header">
+          <h2>🛍️ Cửa Hàng Đổi Sao (24 Món Đồ Vui Nhộn)</h2>
+          <p class="th-shop-note">Đổi quà hoàn toàn dùng Ví Sao Đổi Quà — kỷ lục <strong>Tổng ⭐ Sao</strong> trên thanh tiêu đề của bé không bao giờ bị trừ!</p>
+        </div>
+        <div class="cefr-filter-bar" id="treehouse-cat-tabs" role="tablist" aria-label="Phân loại vật phẩm"></div>
+        <div class="th-shop-grid" id="treehouse-shop-grid"></div>
       </section>
 
       <!-- VIEW 1B: VOCABULARY LIBRARY (50 Topics • 2,500 Words • CEFR Filter & Search) -->
@@ -2257,6 +2317,7 @@
   <script src="quest.js"></script>
   <script src="writing.js"></script>
   <script src="journey.js"></script>
+  <script src="treehouse.js"></script>
   <script src="little-mode.js"></script>
   <script src="pwa.js"></script>
 </body>

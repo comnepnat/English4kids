@@ -102,6 +102,15 @@ const state = {
     days: [],
     stickersSeen: []
   },
+  // Leo's Treehouse & Star Shop (spendable = Math.max(0, stars - starsSpent))
+  treehouse: {
+    starsSpent: 0,
+    ownedItems: [],
+    activeMascot: 'leo',
+    equippedAccessory: null,
+    placedDecor: [],
+    placedPets: []
+  },
   currentTopicId: 'animals',
   currentCardIndex: 0,
   isFlipped: false,
@@ -161,6 +170,14 @@ function resetStateInMemory() {
   };
   state.milestones = { results: {}, placement: null };
   state.quest = { days: [], stickersSeen: [] };
+  state.treehouse = {
+    starsSpent: 0,
+    ownedItems: [],
+    activeMascot: 'leo',
+    equippedAccessory: null,
+    placedDecor: [],
+    placedPets: []
+  };
 }
 
 function loadProgress() {
@@ -228,6 +245,16 @@ function loadProgress() {
         stickersSeen: Array.isArray(parsed.quest.stickersSeen) ? parsed.quest.stickersSeen.filter(d => typeof d === 'string') : []
       };
     }
+    if (parsed.treehouse && typeof parsed.treehouse === 'object') {
+      state.treehouse = {
+        starsSpent: typeof parsed.treehouse.starsSpent === 'number' && parsed.treehouse.starsSpent >= 0 ? parsed.treehouse.starsSpent : 0,
+        ownedItems: Array.isArray(parsed.treehouse.ownedItems) ? parsed.treehouse.ownedItems.filter(i => typeof i === 'string') : [],
+        activeMascot: typeof parsed.treehouse.activeMascot === 'string' ? parsed.treehouse.activeMascot : 'leo',
+        equippedAccessory: typeof parsed.treehouse.equippedAccessory === 'string' ? parsed.treehouse.equippedAccessory : null,
+        placedDecor: Array.isArray(parsed.treehouse.placedDecor) ? parsed.treehouse.placedDecor.filter(i => typeof i === 'string') : [],
+        placedPets: Array.isArray(parsed.treehouse.placedPets) ? parsed.treehouse.placedPets.filter(i => typeof i === 'string') : []
+      };
+    }
   } catch (err) {
     console.warn('Could not read saved progress:', err);
   }
@@ -250,7 +277,8 @@ function saveProgress() {
       soundEnabled: state.soundEnabled,
       srs: state.srs,
       milestones: state.milestones,
-      quest: state.quest
+      quest: state.quest,
+      treehouse: state.treehouse
     };
     localStorage.setItem(getProgressStorageKey(), JSON.stringify(payload));
   } catch (err) {
@@ -272,6 +300,7 @@ window.reloadActiveProfileState = function () {
   if (typeof window.refreshSrsUI === 'function') window.refreshSrsUI();
   if (typeof window.refreshMilestonesUI === 'function') window.refreshMilestonesUI();
   if (typeof window.refreshQuestUI === 'function') window.refreshQuestUI();
+  if (typeof window.refreshTreehouseUI === 'function') window.refreshTreehouseUI();
   if (typeof window.refreshGamesUI === 'function') window.refreshGamesUI(true);
   if (typeof window.refreshLittleModeUI === 'function') window.refreshLittleModeUI();
 };
@@ -467,6 +496,7 @@ function updateHeaderAndMissionUI() {
 
   soundIconEl.textContent = state.soundEnabled ? '🔊' : '🔇';
   renderCefrRoadmap();
+  if (typeof window.refreshTreehouseUI === 'function') window.refreshTreehouseUI();
 }
 
 function renderRecentActivityCard() {
@@ -1967,6 +1997,15 @@ function bindEvents() {
       stats: { todayDate: '', reviewedToday: 0, newToday: 0, streakDays: 0, lastStudyDate: null, totalReviews: 0, dailyNewLimit: 20 }
     };
     state.milestones = { results: {}, placement: null };
+    state.quest = { days: [], stickersSeen: [] };
+    state.treehouse = {
+      starsSpent: 0,
+      ownedItems: [],
+      activeMascot: 'leo',
+      equippedAccessory: null,
+      placedDecor: [],
+      placedPets: []
+    };
     saveProgress();
     updateHeaderAndMissionUI();
     renderRecentActivityCard();
@@ -1979,6 +2018,7 @@ function bindEvents() {
     if (typeof window.refreshSrsUI === 'function') window.refreshSrsUI();
     if (typeof window.refreshMilestonesUI === 'function') window.refreshMilestonesUI();
     if (typeof window.refreshStoriesUI === 'function') window.refreshStoriesUI();
+    if (typeof window.refreshTreehouseUI === 'function') window.refreshTreehouseUI();
     closeRoadmap();
   });
 }

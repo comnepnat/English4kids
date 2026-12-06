@@ -34,6 +34,7 @@
       srs: state.srs || { cards: {}, stats: {} },
       milestones: state.milestones || { results: {}, placement: null },
       quest: state.quest || { days: [], stickersSeen: [] },
+      treehouse: state.treehouse || { starsSpent: 0, ownedItems: [], activeMascot: 'leo', equippedAccessory: null, placedDecor: [], placedPets: [] },
       familyProfiles: typeof window.getAllProfilesBundle === 'function'
         ? window.getAllProfilesBundle()
         : null
@@ -90,6 +91,17 @@
       };
     }
 
+    if (data.treehouse && typeof data.treehouse === 'object') {
+      state.treehouse = {
+        starsSpent: typeof data.treehouse.starsSpent === 'number' && data.treehouse.starsSpent >= 0 ? data.treehouse.starsSpent : 0,
+        ownedItems: Array.isArray(data.treehouse.ownedItems) ? data.treehouse.ownedItems.filter(i => typeof i === 'string') : [],
+        activeMascot: typeof data.treehouse.activeMascot === 'string' ? data.treehouse.activeMascot : 'leo',
+        equippedAccessory: typeof data.treehouse.equippedAccessory === 'string' ? data.treehouse.equippedAccessory : null,
+        placedDecor: Array.isArray(data.treehouse.placedDecor) ? data.treehouse.placedDecor.filter(i => typeof i === 'string') : [],
+        placedPets: Array.isArray(data.treehouse.placedPets) ? data.treehouse.placedPets.filter(i => typeof i === 'string') : []
+      };
+    }
+
     saveProgress();
     updateHeaderAndMissionUI();
     if (typeof renderRecentActivityCard === 'function') renderRecentActivityCard();
@@ -102,6 +114,7 @@
     if (typeof window.refreshSrsUI === 'function') window.refreshSrsUI();
     if (typeof window.refreshMilestonesUI === 'function') window.refreshMilestonesUI();
     if (typeof window.refreshStoriesUI === 'function') window.refreshStoriesUI();
+    if (typeof window.refreshTreehouseUI === 'function') window.refreshTreehouseUI();
   }
 
   function confirmOverwrite(sourceLabel) {
