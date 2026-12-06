@@ -14,7 +14,7 @@ At run time it still downloads:
 - the Kokoro-82M model and voice files from huggingface.co.
 
 To update: `npm pack kokoro-js@<version>`, copy `package/dist/kokoro.web.js`
-and `package/LICENSE` into a new `vendor/kokoro-js-<version>/` folder, and
+and `package/LICENSE` into a new `third_party/kokoro-js-<version>/` folder, and
 change the path in `kokoro-worker.js`.
 
 SHA-256 of `kokoro.web.js`:

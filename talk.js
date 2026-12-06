@@ -559,7 +559,7 @@
         const bonus = firstTime ? 15 : 5;
         awardStars(bonus);
         if (typeof playSoundEffect === 'function') playSoundEffect('win');
-        if (typeof launchConfetti === 'function') launchConfetti(60);
+        if (typeof launchConfettiBurst === 'function') launchConfettiBurst();
 
         const rewardEl = $('talk-done-reward');
         if (rewardEl) {

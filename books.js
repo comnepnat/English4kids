@@ -1408,7 +1408,7 @@
       window.notifyJourneyActivityDone('book', { bookId: currentBook.id });
     }
     if (typeof playSoundEffect === 'function') playSoundEffect('win');
-    if (typeof launchConfetti === 'function') launchConfetti(70);
+    if (typeof launchConfettiBurst === 'function') launchConfettiBurst();
 
     $('book-spread-view')?.classList.add('hidden');
     $('book-nav-bar')?.classList.add('hidden');

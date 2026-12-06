@@ -329,7 +329,7 @@ async function main() {
   // (the ~86 MB model itself is not downloaded here).
   const kokoro = await page.evaluate(async () => {
     try {
-      const mod = await import('./vendor/kokoro-js-1.2.1/kokoro.web.js');
+      const mod = await import('./third_party/kokoro-js-1.2.1/kokoro.web.js');
       return typeof mod.KokoroTTS?.from_pretrained === 'function' ? 'ok' : 'missing KokoroTTS.from_pretrained';
     } catch (err) {
       return String(err);

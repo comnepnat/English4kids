@@ -4,9 +4,9 @@
  * Runs completely off the main thread so tablet & mobile UI never stutters.
  */
 const MODEL_ID = 'onnx-community/Kokoro-82M-v1.0-ONNX';
-// Served from this site (see vendor/kokoro-js-1.2.1/README.md) rather than a CDN,
+// Served from this site (see third_party/kokoro-js-1.2.1/README.md) rather than a CDN,
 // so the library code cannot change underneath the app.
-const KOKORO_MODULE_URL = './vendor/kokoro-js-1.2.1/kokoro.web.js';
+const KOKORO_MODULE_URL = './third_party/kokoro-js-1.2.1/kokoro.web.js';
 
 let ttsInstance = null;
 let activeDevice = 'wasm';
