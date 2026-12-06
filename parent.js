@@ -20,6 +20,9 @@
 
   const PARENT_PREFS_KEY = 'e4k_parent_prefs_v1';
   const TICK_INTERVAL_MS = 15000;
+  // After this many wrong answers in a row the keypad locks for GATE_LOCK_MS.
+  const GATE_MAX_FAILS = 3;
+  const GATE_LOCK_MS = 60 * 1000;
   const $ = id => document.getElementById(id);
 
   let gateState = {
@@ -33,8 +36,8 @@
   };
 
   let selectedProfileId = null;
-  let eyeBreakShownToday = false;
   let tickTimer = null;
+  let gateLockTimer = null;
 
   function todayDateKey() {
     const d = new Date();
@@ -57,7 +60,9 @@
       dailyLimitMin: 0,
       usageDate: today,
       usedSeconds: 0,
-      bonusSeconds: 0
+      bonusSeconds: 0,
+      gateFails: 0,
+      gateLockUntil: 0
     };
     try {
       const raw = localStorage.getItem(PARENT_PREFS_KEY);
@@ -68,13 +73,14 @@
         dailyLimitMin: [0, 10, 15, 20, 30].includes(parsed.dailyLimitMin) ? parsed.dailyLimitMin : 0,
         usageDate: typeof parsed.usageDate === 'string' ? parsed.usageDate : today,
         usedSeconds: typeof parsed.usedSeconds === 'number' && parsed.usedSeconds >= 0 ? parsed.usedSeconds : 0,
-        bonusSeconds: typeof parsed.bonusSeconds === 'number' && parsed.bonusSeconds >= 0 ? parsed.bonusSeconds : 0
+        bonusSeconds: typeof parsed.bonusSeconds === 'number' && parsed.bonusSeconds >= 0 ? parsed.bonusSeconds : 0,
+        gateFails: Number.isInteger(parsed.gateFails) && parsed.gateFails >= 0 ? parsed.gateFails : 0,
+        gateLockUntil: typeof parsed.gateLockUntil === 'number' ? parsed.gateLockUntil : 0
       };
       if (prefs.usageDate !== today) {
         prefs.usageDate = today;
         prefs.usedSeconds = 0;
         prefs.bonusSeconds = 0;
-        eyeBreakShownToday = false;
         saveParentPrefs(prefs);
       }
       return prefs;
@@ -92,12 +98,66 @@
   /* ==========================================================================
      1. PARENT GATE (RANDOM MULTIPLICATION + OPTIONAL 4-DIGIT PIN)
      ========================================================================== */
-  function rollMultiplication() {
-    const a = 6 + Math.floor(Math.random() * 4); // 6..9
-    const b = 6 + Math.floor(Math.random() * 4); // 6..9
+  function randInt(min, max) {
+    return min + Math.floor(Math.random() * (max - min + 1));
+  }
+
+  // Normal gate: 2-digit × 1-digit (e.g. 27 × 7), quick for an adult, out of
+  // reach for most young children. Removing a forgotten PIN asks for
+  // 2-digit × 2-digit (e.g. 23 × 17), so the PIN still means something.
+  function rollMultiplication(hard = false) {
+    const a = randInt(12, 39);
+    const b = hard ? randInt(11, 19) : randInt(3, 9);
     gateState.a = a;
     gateState.b = b;
     gateState.answer = a * b;
+  }
+
+  function gateLockRemainingSec(prefs = loadParentPrefs()) {
+    return Math.max(0, Math.ceil((prefs.gateLockUntil - Date.now()) / 1000));
+  }
+
+  function recordGateSuccess() {
+    const prefs = loadParentPrefs();
+    if (prefs.gateFails || prefs.gateLockUntil) {
+      prefs.gateFails = 0;
+      prefs.gateLockUntil = 0;
+      saveParentPrefs(prefs);
+    }
+  }
+
+  // Returns true when this failure started a lockout.
+  function recordGateFailure() {
+    const prefs = loadParentPrefs();
+    prefs.gateFails = (prefs.gateFails || 0) + 1;
+    let locked = false;
+    if (prefs.gateFails >= GATE_MAX_FAILS) {
+      prefs.gateFails = 0;
+      prefs.gateLockUntil = Date.now() + GATE_LOCK_MS;
+      locked = true;
+    }
+    saveParentPrefs(prefs);
+    return locked;
+  }
+
+  function renderGateLock() {
+    const secs = gateLockRemainingSec();
+    if (gateLockTimer) { clearInterval(gateLockTimer); gateLockTimer = null; }
+    if (secs <= 0) return false;
+    const show = () => {
+      const left = gateLockRemainingSec();
+      const modal = $('parent-gate-modal');
+      if (left <= 0 || !modal || modal.classList.contains('hidden')) {
+        clearInterval(gateLockTimer);
+        gateLockTimer = null;
+        if (left <= 0 && modal && !modal.classList.contains('hidden')) renderGateUI('');
+        return;
+      }
+      renderGateUI(`⏳ Nhập sai nhiều lần. Vui lòng chờ ${ left } giây rồi thử lại.`);
+    };
+    show();
+    gateLockTimer = setInterval(show, 1000);
+    return true;
   }
 
   function renderGateUI(errorMsg = '') {
@@ -119,7 +179,7 @@
       }
       if (forgotBtn) forgotBtn.classList.remove('hidden');
     } else if (gateState.mode === 'forgot') {
-      if (titleEl) titleEl.textContent = `🔓 Quên PIN — Giải phép tính ${ gateState.forgotStep }/2 để gỡ PIN`;
+      if (titleEl) titleEl.textContent = `🔓 Quên PIN — Giải phép tính khó ${ gateState.forgotStep }/2 để gỡ PIN`;
       if (qEl) qEl.textContent = `${ gateState.a } × ${ gateState.b } = ?`;
       if (displayEl) displayEl.textContent = gateState.input || '—';
       if (forgotBtn) forgotBtn.classList.add('hidden');
@@ -166,6 +226,7 @@
 
     renderGateUI('');
     modal.classList.remove('hidden');
+    renderGateLock();
     if (typeof playSoundEffect === 'function') playSoundEffect('pop');
   }
 
@@ -174,20 +235,39 @@
     if (modal) modal.classList.add('hidden');
     gateState.onSuccess = null;
     gateState.input = '';
+    if (gateLockTimer) { clearInterval(gateLockTimer); gateLockTimer = null; }
+  }
+
+  function failGateAttempt(message) {
+    if (typeof playSoundEffect === 'function') playSoundEffect('wrong');
+    gateState.input = '';
+    if (gateState.mode !== 'pin') {
+      if (gateState.mode === 'forgot') gateState.forgotStep = 1;
+      rollMultiplication(gateState.mode === 'forgot');
+    }
+    if (recordGateFailure()) {
+      renderGateLock();
+    } else {
+      renderGateUI(message);
+    }
   }
 
   function submitGateInput() {
     const prefs = loadParentPrefs();
+    if (gateLockRemainingSec(prefs) > 0) {
+      gateState.input = '';
+      renderGateLock();
+      return;
+    }
     if (gateState.mode === 'pin') {
       if (gateState.input === prefs.pin) {
+        recordGateSuccess();
         const cb = gateState.onSuccess;
         closeParentGate();
         if (typeof playSoundEffect === 'function') playSoundEffect('correct');
         if (cb) cb();
       } else {
-        if (typeof playSoundEffect === 'function') playSoundEffect('wrong');
-        gateState.input = '';
-        renderGateUI('❌ Mã PIN chưa đúng. Bố mẹ thử lại nhé!');
+        failGateAttempt('❌ Mã PIN chưa đúng. Bố mẹ thử lại nhé!');
       }
       return;
     }
@@ -198,13 +278,15 @@
         if (gateState.forgotStep === 1) {
           gateState.forgotStep = 2;
           gateState.input = '';
-          rollMultiplication();
+          rollMultiplication(true);
           if (typeof playSoundEffect === 'function') playSoundEffect('correct');
           renderGateUI('✅ Đúng phép tính 1/2! Hãy giải thêm 1 phép tính nữa để gỡ PIN.');
           return;
         }
         // Step 2 passed -> clear PIN and proceed!
         prefs.pin = null;
+        prefs.gateFails = 0;
+        prefs.gateLockUntil = 0;
         saveParentPrefs(prefs);
         const cb = gateState.onSuccess;
         closeParentGate();
@@ -213,19 +295,20 @@
         return;
       }
 
+      recordGateSuccess();
       const cb = gateState.onSuccess;
       closeParentGate();
       if (typeof playSoundEffect === 'function') playSoundEffect('correct');
       if (cb) cb();
     } else {
-      if (typeof playSoundEffect === 'function') playSoundEffect('wrong');
-      gateState.input = '';
-      rollMultiplication();
-      renderGateUI('❌ Chưa chính xác! Đã đổi phép tính mới, mời bố mẹ thử lại.');
+      failGateAttempt(gateState.mode === 'forgot'
+        ? '❌ Chưa chính xác! Làm lại từ phép tính 1/2 nhé.'
+        : '❌ Chưa chính xác! Đã đổi phép tính mới, mời bố mẹ thử lại.');
     }
   }
 
   function handleGateKey(key) {
+    if (gateLockRemainingSec() > 0) return;
     if (key === 'clear') {
       gateState.input = gateState.input.slice(0, -1);
       renderGateUI('');
@@ -235,7 +318,7 @@
       submitGateInput();
       return;
     }
-    const maxLen = gateState.mode === 'pin' ? 4 : 3;
+    const maxLen = 4;
     if (gateState.input.length >= maxLen) return;
     gateState.input += key;
     renderGateUI('');
@@ -619,7 +702,6 @@
         btn.addEventListener('click', () => {
           const updated = loadParentPrefs();
           updated.dailyLimitMin = parseInt(btn.dataset.pdLimit, 10) || 0;
-          eyeBreakShownToday = false;
           saveParentPrefs(updated);
           if (typeof playSoundEffect === 'function') playSoundEffect('pop');
           renderTimerControls(updated);
@@ -655,10 +737,17 @@
   /* ==========================================================================
      3. EYE-BREAK BACKGROUND TIMER & MODAL (#eye-break-modal)
      ========================================================================== */
+  function setEyeBreakResting(resting) {
+    const modal = $('eye-break-modal');
+    if (modal) modal.classList.toggle('is-resting', resting);
+    $('btn-eye-break-rest')?.classList.toggle('hidden', resting);
+    $('eye-break-rest-note')?.classList.toggle('hidden', !resting);
+  }
+
   function showEyeBreakModal() {
     const modal = $('eye-break-modal');
     if (!modal || !modal.classList.contains('hidden')) return;
-    eyeBreakShownToday = true;
+    setEyeBreakResting(false);
 
     // Stop any playing speech / bedtime audio / voice call gently
     if (typeof window.stopAllSpeech === 'function') window.stopAllSpeech();
@@ -677,20 +766,28 @@
   function hideEyeBreakModal() {
     const modal = $('eye-break-modal');
     if (modal) modal.classList.add('hidden');
+    setEyeBreakResting(false);
   }
 
+  function isOverDailyLimit(prefs) {
+    if (prefs.dailyLimitMin <= 0) return false;
+    return prefs.usedSeconds >= prefs.dailyLimitMin * 60 + prefs.bonusSeconds;
+  }
+
+  // Once today's time is used up, the reminder stays on screen until a parent
+  // adds more time, changes the limit, or the day changes. Closing it any other
+  // way (back gesture, reload) only brings it back.
   function checkEyeBreakNow() {
     const prefs = loadParentPrefs();
-    if (prefs.dailyLimitMin <= 0) return false;
-    const limitSec = prefs.dailyLimitMin * 60 + prefs.bonusSeconds;
-    if (prefs.usedSeconds >= limitSec) {
-      const dashActive = $('view-parent-dashboard')?.classList.contains('active');
-      if (!dashActive && !eyeBreakShownToday) {
-        showEyeBreakModal();
-      }
-      return true;
+    const modal = $('eye-break-modal');
+    const isOpen = modal && !modal.classList.contains('hidden');
+    if (!isOverDailyLimit(prefs)) {
+      if (isOpen) hideEyeBreakModal();
+      return false;
     }
-    return false;
+    const dashActive = $('view-parent-dashboard')?.classList.contains('active');
+    if (!dashActive && !isOpen) showEyeBreakModal();
+    return true;
   }
 
   function startEyeBreakTicker() {
@@ -700,12 +797,12 @@
       const dashActive = $('view-parent-dashboard')?.classList.contains('active');
       const eyeOpen = !$('eye-break-modal')?.classList.contains('hidden');
       const gateOpen = !$('parent-gate-modal')?.classList.contains('hidden');
-      if (dashActive || eyeOpen || gateOpen) return;
-
-      const prefs = loadParentPrefs();
-      prefs.usedSeconds += Math.round(TICK_INTERVAL_MS / 1000);
-      saveParentPrefs(prefs);
-      checkEyeBreakNow();
+      if (!dashActive && !eyeOpen && !gateOpen) {
+        const prefs = loadParentPrefs();
+        prefs.usedSeconds += Math.round(TICK_INTERVAL_MS / 1000);
+        saveParentPrefs(prefs);
+      }
+      if (!gateOpen) checkEyeBreakNow();
     }, TICK_INTERVAL_MS);
   }
 
@@ -738,11 +835,12 @@
     });
 
     $('btn-parent-gate-forgot')?.addEventListener('click', () => {
+      if (gateLockRemainingSec() > 0) { renderGateLock(); return; }
       gateState.mode = 'forgot';
       gateState.forgotStep = 1;
       gateState.input = '';
-      rollMultiplication();
-      renderGateUI('Hãy giải đúng 2 phép tính liên tiếp để gỡ mã PIN cũ.');
+      rollMultiplication(true);
+      renderGateUI('Hãy giải đúng 2 phép tính khó liên tiếp để gỡ mã PIN cũ.');
     });
 
     // Keyboard input while parent gate modal is open
@@ -809,7 +907,6 @@
       const prefs = loadParentPrefs();
       prefs.usedSeconds = 0;
       prefs.bonusSeconds = 0;
-      eyeBreakShownToday = false;
       saveParentPrefs(prefs);
       if (typeof playSoundEffect === 'function') playSoundEffect('pop');
       renderTimerControls(prefs);
@@ -820,7 +917,6 @@
       openParentGate(() => {
         const prefs = loadParentPrefs();
         prefs.bonusSeconds += 600; // +10 minutes
-        eyeBreakShownToday = false;
         saveParentPrefs(prefs);
         hideEyeBreakModal();
       }, {
@@ -832,9 +928,8 @@
     $('btn-eye-break-rest')?.addEventListener('click', () => {
       if (typeof playSoundEffect === 'function') playSoundEffect('pop');
       if (typeof openView === 'function') openView('view-home');
-      // Keep the gentle modal visible or close into home rest? Closing allows parent to leave app safely,
-      // while eyeBreakShownToday stays true until limit changes or next day.
-      hideEyeBreakModal();
+      // The reminder stays up (as a calm "resting" screen) until a parent adds time.
+      setEyeBreakResting(true);
     });
 
     startEyeBreakTicker();

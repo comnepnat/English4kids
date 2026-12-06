@@ -13,6 +13,22 @@
   'use strict';
 
   const $ = id => document.getElementById(id);
+  const GEMINI = window.E4KUtils.gemini;
+  const SAFETY_BLOCK_REASONS = new Set(['SAFETY', 'PROHIBITED_CONTENT', 'BLOCKLIST', 'SPII']);
+
+  function safeRedirectReply() {
+    return {
+      blocked: true,
+      replyEn: "Hmm, let's talk about something else! What is your favorite animal?",
+      replyVi: 'Hmm, mình nói chuyện khác nhé! Con vật bé thích nhất là gì?',
+      praiseVi: 'Mình cùng chọn chủ đề vui hơn nhé!',
+      suggestions: [
+        { en: 'I like cats.', vi: 'Mình thích mèo.' },
+        { en: 'My favorite animal is a dog.', vi: 'Con vật mình thích nhất là chó.' },
+        { en: 'I love elephants!', vi: 'Mình rất thích voi!' }
+      ]
+    };
+  }
 
   const TALK_PREFS_KEY = 'e4k_talk_prefs_v1';
   const TALK_DONE_KEY = 'e4k_talk_completed_v1';
@@ -52,6 +68,7 @@
 
   let aiMessages = []; // { role: 'bot'|'user', en, vi?, praiseVi?, scoreTag?, viaMic? }
   let aiHistory = [];  // Gemini conversation history
+  let aiConfigUnlocked = false; // parent passed the gate for the key settings
   let aiSuggestions = [];
   let aiBusy = false;
   let aiStarsAwardedSession = 0;
@@ -580,11 +597,12 @@
 
   function buildGeminiSystemPrompt() {
     const mascot = MASCOT_INFO[prefs.aiMascot] || MASCOT_INFO.leo;
-    const { childName, levels, ageLabel } = getChildContextForPrompt();
+    const { levels, ageLabel } = getChildContextForPrompt();
     return [
-      `You are ${ mascot.enName }, a warm, playful, encouraging English speaking companion for a Vietnamese child named "${ childName }" (age group: ${ ageLabel }, CEFR level: ${ levels }).`,
+      `You are ${ mascot.enName }, a warm, playful, encouraging English speaking companion for a Vietnamese child (age group: ${ ageLabel }, CEFR level: ${ levels }). Call the child "friend".`,
       'Rules:',
-      '1. Keep every reply 100% child-safe, wholesome, upbeat, and cheerful.',
+      '1. Keep every reply 100% child-safe, wholesome, upbeat, and cheerful. If the child brings up anything scary, violent, adult or unsafe, kindly change the topic to something fun.',
+      '1b. Never ask for or repeat personal details (full name, address, school, phone, photos, passwords). If the child shares them, gently say it is better to keep them private.',
       '2. Match the CEFR level strictly: use short, natural spoken English (1 to 2 simple sentences for Pre-A1/A1, 2 to 3 sentences for A2/B1/B2), and end with one fun easy question to keep the child talking.',
       '3. If the child makes a small grammar or spelling mistake, never scold; gently model the natural phrasing inside your reply and put a tiny friendly tip in Vietnamese inside "praiseVi".',
       '4. Always return ONLY valid JSON matching this exact schema:',
@@ -679,8 +697,8 @@
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 12000);
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key=${ encodeURIComponent(key) }`;
-      const res = await fetch(url, { signal: controller.signal });
+      const url = `${ GEMINI.API_BASE }/models?pageSize=100`;
+      const res = await fetch(url, { headers: GEMINI.headers(key), signal: controller.signal });
       if (!res.ok) {
         const errText = await res.text().catch(() => '');
         let detail = `HTTP ${ res.status }`;
@@ -734,7 +752,7 @@
   }
 
   async function sendGeminiRequestOnce(model, key, userText, plainMode = false) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${ encodeURIComponent(model) }:generateContent?key=${ encodeURIComponent(key) }`;
+    const url = `${ GEMINI.API_BASE }/models/${ encodeURIComponent(model) }:generateContent`;
     const sysPrompt = buildGeminiSystemPrompt();
 
     let payload;
@@ -746,6 +764,7 @@
           ...mergedHistory,
           { role: 'user', parts: [{ text: firstPrompt }] }
         ],
+        safetySettings: GEMINI.SAFETY_SETTINGS,
         generationConfig: {
           temperature: 0.75,
           maxOutputTokens: 2048
@@ -758,6 +777,7 @@
           ...aiHistory.slice(-10),
           { role: 'user', parts: [{ text: userText }] }
         ],
+        safetySettings: GEMINI.SAFETY_SETTINGS,
         generationConfig: {
           temperature: 0.75,
           maxOutputTokens: 2048,
@@ -771,7 +791,7 @@
     try {
       const res = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: GEMINI.headers(key, { 'Content-Type': 'application/json' }),
         signal: controller.signal,
         body: JSON.stringify(payload)
       });
@@ -788,13 +808,17 @@
         throw err;
       }
       const data = await res.json();
+      // Blocked by the safety filter: answer with a gentle change of topic
+      // instead of an error, and keep the blocked turn out of the history.
+      const blockReason = data?.promptFeedback?.blockReason || data?.candidates?.[0]?.finishReason;
+      if (SAFETY_BLOCK_REASONS.has(blockReason)) return safeRedirectReply();
       const parts = data?.candidates?.[0]?.content?.parts || [];
       const raw = parts.map(p => (p && typeof p.text === 'string' ? p.text : '')).join('\n').trim();
       if (!raw) {
-        const blockReason = data?.promptFeedback?.blockReason || data?.candidates?.[0]?.finishReason || 'EMPTY';
-        const err = new Error(`Phản hồi trống (${ blockReason })`);
+        const reason = blockReason || 'EMPTY';
+        const err = new Error(`Phản hồi trống (${ reason })`);
         err.httpStatus = 502;
-        err.finishReason = blockReason;
+        err.finishReason = reason;
         throw err;
       }
       return parseGeminiJson(raw);
@@ -829,8 +853,10 @@
           savePrefs();
           populateGeminiModelSelects();
         }
-        aiHistory.push({ role: 'user', parts: [{ text: userText }] });
-        aiHistory.push({ role: 'model', parts: [{ text: JSON.stringify(parsed) }] });
+        if (!parsed.blocked) {
+          aiHistory.push({ role: 'user', parts: [{ text: userText }] });
+          aiHistory.push({ role: 'model', parts: [{ text: JSON.stringify(parsed) }] });
+        }
         return parsed;
       } catch (err) {
         lastErr = err;
@@ -846,8 +872,10 @@
               savePrefs();
               populateGeminiModelSelects();
             }
-            aiHistory.push({ role: 'user', parts: [{ text: userText }] });
-            aiHistory.push({ role: 'model', parts: [{ text: JSON.stringify(parsed) }] });
+            if (!parsed.blocked) {
+              aiHistory.push({ role: 'user', parts: [{ text: userText }] });
+              aiHistory.push({ role: 'model', parts: [{ text: JSON.stringify(parsed) }] });
+            }
             return parsed;
           } catch (err2) {
             lastErr = err2;
@@ -969,10 +997,8 @@
     if (!cleaned || aiBusy) return;
 
     if (!prefs.geminiKey) {
-      const guide = $('talk-ai-config-details');
-      if (guide) guide.open = true;
       const errEl = $('talk-ai-status');
-      if (errEl) errEl.textContent = '🔑 Bạn cần dán Gemini API Key miễn phí bên trên (hoặc chuyển sang tab "🎭 Nhập vai miễn phí" dùng ngay không cần Key nhé!).';
+      if (errEl) errEl.textContent = '🔑 Cần bố mẹ gắn Gemini API Key (nút 🔑 Gắn Key). Trong lúc chờ, bé dùng tab "🎭 Nhập vai miễn phí" nhé!';
       return;
     }
 
@@ -1044,7 +1070,7 @@
 
     if (activeTab === 'ai') {
       const det = $('talk-ai-config-details');
-      if (det) det.open = !prefs.geminiKey;
+      if (det) det.open = aiConfigUnlocked && !prefs.geminiKey;
       populateGeminiModelSelects();
       if (!aiMessages.length) {
         resetAiChat();
@@ -1056,6 +1082,26 @@
       }
     }
   }
+
+  // Gemini key & model settings are for parents only.
+  function openAiConfig() {
+    const det = $('talk-ai-config-details');
+    if (!det) return;
+    const reveal = () => {
+      aiConfigUnlocked = true;
+      det.open = true;
+      det.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+    if (aiConfigUnlocked || typeof window.openParentGate !== 'function') {
+      reveal();
+      return;
+    }
+    window.openParentGate(reveal, {
+      title: '🔑 Cài đặt Gemini API Key',
+      subtitle: 'Chỉ bố mẹ mới được gắn, đổi hoặc xóa API Key và model AI.'
+    });
+  }
+  window.openTalkAiConfig = openAiConfig;
 
   window.openTalkStudio = function (initialTab = 'roleplay') {
     stopMicListening();
@@ -1742,7 +1788,21 @@
     const keyInp = $('talk-gemini-key');
     const det = $('talk-ai-config-details');
     if (keyInp) keyInp.value = prefs.geminiKey || '';
-    if (det) det.open = !prefs.geminiKey;
+    if (det) {
+      det.open = false;
+      // Every way of opening the key settings goes through the parent gate;
+      // closing them locks them again.
+      det.addEventListener('toggle', () => {
+        if (!det.open) {
+          aiConfigUnlocked = false;
+          return;
+        }
+        if (!aiConfigUnlocked) {
+          det.open = false;
+          openAiConfig();
+        }
+      });
+    }
     populateGeminiModelSelects();
 
     const handleModelSelectChange = (newModel) => {
@@ -1760,7 +1820,7 @@
     $('btn-refresh-gemini-models')?.addEventListener('click', () => {
       if (typeof playSoundEffect === 'function') playSoundEffect('pop');
       if (!prefs.geminiKey) {
-        if (det) det.open = true;
+        openAiConfig();
         const st = $('talk-ai-status');
         if (st) st.textContent = '🔑 Hãy dán Gemini API Key trước rồi bấm Lưu & Quét Model nhé!';
         return;
@@ -1770,7 +1830,8 @@
 
     $('btn-toggle-ai-config')?.addEventListener('click', () => {
       if (typeof playSoundEffect === 'function') playSoundEffect('pop');
-      if (det) det.open = !det.open;
+      if (det && det.open) det.open = false;
+      else openAiConfig();
     });
 
     document.querySelectorAll('#talk-ai-mascots [data-ai-mascot]').forEach(btn => {

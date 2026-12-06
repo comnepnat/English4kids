@@ -1344,7 +1344,7 @@
 
     const kBtn = $('btn-kokoro-download');
     if (kBtn) {
-      kBtn.addEventListener('click', async () => {
+      const startKokoro = async () => {
         prefs.speechEngine = 'kokoro';
         saveVoicePrefs();
         syncEnginePanelsUI();
@@ -1354,6 +1354,17 @@
           playSoundEffect('star');
           window.speakEnglish('Hello! Kokoro voice is ready for story time!', 0.96);
         }
+      };
+      kBtn.addEventListener('click', () => {
+        // The first download is large (~86 MB): a parent decides when (e.g. on Wi-Fi).
+        if (!prefs.kokoroCached && typeof window.openParentGate === 'function') {
+          window.openParentGate(startKokoro, {
+            title: '🤖 Tải giọng Kokoro AI (~86 MB)',
+            subtitle: 'Bản tải khá lớn, bố mẹ nên dùng Wi-Fi. Xác nhận người lớn để bắt đầu tải.'
+          });
+          return;
+        }
+        startKokoro();
       });
     }
 

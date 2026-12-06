@@ -1,0 +1,13 @@
+{
+  "name": "english4kids",
+  "private": true,
+  "description": "Dev tooling only (lint + smoke test). The app itself is plain static files served as-is.",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "test": "node tests/smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

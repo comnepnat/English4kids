@@ -424,8 +424,9 @@
       `Identify the main everyday child-safe object in this photo for a Vietnamese child learning English (CEFR level: ${ cefr }).`,
       'Return ONLY valid JSON with these exact keys:',
       '{"wordEn":"English noun (1-3 words)","ipa":"/IPA/","wordVi":"Nghĩa tiếng Việt ngắn gọn","exampleEn":"1 fun child-friendly English sentence using the word","exampleVi":"Dịch tiếng Việt câu ví dụ","emoji":"1 matching emoji"}',
-      'Keep everything warm, educational, and 100% kid-safe.'
+      'Keep everything warm, educational, and 100% kid-safe. If the main subject is a person, name a nearby object instead and never describe the person.'
     ].join('\n');
+    const GEMINI = window.E4KUtils.gemini;
 
     const candidates = [cfg.model];
     [...(cfg.discoveredModels || []), ...(cfg.fallbackModels || []), ...DEFAULT_VISION_MODELS].forEach(id => {
@@ -435,7 +436,7 @@
     let lastErr = null;
     for (let i = 0; i < Math.min(candidates.length, 5); i += 1) {
       const modelId = candidates[i];
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${ encodeURIComponent(modelId) }:generateContent?key=${ encodeURIComponent(cfg.apiKey) }`;
+      const url = `${ GEMINI.API_BASE }/models/${ encodeURIComponent(modelId) }:generateContent`;
       const payload = {
         contents: [{
           role: 'user',
@@ -444,6 +445,7 @@
             { inline_data: { mime_type: mimeType, data: base64Data } }
           ]
         }],
+        safetySettings: GEMINI.SAFETY_SETTINGS,
         generationConfig: {
           temperature: 0.4,
           maxOutputTokens: 1024,
@@ -454,7 +456,7 @@
       try {
         const res = await fetch(url, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: GEMINI.headers(cfg.apiKey, { 'Content-Type': 'application/json' }),
           body: JSON.stringify(payload)
         });
         if (!res.ok) {
@@ -464,10 +466,14 @@
           throw err;
         }
         const data = await res.json();
+        const blockReason = data?.promptFeedback?.blockReason || data?.candidates?.[0]?.finishReason;
+        if (['SAFETY', 'PROHIBITED_CONTENT', 'BLOCKLIST', 'SPII'].includes(blockReason)) {
+          throw new Error('BLOCKED');
+        }
         const parts = data?.candidates?.[0]?.content?.parts || [];
         const raw = parts.map(p => (p && typeof p.text === 'string' ? p.text : '')).join('\n').trim();
         if (!raw) {
-          const reason = data?.candidates?.[0]?.finishReason || 'EMPTY';
+          const reason = blockReason || 'EMPTY';
           const err = new Error(`Phản hồi trống (${ reason })`);
           err.finishReason = reason;
           throw err;
@@ -477,6 +483,7 @@
         lastErr = err;
         const status = err?.httpStatus || 0;
         if (status === 401 || status === 403) throw new Error('BAD_KEY');
+        if (err?.message === 'BLOCKED') throw err;
         if (status === 404 || status === 429 || err?.finishReason === 'MAX_TOKENS') {
           continue;
         }
@@ -521,6 +528,8 @@
       visionBusy = false;
       const msg = err?.message === 'BAD_KEY'
         ? '❌ Gemini API Key chưa đúng hoặc đã hết hạn. Bố mẹ kiểm tra lại trong Phòng Trò Chuyện AI nhé!'
+        : err?.message === 'BLOCKED'
+        ? '🙈 Leo chưa nhận ra ảnh này. Bé thử chụp một đồ vật khác trong nhà nhé!'
         : `⚠️ Chưa nhận diện được ảnh (${ err?.message || 'kiểm tra kết nối mạng' }). Bé thử chụp rõ sáng hơn hoặc chơi Tab Săn Đồ Vật 0đ nhé!`;
       renderCameraPane(msg);
     }
@@ -573,8 +582,7 @@
       $('btn-scav-open-key')?.addEventListener('click', () => {
         if (typeof window.openTalkStudio === 'function') {
           window.openTalkStudio('ai');
-          const det = $('talk-ai-config-details');
-          if (det) det.open = true;
+          if (typeof window.openTalkAiConfig === 'function') window.openTalkAiConfig();
         }
       });
       $('btn-scav-go-offline')?.addEventListener('click', () => switchScavengerTab('offline'));

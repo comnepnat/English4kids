@@ -9859,6 +9859,9 @@ body[data-age="age_11_15"] {
   color: #FFFFFF;
   font-weight: 800;
   font-size: 0.95rem;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  text-align: center;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease, transform 0.2s ease;
@@ -15863,6 +15866,12 @@ body.little-kids-mode #talk-cefr-filter {
   backdrop-filter: blur(6px);
 }
 
+/* The parent gate is opened from other dialogs (eye-break reminder, voice
+   settings, Gemini key settings), so it must sit above all of them. */
+#parent-gate-modal {
+  z-index: 1000;
+}
+
 .eye-break-dialog {
   max-width: 460px;
   background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
@@ -15901,6 +15910,11 @@ body.little-kids-mode #talk-cefr-filter {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.eye-break-body .eye-break-rest-note {
+  font-weight: 700;
+  color: #FDE68A;
 }
 
 @media (max-width: 820px) {
