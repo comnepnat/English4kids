@@ -111,6 +111,8 @@ const state = {
     placedDecor: [],
     placedPets: []
   },
+  // Daily 30-day rolling activity log for Parent Dashboard 7-day chart: { "YYYY-MM-DD": { actions, stars } }
+  activityLog: {},
   currentTopicId: 'animals',
   currentCardIndex: 0,
   isFlipped: false,
@@ -129,6 +131,33 @@ const state = {
     answered: false
   }
 };
+
+let _lastLoggedStars = 0;
+let _lastLoggedLearned = 0;
+
+function getLocalTodayKey() {
+  const d = new Date();
+  return `${ d.getFullYear() }-${ String(d.getMonth() + 1).padStart(2, '0') }-${ String(d.getDate()).padStart(2, '0') }`;
+}
+
+function recordDailyActivityDelta(starsDelta = 0, actionsDelta = 0) {
+  if (!state.activityLog || typeof state.activityLog !== 'object') {
+    state.activityLog = {};
+  }
+  const key = getLocalTodayKey();
+  const cur = state.activityLog[key] && typeof state.activityLog[key] === 'object'
+    ? state.activityLog[key]
+    : { actions: 0, stars: 0 };
+  cur.stars = (cur.stars || 0) + Math.max(0, starsDelta);
+  cur.actions = (cur.actions || 0) + Math.max(0, actionsDelta);
+  state.activityLog[key] = cur;
+
+  // Keep only the 30 most recent days to keep localStorage lightweight
+  const keys = Object.keys(state.activityLog).sort();
+  if (keys.length > 30) {
+    keys.slice(0, keys.length - 30).forEach(oldKey => delete state.activityLog[oldKey]);
+  }
+}
 
 function getProgressStorageKey() {
   return typeof window.getActiveProgressKey === 'function'
@@ -178,6 +207,9 @@ function resetStateInMemory() {
     placedDecor: [],
     placedPets: []
   };
+  state.activityLog = {};
+  _lastLoggedStars = 0;
+  _lastLoggedLearned = 0;
 }
 
 function loadProgress() {
@@ -255,6 +287,20 @@ function loadProgress() {
         placedPets: Array.isArray(parsed.treehouse.placedPets) ? parsed.treehouse.placedPets.filter(i => typeof i === 'string') : []
       };
     }
+    if (parsed.activityLog && typeof parsed.activityLog === 'object') {
+      const cleaned = {};
+      Object.entries(parsed.activityLog).forEach(([k, v]) => {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v && typeof v === 'object') {
+          cleaned[k] = {
+            actions: typeof v.actions === 'number' && v.actions >= 0 ? v.actions : 0,
+            stars: typeof v.stars === 'number' && v.stars >= 0 ? v.stars : 0
+          };
+        }
+      });
+      state.activityLog = cleaned;
+    }
+    _lastLoggedStars = state.stars;
+    _lastLoggedLearned = state.learnedIds.size;
   } catch (err) {
     console.warn('Could not read saved progress:', err);
   }
@@ -262,6 +308,14 @@ function loadProgress() {
 
 function saveProgress() {
   try {
+    const starsDelta = Math.max(0, state.stars - _lastLoggedStars);
+    const learnedDelta = Math.max(0, state.learnedIds.size - _lastLoggedLearned);
+    if (starsDelta > 0 || learnedDelta > 0) {
+      recordDailyActivityDelta(starsDelta, Math.max(1, learnedDelta));
+    }
+    _lastLoggedStars = state.stars;
+    _lastLoggedLearned = state.learnedIds.size;
+
     const payload = {
       stars: state.stars,
       learnedIds: Array.from(state.learnedIds),
@@ -278,7 +332,8 @@ function saveProgress() {
       srs: state.srs,
       milestones: state.milestones,
       quest: state.quest,
-      treehouse: state.treehouse
+      treehouse: state.treehouse,
+      activityLog: state.activityLog
     };
     localStorage.setItem(getProgressStorageKey(), JSON.stringify(payload));
   } catch (err) {
@@ -301,12 +356,14 @@ window.reloadActiveProfileState = function () {
   if (typeof window.refreshMilestonesUI === 'function') window.refreshMilestonesUI();
   if (typeof window.refreshQuestUI === 'function') window.refreshQuestUI();
   if (typeof window.refreshTreehouseUI === 'function') window.refreshTreehouseUI();
+  if (typeof window.refreshParentDashboardUI === 'function') window.refreshParentDashboardUI();
   if (typeof window.refreshGamesUI === 'function') window.refreshGamesUI(true);
   if (typeof window.refreshLittleModeUI === 'function') window.refreshLittleModeUI();
 };
 
 window.recordActivity = function (activity) {
   state.lastActivity = { ...activity, ts: Date.now() };
+  recordDailyActivityDelta(0, 1);
   saveProgress();
   renderRecentActivityCard();
 };
@@ -2006,6 +2063,9 @@ function bindEvents() {
       placedDecor: [],
       placedPets: []
     };
+    state.activityLog = {};
+    _lastLoggedStars = 0;
+    _lastLoggedLearned = 0;
     saveProgress();
     updateHeaderAndMissionUI();
     renderRecentActivityCard();

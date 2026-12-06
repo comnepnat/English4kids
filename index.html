@@ -117,6 +117,11 @@
           <span class="btn-text-desktop">Lộ trình</span>
         </button>
 
+        <button class="btn-icon-action" id="btn-parent-modal" type="button" title="Góc Phụ Huynh: Báo cáo 4 kỹ năng, từ bé hay quên &amp; hẹn giờ nghỉ mắt">
+          <span>👨‍👩‍👧</span>
+          <span class="btn-text-desktop">Phụ huynh</span>
+        </button>
+
         <button class="btn-icon-action" id="btn-sound-toggle" type="button" title="Bật/Tắt hiệu ứng âm thanh">
           <span id="sound-toggle-icon">🔊</span>
         </button>
@@ -824,6 +829,82 @@
         </div>
         <div class="cefr-filter-bar" id="treehouse-cat-tabs" role="tablist" aria-label="Phân loại vật phẩm"></div>
         <div class="th-shop-grid" id="treehouse-shop-grid"></div>
+      </section>
+
+      <!-- VIEW 1J: PARENT DASHBOARD & EYE-BREAK SETTINGS -->
+      <section class="view-section" id="view-parent-dashboard" aria-label="Góc Phụ Huynh và Báo Cáo Học Tập">
+        <div class="deck-top-bar">
+          <button class="btn-back" id="btn-parent-back" type="button">
+            <span class="back-arrow">⬅</span> Thoát Góc Phụ Huynh
+          </button>
+          <div class="topic-badge-header">
+            <span>👨‍👩‍👧</span>
+            <span>Góc Phụ Huynh — Báo Cáo &amp; Bảo Vệ Mắt</span>
+          </div>
+        </div>
+
+        <!-- 1. Child selector + Summary Metrics -->
+        <div class="pd-card">
+          <div class="pd-card-head">
+            <h2>👤 Chọn hồ sơ bé để xem báo cáo</h2>
+          </div>
+          <div class="pd-profile-selector" id="pd-profile-selector"></div>
+          <div class="pd-summary-strip" id="pd-summary-strip"></div>
+        </div>
+
+        <!-- 2. 7-Day Activity Chart + 4-Skill Balance -->
+        <div class="pd-two-col">
+          <div class="pd-card">
+            <div class="pd-card-head">
+              <h2>📊 Biểu Đồ Hoạt Động 7 Ngày Qua</h2>
+            </div>
+            <div id="pd-7day-chart"></div>
+          </div>
+
+          <div class="pd-card">
+            <div class="pd-card-head">
+              <h2>⚖️ Cân Bằng 4 Kỹ Năng (Nghe – Nói – Đọc – Viết)</h2>
+            </div>
+            <div id="pd-4skills-box"></div>
+          </div>
+        </div>
+
+        <!-- 3. Top 8 Forgotten Words from SRS -->
+        <div class="pd-card">
+          <div class="pd-card-head">
+            <h2>🧠 Top 8 Từ Bé Hay Quên Nhất (Ôn miệng cùng con)</h2>
+            <span class="pd-card-sub">Bấm 🔊 để bật phát âm chuẩn cho bé nghe lại lúc ăn cơm hoặc trước giờ ngủ</span>
+          </div>
+          <div class="pd-forgotten-list" id="pd-forgotten-list"></div>
+        </div>
+
+        <!-- 4. Eye-Break Screen-Time Guard & 4-Digit PIN Setup -->
+        <div class="pd-two-col">
+          <div class="pd-card">
+            <div class="pd-card-head">
+              <h2>⏱️ Hẹn Giờ Bảo Vệ Mắt (Giới hạn học mỗi ngày)</h2>
+            </div>
+            <p class="pd-help-text">Khi hết giờ, app sẽ tự dừng âm thanh và hiện màn hình dịu mắt mời bé nghỉ ngơi. Bố mẹ có thể mở thêm +10 phút bất cứ lúc nào.</p>
+            <div class="cefr-filter-bar pd-limit-pills" id="pd-limit-pills" role="group" aria-label="Chọn giới hạn thời gian học mỗi ngày"></div>
+            <div class="pd-timer-footer">
+              <span class="pd-timer-status" id="pd-timer-status">⏱️ Đã học hôm nay: 0 phút</span>
+              <button type="button" class="btn-secondary-pill" id="btn-pd-timer-reset">🔄 Đặt lại bộ đếm hôm nay</button>
+            </div>
+          </div>
+
+          <div class="pd-card">
+            <div class="pd-card-head">
+              <h2>🔐 Khóa Góc Phụ Huynh (Phép nhân / Mã PIN 4 số)</h2>
+            </div>
+            <p class="pd-help-text" id="pd-pin-status">🔓 Đang dùng phép nhân ngẫu nhiên (chưa đặt mã PIN 4 số).</p>
+            <div class="pd-pin-form">
+              <input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" id="pd-pin-input" placeholder="Nhập 4 số PIN mới (vd: 2468)" autocomplete="off" />
+              <button type="button" class="btn-action-mastered" id="btn-pd-pin-save">💾 Lưu PIN</button>
+              <button type="button" class="btn-secondary-pill hidden" id="btn-pd-pin-remove">🔓 Tắt PIN</button>
+            </div>
+            <div class="pd-pin-feedback hidden" id="pd-pin-feedback" role="status"></div>
+          </div>
+        </div>
       </section>
 
       <!-- VIEW 1B: VOCABULARY LIBRARY (50 Topics • 2,500 Words • CEFR Filter & Search) -->
@@ -2293,6 +2374,55 @@
       </div>
     </div>
 
+    <!-- MODAL: PARENT GATE (MULTIPLICATION / 4-DIGIT PIN) -->
+    <div class="modal-backdrop hidden" id="parent-gate-modal" role="dialog" aria-modal="true" aria-labelledby="parent-gate-modal-title">
+      <div class="modal-dialog parent-gate-dialog">
+        <div class="modal-header">
+          <h2 id="parent-gate-modal-title">👨‍👩‍👧 Góc Phụ Huynh</h2>
+          <button class="btn-close-modal" id="btn-close-parent-gate" type="button" aria-label="Đóng">✕</button>
+        </div>
+        <div class="modal-body parent-gate-body">
+          <p class="pg-sub" id="parent-gate-subtitle">Chỉ dành cho bố mẹ để xem báo cáo học tập &amp; cài đặt thời gian học.</p>
+          <div class="pg-prompt-box">
+            <div class="pg-prompt-title" id="parent-gate-prompt-title">🔒 Cổng Phụ Huynh (Xác nhận người lớn)</div>
+            <div class="pg-question" id="parent-gate-question">7 × 8 = ?</div>
+            <div class="pg-display" id="parent-gate-display" aria-live="polite">—</div>
+            <div class="pg-error hidden" id="parent-gate-error" role="alert"></div>
+          </div>
+          <div class="pg-keypad" id="parent-gate-keypad">
+            <button type="button" class="pg-key" data-gate-key="1">1</button>
+            <button type="button" class="pg-key" data-gate-key="2">2</button>
+            <button type="button" class="pg-key" data-gate-key="3">3</button>
+            <button type="button" class="pg-key" data-gate-key="4">4</button>
+            <button type="button" class="pg-key" data-gate-key="5">5</button>
+            <button type="button" class="pg-key" data-gate-key="6">6</button>
+            <button type="button" class="pg-key" data-gate-key="7">7</button>
+            <button type="button" class="pg-key" data-gate-key="8">8</button>
+            <button type="button" class="pg-key" data-gate-key="9">9</button>
+            <button type="button" class="pg-key is-clear" data-gate-key="clear">⌫</button>
+            <button type="button" class="pg-key" data-gate-key="0">0</button>
+            <button type="button" class="pg-key is-ok" data-gate-key="ok">✓</button>
+          </div>
+          <button type="button" class="btn-pg-forgot hidden" id="btn-parent-gate-forgot">Quên mã PIN? Mở bằng 2 phép tính</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: GENTLE EYE-BREAK REMINDER -->
+    <div class="modal-backdrop hidden eye-break-backdrop" id="eye-break-modal" role="dialog" aria-modal="true" aria-labelledby="eye-break-title">
+      <div class="modal-dialog eye-break-dialog">
+        <div class="eye-break-body">
+          <img class="eye-break-leo" src="assets/art/painted_leo.webp" alt="Sư tử Leo vẫy tay" draggable="false" />
+          <h2 id="eye-break-title">🌙 Đến giờ nghỉ mắt rồi!</h2>
+          <p id="eye-break-message">Hôm nay bé đã chăm chỉ học tiếng Anh đủ thời gian rồi! Hãy đứng dậy vươn vai, uống một ngụm nước và cho đôi mắt nghỉ ngơi nhé!</p>
+          <div class="eye-break-actions">
+            <button type="button" class="btn-action-mastered" id="btn-eye-break-rest">😊 Vâng ạ, bé đi nghỉ mắt!</button>
+            <button type="button" class="btn-secondary-pill" id="btn-eye-break-unlock">🔓 Bố mẹ: Mở thêm +10 phút</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Celebration Confetti Canvas -->
     <canvas id="confetti-canvas" aria-hidden="true"></canvas>
   </div>
@@ -2318,6 +2448,7 @@
   <script src="writing.js"></script>
   <script src="journey.js"></script>
   <script src="treehouse.js"></script>
+  <script src="parent.js"></script>
   <script src="little-mode.js"></script>
   <script src="pwa.js"></script>
 </body>

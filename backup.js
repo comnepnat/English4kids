@@ -35,6 +35,7 @@
       milestones: state.milestones || { results: {}, placement: null },
       quest: state.quest || { days: [], stickersSeen: [] },
       treehouse: state.treehouse || { starsSpent: 0, ownedItems: [], activeMascot: 'leo', equippedAccessory: null, placedDecor: [], placedPets: [] },
+      activityLog: state.activityLog || {},
       familyProfiles: typeof window.getAllProfilesBundle === 'function'
         ? window.getAllProfilesBundle()
         : null
@@ -102,6 +103,10 @@
       };
     }
 
+    if (data.activityLog && typeof data.activityLog === 'object') {
+      state.activityLog = data.activityLog;
+    }
+
     saveProgress();
     updateHeaderAndMissionUI();
     if (typeof renderRecentActivityCard === 'function') renderRecentActivityCard();
@@ -115,6 +120,7 @@
     if (typeof window.refreshMilestonesUI === 'function') window.refreshMilestonesUI();
     if (typeof window.refreshStoriesUI === 'function') window.refreshStoriesUI();
     if (typeof window.refreshTreehouseUI === 'function') window.refreshTreehouseUI();
+    if (typeof window.refreshParentDashboardUI === 'function') window.refreshParentDashboardUI();
   }
 
   function confirmOverwrite(sourceLabel) {
