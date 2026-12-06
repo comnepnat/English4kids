@@ -1154,7 +1154,7 @@
 
   function pickDefaultCallMissionId() {
     if (activeMission && activeMission.id) return activeMission.id;
-    const missions = typeof TALK_MISSIONS_DATA !== 'undefined' ? TALK_MISSIONS_DATA : [];
+    const missions = typeof TALK_MISSIONS !== 'undefined' ? TALK_MISSIONS : [];
     if (!missions.length) return null;
     const ag = typeof window.getActiveAgeGroup === 'function' ? window.getActiveAgeGroup() : null;
     const doneSet = getCompletedMissionsSet();
@@ -1168,8 +1168,8 @@
 
   function populateCallMissionSelect() {
     const sel = $('talk-call-mission-select');
-    if (!sel || typeof TALK_MISSIONS_DATA === 'undefined') return;
-    sel.innerHTML = TALK_MISSIONS_DATA.map(m => (
+    if (!sel || typeof TALK_MISSIONS === 'undefined') return;
+    sel.innerHTML = TALK_MISSIONS.map(m => (
       `<option value="${ escapeHtml(m.id) }">[${ escapeHtml(m.level) }] ${ m.icon || '🎭' } ${ escapeHtml(m.titleVi) }</option>`
     )).join('');
     if (activeMission) sel.value = activeMission.id;
@@ -1268,7 +1268,7 @@
           </button>
         `;
         $('btn-talk-call-next-mission')?.addEventListener('click', () => {
-          const missions = typeof TALK_MISSIONS_DATA !== 'undefined' ? TALK_MISSIONS_DATA : [];
+          const missions = typeof TALK_MISSIONS !== 'undefined' ? TALK_MISSIONS : [];
           if (!missions.length) return;
           const idx = missions.findIndex(m => m.id === activeMission.id);
           const next = missions[(idx + 1) % missions.length];
@@ -1504,7 +1504,7 @@
   }
 
   function startCallRoleplayMission(missionId) {
-    const missions = typeof TALK_MISSIONS_DATA !== 'undefined' ? TALK_MISSIONS_DATA : [];
+    const missions = typeof TALK_MISSIONS !== 'undefined' ? TALK_MISSIONS : [];
     const target = missions.find(m => m.id === missionId) || missions[0];
     if (!target) return;
 

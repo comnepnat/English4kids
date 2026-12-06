@@ -16352,23 +16352,46 @@ body.little-kids-mode #talk-cefr-filter {
 }
 
 @media (max-width: 780px) {
+  #view-bedtime-audio {
+    padding: 12px;
+    overflow-x: hidden;
+  }
+  .bt-player-card,
+  .bt-playlist-panel {
+    padding: 14px 12px;
+  }
   .bt-source-tabs,
   .bt-now-grid,
   .bt-settings-grid,
   .bt-playlist-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bt-now-copy,
+  .bt-pl-row {
+    min-width: 0;
+    max-width: 100%;
   }
   .bt-controls-row {
+    flex-wrap: wrap;
     gap: 8px;
   }
   .bt-ctrl-btn {
-    padding: 12px 14px;
-    font-size: 0.94rem;
+    padding: 10px 12px;
+    font-size: 0.88rem;
   }
   .bt-ctrl-btn.is-main {
-    min-width: 136px;
-    padding: 14px 18px;
-    font-size: 1.05rem;
+    min-width: 120px;
+    padding: 12px 16px;
+    font-size: 0.98rem;
+  }
+  .bt-speed-bar {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 8px 10px;
+  }
+  .bt-speed-bar .speed-range-input {
+    min-width: 90px;
+    max-width: 150px;
   }
 }
 
@@ -17101,6 +17124,36 @@ body.little-kids-mode #talk-cefr-filter {
     justify-content: center;
   }
 }
+
+/* Keep top header action pills crisp on a single line with Parent button added */
+.top-header .btn-icon-action,
+.top-header .btn-little-toggle,
+.top-header .profile-switcher-pill {
+  white-space: nowrap;
+}
+
+@media (min-width: 900px) and (max-width: 1240px) {
+  .top-header {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+  .top-header .header-stats {
+    gap: 7px;
+  }
+  .top-header .btn-icon-action {
+    padding: 7px 11px;
+    font-size: 0.96rem;
+  }
+  .top-header .btn-icon-action .btn-text-desktop {
+    display: none;
+  }
+  .top-header .stat-pill {
+    padding: 6px 12px;
+    font-size: 0.94rem;
+  }
+}
+
+
 
 
 
