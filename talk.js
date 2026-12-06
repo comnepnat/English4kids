@@ -748,7 +748,7 @@
         ],
         generationConfig: {
           temperature: 0.75,
-          maxOutputTokens: 1024
+          maxOutputTokens: 2048
         }
       };
     } else {
@@ -760,7 +760,7 @@
         ],
         generationConfig: {
           temperature: 0.75,
-          maxOutputTokens: 1024,
+          maxOutputTokens: 2048,
           responseMimeType: 'application/json'
         }
       };
@@ -794,6 +794,7 @@
         const blockReason = data?.promptFeedback?.blockReason || data?.candidates?.[0]?.finishReason || 'EMPTY';
         const err = new Error(`Phản hồi trống (${ blockReason })`);
         err.httpStatus = 502;
+        err.finishReason = blockReason;
         throw err;
       }
       return parseGeminiJson(raw);
@@ -859,8 +860,16 @@
           e.detail = err?.apiMsg || '';
           throw e;
         }
-        // On 404 (deprecated / unavailable model for new key) or 429 (quota on one model), try next model!
-        if (status === 404 || status === 429 || msgLower.includes('not found') || msgLower.includes('no longer available') || msgLower.includes('not supported')) {
+        // On 404 (deprecated / unavailable model), 429 (quota), or empty MAX_TOKENS response, try next model!
+        if (
+          status === 404 ||
+          status === 429 ||
+          err?.finishReason === 'MAX_TOKENS' ||
+          msgLower.includes('max_tokens') ||
+          msgLower.includes('not found') ||
+          msgLower.includes('no longer available') ||
+          msgLower.includes('not supported')
+        ) {
           continue;
         }
         break;
