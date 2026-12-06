@@ -581,13 +581,16 @@
           <button class="btn-secondary-pill" id="btn-talk-vi-toggle" type="button" aria-pressed="true">🇻🇳 Dịch Việt: Đang hiện</button>
         </div>
 
-        <!-- 2-Mode Switcher: Free Roleplay vs Gemini Free Tier AI -->
-        <div class="talk-mode-tabs" id="talk-mode-tabs" role="tablist" aria-label="Chọn chế độ trò chuyện">
+        <!-- 2-Mode Switcher + Call Leo Hands-Free Launcher -->
+        <div class="talk-mode-tabs is-with-call" id="talk-mode-tabs" role="tablist" aria-label="Chọn chế độ trò chuyện">
           <button type="button" class="talk-mode-tab active" data-talk-tab="roleplay" aria-pressed="true">
             🎭 Nhập Vai Miễn Phí (16 Chủ Đề • Pre-A1–B2)
           </button>
           <button type="button" class="talk-mode-tab" data-talk-tab="ai" aria-pressed="false">
             ✨ Chat AI Tự Do (Gemini Free Key)
+          </button>
+          <button type="button" class="talk-mode-tab is-call-btn" id="btn-talk-call-leo">
+            📞 Gọi Điện Cho Leo (Rảnh Tay)
           </button>
         </div>
 
@@ -620,7 +623,10 @@
                   <strong id="talk-room-mascot-name">Sư tử Leo</strong>
                   <span class="talk-room-pill" id="talk-room-level">Pre-A1 • Lượt 1/4</span>
                 </div>
-                <button type="button" class="btn-secondary-pill talk-exit-btn" id="btn-talk-exit-mission">📋 Đổi chủ đề</button>
+                <div class="talk-room-btns">
+                  <button type="button" class="btn-talk-call-mini" id="btn-talk-room-call" title="Chuyển sang chế độ Gọi Điện rảnh tay">📞 Gọi</button>
+                  <button type="button" class="btn-secondary-pill talk-exit-btn" id="btn-talk-exit-mission">📋 Đổi chủ đề</button>
+                </div>
               </div>
             </div>
 
@@ -715,7 +721,10 @@
                   <strong id="ai-room-mascot-name">Sư tử Leo • Chat AI</strong>
                   <span class="talk-room-pill">✨ Tự chỉnh độ khó theo tuổi bé</span>
                 </div>
-                <button type="button" class="btn-secondary-pill talk-exit-btn" id="btn-ai-reset">🔄 Mới</button>
+                <div class="talk-room-btns">
+                  <button type="button" class="btn-talk-call-mini" id="btn-ai-room-call" title="Gọi thoại AI rảnh tay">📞 Gọi</button>
+                  <button type="button" class="btn-secondary-pill talk-exit-btn" id="btn-ai-reset">🔄 Mới</button>
+                </div>
               </div>
             </div>
 
@@ -2532,6 +2541,53 @@
             <button type="button" class="btn-action-mastered" id="btn-eye-break-rest">😊 Vâng ạ, bé đi nghỉ mắt!</button>
             <button type="button" class="btn-secondary-pill" id="btn-eye-break-unlock">🔓 Bố mẹ: Mở thêm +10 phút</button>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OVERLAY: HANDS-FREE ANIMATED VOICE CALL WITH LEO (#talk-call-overlay) -->
+    <div class="talk-call-overlay hidden" id="talk-call-overlay" data-call-state="idle" role="dialog" aria-modal="true" aria-label="Gọi điện thoại tiếng Anh cùng Sư tử Leo">
+      <div class="talk-call-shell">
+        <div class="talk-call-topbar">
+          <div class="talk-call-source-tabs" id="talk-call-source-tabs">
+            <button type="button" class="tc-src-btn active" data-call-src="roleplay">🎭 Nhập Vai (0đ)</button>
+            <button type="button" class="tc-src-btn" data-call-src="ai">✨ Gọi AI</button>
+          </div>
+          <div class="talk-call-top-right">
+            <span class="talk-call-timer" id="talk-call-timer">00:00</span>
+            <button type="button" class="tc-vi-btn" id="btn-talk-call-vi">🇻🇳 Dịch: BẬT</button>
+          </div>
+        </div>
+
+        <div class="talk-call-mission-wrap" id="talk-call-mission-wrap">
+          <label for="talk-call-mission-select">Chủ đề cuộc gọi:</label>
+          <select id="talk-call-mission-select" class="tc-mission-select"></select>
+        </div>
+
+        <div class="talk-call-center">
+          <div class="tc-avatar-stage">
+            <span class="tc-wave-ring r1" aria-hidden="true"></span>
+            <span class="tc-wave-ring r2" aria-hidden="true"></span>
+            <img class="tc-avatar-img" id="talk-call-avatar" src="assets/art/painted_leo.webp" alt="Sư tử Leo" draggable="false" />
+          </div>
+
+          <h2 class="tc-caller-name" id="talk-call-name">Sư tử Leo</h2>
+          <div class="tc-turn-meta" id="talk-call-turn">🎭 Nhập vai 0đ • Lượt 1/4</div>
+          <div class="tc-status-pill" id="talk-call-status" role="status">🔊 Leo đang nói…</div>
+
+          <div class="tc-subtitle-card">
+            <p class="tc-sub-en" id="talk-call-sub-en"></p>
+            <p class="tc-sub-vi" id="talk-call-sub-vi"></p>
+            <p class="tc-live-transcript hidden" id="talk-call-live-transcript"></p>
+          </div>
+        </div>
+
+        <div class="tc-chips-box" id="talk-call-chips" aria-label="Gợi ý trả lời nhanh"></div>
+
+        <div class="tc-dock">
+          <button type="button" class="tc-dock-btn is-replay" id="btn-talk-call-replay">🔁 Nghe lại</button>
+          <button type="button" class="tc-dock-btn is-mute" id="btn-talk-call-mute">⏸ Tạm dừng Micro</button>
+          <button type="button" class="tc-dock-btn is-hangup" id="btn-talk-call-end">🔴 Kết thúc</button>
         </div>
       </div>
     </div>

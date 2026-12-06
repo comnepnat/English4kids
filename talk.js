@@ -1081,10 +1081,20 @@
     return getCompletedMissionsSet();
   };
 
+  window.getTalkGeminiConfig = function () {
+    return {
+      apiKey: (prefs.geminiKey || '').trim(),
+      model: prefs.geminiModel || 'gemini-3.5-flash-lite',
+      discoveredModels: discoveredModels.map(m => m.id),
+      fallbackModels: DEFAULT_GEMINI_MODELS.map(m => m.id)
+    };
+  };
+
   window.refreshTalkUI = function () {
     const prof = typeof window.getActiveProfile === 'function' ? window.getActiveProfile() : null;
     const currentProfId = prof && prof.id ? prof.id : null;
     if (lastTalkProfileId !== null && currentProfId !== lastTalkProfileId) {
+      stopTalkCall();
       stopMicListening();
       aiMessages = [];
       aiHistory = [];
@@ -1098,6 +1108,501 @@
     renderHomeTalkBanner();
     renderMissionGrid();
   };
+
+  /* ==========================================================================
+     6. HANDS-FREE ANIMATED VOICE CALL MODE ("📞 Gọi Điện Thoại Cho Leo")
+     ========================================================================== */
+  const callState = {
+    active: false,
+    source: 'roleplay',   // 'roleplay' | 'ai'
+    muted: false,
+    status: 'idle',       // 'speaking' | 'listening' | 'thinking' | 'idle' | 'done'
+    token: 0,
+    lastBotEn: '',
+    lastBotVi: '',
+    liveTranscript: '',
+    noteVi: '',
+    elapsedSec: 0,
+    timerId: null,
+    rec: null
+  };
+
+  function formatCallTimer(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${ String(m).padStart(2, '0') }:${ String(s).padStart(2, '0') }`;
+  }
+
+  function stopCallRecognition() {
+    if (callState.rec) {
+      try {
+        callState.rec.onresult = null;
+        callState.rec.onerror = null;
+        callState.rec.onend = null;
+        callState.rec.stop();
+      } catch { /* ignore */ }
+      callState.rec = null;
+    }
+  }
+
+  function getCallActiveMascot() {
+    if (callState.source === 'roleplay' && activeMission) {
+      return MASCOT_INFO[activeMission.mascot] || MASCOT_INFO.leo;
+    }
+    return MASCOT_INFO[prefs.aiMascot] || MASCOT_INFO.leo;
+  }
+
+  function pickDefaultCallMissionId() {
+    if (activeMission && activeMission.id) return activeMission.id;
+    const missions = typeof TALK_MISSIONS_DATA !== 'undefined' ? TALK_MISSIONS_DATA : [];
+    if (!missions.length) return null;
+    const ag = typeof window.getActiveAgeGroup === 'function' ? window.getActiveAgeGroup() : null;
+    const doneSet = getCompletedMissionsSet();
+    if (ag && Array.isArray(ag.levels)) {
+      const nextAge = missions.find(m => ag.levels.includes(m.level) && !doneSet.has(m.id))
+        || missions.find(m => ag.levels.includes(m.level));
+      if (nextAge) return nextAge.id;
+    }
+    return missions[0].id;
+  }
+
+  function populateCallMissionSelect() {
+    const sel = $('talk-call-mission-select');
+    if (!sel || typeof TALK_MISSIONS_DATA === 'undefined') return;
+    sel.innerHTML = TALK_MISSIONS_DATA.map(m => (
+      `<option value="${ escapeHtml(m.id) }">[${ escapeHtml(m.level) }] ${ m.icon || '🎭' } ${ escapeHtml(m.titleVi) }</option>`
+    )).join('');
+    if (activeMission) sel.value = activeMission.id;
+  }
+
+  function renderCallOverlayUI() {
+    const overlay = $('talk-call-overlay');
+    if (!overlay || !callState.active) return;
+
+    const mascot = getCallActiveMascot();
+    overlay.dataset.callState = callState.status;
+
+    const avatarEl = $('talk-call-avatar');
+    if (avatarEl) {
+      avatarEl.src = mascot.img;
+      avatarEl.alt = mascot.name;
+    }
+
+    const nameEl = $('talk-call-name');
+    if (nameEl) {
+      nameEl.textContent = callState.source === 'roleplay' && activeMission
+        ? `${ activeMission.mascotName } • ${ activeMission.titleVi }`
+        : `${ mascot.name } • Cuộc gọi AI`;
+    }
+
+    const turnEl = $('talk-call-turn');
+    if (turnEl) {
+      if (callState.source === 'roleplay' && activeMission) {
+        const curTurn = Math.min(missionTurnIdx + 1, activeMission.turns.length);
+        turnEl.textContent = `🎭 Nhập vai 0đ • Lượt ${ curTurn }/${ activeMission.turns.length }`;
+      } else {
+        turnEl.textContent = prefs.geminiKey
+          ? `✨ Chat AI (${ prefs.geminiModel })`
+          : '🔑 Chưa gắn Gemini API Key';
+      }
+    }
+
+    const statusBadge = $('talk-call-status');
+    if (statusBadge) {
+      const labelMap = {
+        speaking:  `🔊 ${ mascot.name } đang nói…`,
+        listening: '🎙️ Đến lượt bé nói… (Đang lắng nghe)',
+        thinking:  `💭 ${ mascot.name } đang nghĩ…`,
+        done:      '🎉 Hoàn thành cuộc gọi! Tuyệt vời quá!',
+        idle:      callState.muted
+          ? '🔇 Micro đang tạm dừng — Bấm Bật Micro hoặc chạm gợi ý'
+          : '👆 Chạm Micro để nói hoặc chọn thẻ gợi ý bên dưới'
+      };
+      statusBadge.textContent = labelMap[callState.status] || labelMap.idle;
+    }
+
+    const enEl = $('talk-call-sub-en');
+    const viEl = $('talk-call-sub-vi');
+    if (enEl) enEl.textContent = callState.lastBotEn || '';
+    if (viEl) {
+      viEl.textContent = callState.lastBotVi || '';
+      viEl.classList.toggle('hidden', !prefs.showVi || !callState.lastBotVi);
+    }
+
+    const liveEl = $('talk-call-live-transcript');
+    if (liveEl) {
+      const txt = callState.liveTranscript || callState.noteVi;
+      liveEl.textContent = txt;
+      liveEl.classList.toggle('hidden', !txt);
+    }
+
+    const muteBtn = $('btn-talk-call-mute');
+    if (muteBtn) {
+      muteBtn.textContent = callState.muted
+        ? '🎙️ Bật lại Micro'
+        : (callState.status === 'listening' ? '⏸ Tạm dừng Micro' : '🎙️ Nói ngay');
+      muteBtn.classList.toggle('is-muted', callState.muted);
+    }
+
+    const viBtn = $('btn-talk-call-vi');
+    if (viBtn) {
+      viBtn.textContent = prefs.showVi ? '🇻🇳 Dịch: BẬT' : '🙈 Dịch: TẮT';
+    }
+
+    // Source tabs & mission dropdown visibility
+    document.querySelectorAll('#talk-call-source-tabs [data-call-src]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.callSrc === callState.source);
+    });
+    const missionWrap = $('talk-call-mission-wrap');
+    if (missionWrap) {
+      missionWrap.classList.toggle('hidden', callState.source !== 'roleplay');
+    }
+
+    // Quick reply chips (work both as hints and fallback if SpeechRecognition unavailable)
+    const chipsBox = $('talk-call-chips');
+    if (chipsBox) {
+      if (callState.source === 'roleplay' && activeMission && missionFinished) {
+        chipsBox.innerHTML = `
+          <button type="button" class="tc-call-next-btn" id="btn-talk-call-next-mission">
+            📞 Gọi chủ đề tiếp theo ➔
+          </button>
+        `;
+        $('btn-talk-call-next-mission')?.addEventListener('click', () => {
+          const missions = typeof TALK_MISSIONS_DATA !== 'undefined' ? TALK_MISSIONS_DATA : [];
+          if (!missions.length) return;
+          const idx = missions.findIndex(m => m.id === activeMission.id);
+          const next = missions[(idx + 1) % missions.length];
+          startCallRoleplayMission(next.id);
+        });
+      } else {
+        const opts = callState.source === 'roleplay'
+          ? (activeMission?.turns?.[missionTurnIdx]?.options || [])
+          : (aiSuggestions || []);
+        chipsBox.innerHTML = opts.slice(0, 3).map((opt, idx) => `
+          <button type="button" class="tc-call-chip" data-call-chip="${ idx }">
+            <strong>${ escapeHtml(opt.icon || '💬') } ${ escapeHtml(opt.en) }</strong>
+            ${ opt.vi && prefs.showVi ? `<span>${ escapeHtml(opt.vi) }</span>` : '' }
+          </button>
+        `).join('');
+
+        chipsBox.querySelectorAll('[data-call-chip]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.callChip);
+            const chosen = opts[idx];
+            if (chosen) handleCallUserTurn(chosen.en, false, chosen);
+          });
+        });
+      }
+    }
+  }
+
+  function startCallListeningTurn(token) {
+    if (!callState.active || token !== callState.token) return;
+    if (callState.status === 'done' || callState.status === 'thinking') return;
+    if (callState.muted) {
+      callState.status = 'idle';
+      renderCallOverlayUI();
+      return;
+    }
+
+    const Ctor = getSpeechRecognitionCtor();
+    if (!Ctor) {
+      callState.status = 'idle';
+      callState.noteVi = '👆 Trình duyệt chưa hỗ trợ Micro tự động — bé chạm 1 thẻ gợi ý bên dưới để trò chuyện cùng Leo nhé!';
+      renderCallOverlayUI();
+      return;
+    }
+
+    stopCallRecognition();
+    callState.status = 'listening';
+    callState.liveTranscript = '';
+    callState.noteVi = '';
+    renderCallOverlayUI();
+
+    let finalSpoken = '';
+    try {
+      const rec = new Ctor();
+      callState.rec = rec;
+      rec.lang = 'en-US';
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      rec.continuous = false;
+
+      rec.onresult = (ev) => {
+        if (!callState.active || token !== callState.token) return;
+        let interim = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
+          const t = ev.results[i][0]?.transcript || '';
+          if (ev.results[i].isFinal) finalSpoken += `${ t } `;
+          else interim += t;
+        }
+        const preview = (finalSpoken + interim).trim();
+        callState.liveTranscript = preview ? `🎙️ "${ preview }"` : '';
+        renderCallOverlayUI();
+      };
+
+      rec.onerror = (ev) => {
+        if (callState.rec === rec) callState.rec = null;
+        if (!callState.active || token !== callState.token) return;
+        callState.status = 'idle';
+        callState.noteVi = ev?.error === 'not-allowed'
+          ? '⚠️ Chưa cấp quyền Micro — bé bấm cho phép Micro hoặc chạm thẻ gợi ý bên dưới nhé!'
+          : '🎙️ Leo chưa nghe rõ — bấm "🎙️ Nói ngay" hoặc chạm thẻ gợi ý bên dưới nhé!';
+        renderCallOverlayUI();
+      };
+
+      rec.onend = () => {
+        if (callState.rec === rec) callState.rec = null;
+        if (!callState.active || token !== callState.token) return;
+        const spoken = finalSpoken.trim();
+        if (spoken) {
+          handleCallUserTurn(spoken, true, null);
+        } else if (callState.status === 'listening') {
+          callState.status = 'idle';
+          callState.noteVi = '🎙️ Bấm "🎙️ Nói ngay" khi bé sẵn sàng trả lời hoặc chạm thẻ gợi ý bên dưới!';
+          renderCallOverlayUI();
+        }
+      };
+
+      rec.start();
+    } catch {
+      callState.rec = null;
+      callState.status = 'idle';
+      callState.noteVi = '👆 Bé chạm 1 thẻ gợi ý bên dưới để trò chuyện cùng Leo nhé!';
+      renderCallOverlayUI();
+    }
+  }
+
+  function callSpeakAndListen(enText, viText, token, { listenAfter = true } = {}) {
+    if (!callState.active || token !== callState.token) return;
+    stopCallRecognition();
+    callState.status = listenAfter ? 'speaking' : 'done';
+    callState.lastBotEn = enText || '';
+    callState.lastBotVi = viText || '';
+    callState.liveTranscript = '';
+    callState.noteVi = '';
+    renderCallOverlayUI();
+
+    if (typeof window.speakEnglish === 'function' && enText) {
+      window.speakEnglish(enText, 0.92);
+      if (listenAfter && typeof window.afterSpeech === 'function') {
+        window.afterSpeech(() => {
+          if (!callState.active || token !== callState.token) return;
+          startCallListeningTurn(token);
+        }, { gap: 450, max: 16000 });
+        return;
+      }
+    }
+
+    if (listenAfter) {
+      setTimeout(() => {
+        if (callState.active && token === callState.token) {
+          startCallListeningTurn(token);
+        }
+      }, 900);
+    }
+  }
+
+  async function handleCallUserTurn(userText, viaMic = false, exactOption = null) {
+    if (!callState.active) return;
+    const cleaned = String(userText || '').trim();
+    if (!cleaned) return;
+
+    stopCallRecognition();
+    callState.token += 1;
+    const token = callState.token;
+    callState.liveTranscript = `${ viaMic ? '🎙️' : '💬' } "${ cleaned }"`;
+
+    if (callState.source === 'roleplay') {
+      if (!activeMission || missionFinished) return;
+      const turn = activeMission.turns[missionTurnIdx];
+      const matched = exactOption
+        ? { replyEn: exactOption.replyEn, replyVi: exactOption.replyVi, praiseTag: viaMic ? '🌟 Phát âm chuẩn!' : '✨ Trả lời rất hay!' }
+        : matchUserUtterance(cleaned, turn);
+
+      if (typeof playSoundEffect === 'function') playSoundEffect('correct');
+      missionMessages.push({ role: 'user', en: cleaned, viaMic, scoreTag: matched.praiseTag });
+      renderRoleplayMessages();
+
+      const isLast = missionTurnIdx >= activeMission.turns.length - 1;
+      callState.status = 'thinking';
+      renderCallOverlayUI();
+
+      setTimeout(() => {
+        if (!callState.active || token !== callState.token || !activeMission) return;
+        if (!isLast) {
+          missionTurnIdx += 1;
+          const nextTurn = activeMission.turns[missionTurnIdx];
+          const nextEn = `${ matched.replyEn } ${ nextTurn.botEn }`;
+          const nextVi = `${ matched.replyVi } ${ nextTurn.botVi }`;
+          missionMessages.push({ role: 'bot', en: nextEn, vi: nextVi });
+          renderRoleplayMessages();
+          renderRoleplaySuggestions();
+          callSpeakAndListen(nextEn, nextVi, token, { listenAfter: true });
+        } else {
+          missionMessages.push({ role: 'bot', en: matched.replyEn, vi: matched.replyVi });
+          missionFinished = true;
+          const completedSet = getCompletedMissionsSet();
+          const firstTime = !completedSet.has(activeMission.id);
+          completedSet.add(activeMission.id);
+          if (typeof saveProgress === 'function') saveProgress();
+          const bonus = firstTime ? 15 : 5;
+          awardStars(bonus);
+          if (typeof playSoundEffect === 'function') playSoundEffect('star');
+          if (typeof launchConfettiBurst === 'function') launchConfettiBurst();
+          renderRoleplayMessages();
+          renderRoleplaySuggestions();
+          renderHomeTalkBanner();
+          if (typeof window.notifyJourneyActivityDone === 'function') {
+            window.notifyJourneyActivityDone('talk', { talkId: activeMission.id });
+          }
+          if (typeof window.refreshJourneyUI === 'function') window.refreshJourneyUI();
+          callSpeakAndListen(matched.replyEn, `${ matched.replyVi } (+${ bonus } ⭐)`, token, { listenAfter: false });
+        }
+      }, 280);
+      return;
+    }
+
+    // AI Free Chat call source
+    if (!prefs.geminiKey) {
+      callState.status = 'idle';
+      callState.noteVi = '🔑 Chưa dán Gemini API Key. Bé bấm "🎭 Gọi Nhập Vai (0đ)" ở trên để gọi miễn phí ngay, hoặc dán Key ở phòng Chat AI nhé!';
+      renderCallOverlayUI();
+      return;
+    }
+
+    callState.status = 'thinking';
+    renderCallOverlayUI();
+    aiMessages.push({ role: 'user', en: cleaned, viaMic });
+    renderAiStage();
+
+    try {
+      const reply = await callGeminiFreeChat(cleaned);
+      if (!callState.active || token !== callState.token) return;
+      aiMessages.push({
+        role: 'bot',
+        en: reply.replyEn,
+        vi: reply.replyVi || '',
+        praiseVi: reply.praiseVi || ''
+      });
+      if (Array.isArray(reply.suggestions) && reply.suggestions.length) {
+        aiSuggestions = reply.suggestions.slice(0, 3);
+      }
+      if (aiStarsAwardedSession < 20) {
+        aiStarsAwardedSession += 2;
+        awardStars(2);
+      }
+      if (typeof playSoundEffect === 'function') playSoundEffect('pop');
+      renderAiStage();
+      callSpeakAndListen(reply.replyEn, reply.replyVi || '', token, { listenAfter: true });
+    } catch {
+      if (!callState.active || token !== callState.token) return;
+      callState.status = 'idle';
+      callState.noteVi = '⚠️ Chưa kết nối được Gemini AI — hãy thử lại hoặc chuyển sang "🎭 Gọi Nhập Vai (0đ)" nhé!';
+      renderCallOverlayUI();
+    }
+  }
+
+  function startCallRoleplayMission(missionId) {
+    const missions = typeof TALK_MISSIONS_DATA !== 'undefined' ? TALK_MISSIONS_DATA : [];
+    const target = missions.find(m => m.id === missionId) || missions[0];
+    if (!target) return;
+
+    callState.token += 1;
+    const token = callState.token;
+
+    // Initialize roleplay state cleanly without duplicating TTS
+    activeMission = target;
+    missionTurnIdx = 0;
+    missionFinished = false;
+    missionBusy = false;
+    const firstTurn = target.turns[0];
+    missionMessages = [{ role: 'bot', en: firstTurn.botEn, vi: firstTurn.botVi }];
+
+    populateCallMissionSelect();
+    renderRoleplayMessages();
+    renderRoleplaySuggestions();
+    callSpeakAndListen(firstTurn.botEn, firstTurn.botVi, token, { listenAfter: true });
+  }
+
+  function startCallAiSession() {
+    callState.token += 1;
+    const token = callState.token;
+    if (!aiMessages.length) resetAiChat();
+    const lastBot = [...aiMessages].reverse().find(m => m.role === 'bot');
+    const greetEn = lastBot ? lastBot.en : 'Hello! I am Leo! Let us talk in English!';
+    const greetVi = lastBot ? lastBot.vi : 'Chào bé! Tớ là Leo! Cùng nói chuyện tiếng Anh nhé!';
+    if (!prefs.geminiKey) {
+      callState.status = 'idle';
+      callState.lastBotEn = greetEn;
+      callState.lastBotVi = greetVi;
+      callState.noteVi = '🔑 Chưa có Gemini Key — bé chuyển sang "🎭 Gọi Nhập Vai (0đ)" phía trên để gọi miễn phí ngay nhé!';
+      renderCallOverlayUI();
+      return;
+    }
+    callSpeakAndListen(greetEn, greetVi, token, { listenAfter: true });
+  }
+
+  function openTalkCall(source = null) {
+    stopMicListening();
+    if (typeof window.stopAllSpeech === 'function') window.stopAllSpeech();
+
+    const overlay = $('talk-call-overlay');
+    if (!overlay) return;
+
+    callState.active = true;
+    callState.source = source || (activeTab === 'ai' && prefs.geminiKey ? 'ai' : 'roleplay');
+    callState.muted = false;
+    callState.elapsedSec = 0;
+    callState.liveTranscript = '';
+    callState.noteVi = '';
+
+    overlay.classList.remove('hidden');
+    if (typeof playSoundEffect === 'function') playSoundEffect('star');
+
+    if (callState.timerId) clearInterval(callState.timerId);
+    const timerEl = $('talk-call-timer');
+    if (timerEl) timerEl.textContent = '00:00';
+    callState.timerId = setInterval(() => {
+      if (!callState.active) return;
+      callState.elapsedSec += 1;
+      const tEl = $('talk-call-timer');
+      if (tEl) tEl.textContent = formatCallTimer(callState.elapsedSec);
+    }, 1000);
+
+    populateCallMissionSelect();
+    if (callState.source === 'ai') {
+      startCallAiSession();
+    } else {
+      startCallRoleplayMission(pickDefaultCallMissionId());
+    }
+  }
+
+  function stopTalkCall() {
+    if (!callState.active) return;
+    callState.active = false;
+    callState.token += 1;
+    callState.status = 'idle';
+    stopCallRecognition();
+    if (callState.timerId) {
+      clearInterval(callState.timerId);
+      callState.timerId = null;
+    }
+    if (typeof window.stopAllSpeech === 'function') window.stopAllSpeech();
+    const overlay = $('talk-call-overlay');
+    if (overlay) overlay.classList.add('hidden');
+  }
+
+  window.openTalkCall = openTalkCall;
+  window.stopTalkCall = stopTalkCall;
+  window.getTalkCallState = () => ({
+    active: callState.active,
+    source: callState.source,
+    status: callState.status,
+    muted: callState.muted,
+    turnIdx: missionTurnIdx,
+    missionId: activeMission ? activeMission.id : null
+  });
 
   function bindTalkEvents() {
     const initProf = typeof window.getActiveProfile === 'function' ? window.getActiveProfile() : null;
@@ -1126,8 +1631,65 @@
       window.openTalkStudio('ai');
     });
 
+    // Call Leo launchers (mode bar + roleplay header + AI header)
+    $('btn-talk-call-leo')?.addEventListener('click', () => openTalkCall());
+    $('btn-talk-room-call')?.addEventListener('click', () => openTalkCall('roleplay'));
+    $('btn-ai-room-call')?.addEventListener('click', () => openTalkCall('ai'));
+
+    // Call Overlay controls
+    $('btn-talk-call-end')?.addEventListener('click', () => {
+      if (typeof playSoundEffect === 'function') playSoundEffect('pop');
+      stopTalkCall();
+    });
+
+    $('btn-talk-call-replay')?.addEventListener('click', () => {
+      if (!callState.active || !callState.lastBotEn) return;
+      callState.token += 1;
+      callSpeakAndListen(callState.lastBotEn, callState.lastBotVi, callState.token, {
+        listenAfter: callState.status !== 'done'
+      });
+    });
+
+    $('btn-talk-call-mute')?.addEventListener('click', () => {
+      if (!callState.active) return;
+      if (callState.status === 'listening') {
+        callState.muted = true;
+        stopCallRecognition();
+        callState.status = 'idle';
+        renderCallOverlayUI();
+      } else {
+        callState.muted = false;
+        callState.token += 1;
+        startCallListeningTurn(callState.token);
+      }
+    });
+
+    $('btn-talk-call-vi')?.addEventListener('click', () => {
+      prefs.showVi = !prefs.showVi;
+      savePrefs();
+      syncViToggleUI();
+      renderCallOverlayUI();
+    });
+
+    document.querySelectorAll('#talk-call-source-tabs [data-call-src]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextSrc = btn.dataset.callSrc === 'ai' ? 'ai' : 'roleplay';
+        if (nextSrc === callState.source) return;
+        callState.source = nextSrc;
+        stopCallRecognition();
+        if (typeof window.stopAllSpeech === 'function') window.stopAllSpeech();
+        if (nextSrc === 'ai') startCallAiSession();
+        else startCallRoleplayMission(pickDefaultCallMissionId());
+      });
+    });
+
+    $('talk-call-mission-select')?.addEventListener('change', (e) => {
+      if (e.target.value) startCallRoleplayMission(e.target.value);
+    });
+
     // Studio Back button
     $('btn-talk-back')?.addEventListener('click', () => {
+      stopTalkCall();
       if (activeTab === 'roleplay' && activeMission) {
         exitRoleplayMission();
         return;
