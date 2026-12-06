@@ -24,10 +24,7 @@
 
   const $ = id => document.getElementById(id);
 
-  function todayStr() {
-    const d = new Date();
-    return `${ d.getFullYear() }-${ String(d.getMonth() + 1).padStart(2, '0') }-${ String(d.getDate()).padStart(2, '0') }`;
-  }
+  const todayStr = () => window.E4KUtils.todayStr();
 
   function ensureSrsState() {
     if (!state.srs || typeof state.srs !== 'object') {

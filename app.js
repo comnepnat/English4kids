@@ -137,12 +137,12 @@ const state = {
   }
 };
 
+let _saveFailureNotified = false;
 let _lastLoggedStars = 0;
 let _lastLoggedLearned = 0;
 
 function getLocalTodayKey() {
-  const d = new Date();
-  return `${ d.getFullYear() }-${ String(d.getMonth() + 1).padStart(2, '0') }-${ String(d.getDate()).padStart(2, '0') }`;
+  return window.E4KUtils.todayStr();
 }
 
 function recordDailyActivityDelta(starsDelta = 0, actionsDelta = 0) {
@@ -353,8 +353,14 @@ function saveProgress() {
       scavenger: state.scavenger
     };
     localStorage.setItem(getProgressStorageKey(), JSON.stringify(payload));
+    _saveFailureNotified = false;
   } catch (err) {
     console.warn('Could not save progress:', err);
+    // Tell the family once per run of failures, so progress is not lost silently.
+    if (!_saveFailureNotified && window.E4KUtils) {
+      _saveFailureNotified = true;
+      window.E4KUtils.showToast('⚠️ Không lưu được tiến trình: bộ nhớ trình duyệt đã đầy. Bố mẹ hãy vào ☁️ Sao lưu để tải file sao lưu và giải phóng bộ nhớ nhé!', 8000);
+    }
   }
 }
 

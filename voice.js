@@ -338,7 +338,9 @@
   }
 
   async function synthesizeGoogle(text, rate) {
-    const url = `https://texttospeech.googleapis.com/v1/text:synthesize?key=${ encodeURIComponent(prefs.cloudApiKey) }`;
+    // The key goes in a header rather than the URL, so it does not end up in
+    // browser history, logs or error messages that echo the request URL.
+    const url = 'https://texttospeech.googleapis.com/v1/text:synthesize';
     const speakingRate = Math.max(0.55, Math.min(1.4, rate));
     // Chirp 3 HD voices sound the most human; Neural2 is the long-standing fallback.
     const voiceNames = prefs.accent === 'en-GB'
@@ -348,7 +350,7 @@
       const name = voiceNames[i];
       const res = await fetchWithTimeout(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': String(prefs.cloudApiKey || '').trim() },
         body: JSON.stringify({
           input: { text },
           voice: { languageCode: prefs.accent, name },
@@ -1344,7 +1346,7 @@
 
     const kBtn = $('btn-kokoro-download');
     if (kBtn) {
-      kBtn.addEventListener('click', async () => {
+      const startKokoro = async () => {
         prefs.speechEngine = 'kokoro';
         saveVoicePrefs();
         syncEnginePanelsUI();
@@ -1354,6 +1356,17 @@
           playSoundEffect('star');
           window.speakEnglish('Hello! Kokoro voice is ready for story time!', 0.96);
         }
+      };
+      kBtn.addEventListener('click', () => {
+        // The first download is large (~86 MB): a parent decides when (e.g. on Wi-Fi).
+        if (!prefs.kokoroCached && typeof window.openParentGate === 'function') {
+          window.openParentGate(startKokoro, {
+            title: '🤖 Tải giọng Kokoro AI (~86 MB)',
+            subtitle: 'Bản tải khá lớn, bố mẹ nên dùng Wi-Fi. Xác nhận người lớn để bắt đầu tải.'
+          });
+          return;
+        }
+        startKokoro();
       });
     }
 

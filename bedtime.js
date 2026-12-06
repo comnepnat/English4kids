@@ -38,11 +38,7 @@
   let vocabIdx = 0;
   let currentAudioUrl = '';
 
-  function escapeHtml(str) {
-    return String(str == null ? '' : str).replace(/[&<>"']/g, ch => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[ch]));
-  }
+  const escapeHtml = window.E4KUtils.escapeHtml;
 
   function loadPrefs() {
     try {

@@ -363,13 +363,7 @@
     dcSolved: false
   };
 
-  function escapeHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
+  const escapeHtml = window.E4KUtils.escapeHtml;
 
   function shuffle(arr) {
     const a = [...arr];

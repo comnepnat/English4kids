@@ -4,10 +4,9 @@
  * Runs completely off the main thread so tablet & mobile UI never stutters.
  */
 const MODEL_ID = 'onnx-community/Kokoro-82M-v1.0-ONNX';
-const CDN_URLS = [
-  'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm',
-  'https://esm.sh/kokoro-js@1.2.1'
-];
+// Served from this site (see third_party/kokoro-js-1.2.1/README.md) rather than a CDN,
+// so the library code cannot change underneath the app.
+const KOKORO_MODULE_URL = './third_party/kokoro-js-1.2.1/kokoro.web.js';
 
 let ttsInstance = null;
 let activeDevice = 'wasm';
@@ -38,16 +37,9 @@ function emitAggregateProgress(info) {
 }
 
 async function importKokoroModule() {
-  let lastErr = null;
-  for (const url of CDN_URLS) {
-    try {
-      const mod = await import(url);
-      if (mod && mod.KokoroTTS) return mod;
-    } catch (err) {
-      lastErr = err;
-    }
-  }
-  throw lastErr || new Error('Không thể tải thư viện Kokoro TTS.');
+  const mod = await import(KOKORO_MODULE_URL);
+  if (!mod || !mod.KokoroTTS) throw new Error('Không thể tải thư viện Kokoro TTS.');
+  return mod;
 }
 
 async function supportsWebGPU() {

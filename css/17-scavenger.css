@@ -1,0 +1,374 @@
+/* ==========================================================================
+   PHASE 2 — FEATURE 5: REAL-WORLD SCAVENGER HUNT & CAMERA AI (scavenger.js)
+   ========================================================================== */
+.scav-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.scav-mode-tab {
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: #FFFFFF;
+  border: 2px solid #FCD34D;
+  color: var(--text-navy);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.96rem;
+  box-shadow: 0 3px 0 #F59E0B;
+}
+
+.scav-mode-tab.active {
+  background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+  color: #FFFFFF;
+  border-color: #B45309;
+  box-shadow: 0 3px 0 #92400E;
+}
+
+.scav-round-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.scav-step-pill,
+.scav-timer-pill,
+.scav-done-count {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 2px solid #E2E8F0;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--text-navy);
+}
+
+.scav-timer-pill {
+  background: #FEF3C7;
+  border-color: #FCD34D;
+  color: #92400E;
+}
+
+.scav-toast-ok {
+  background: #DCFCE7;
+  border: 2px solid #4ADE80;
+  color: #166534;
+  border-radius: 16px;
+  padding: 10px 14px;
+  font-weight: 800;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.scav-mission-card,
+.scav-done-card,
+.scav-nokey-card,
+.scav-camera-launcher,
+.scav-collection-panel {
+  background: #FFFFFF;
+  border: 3px solid #FDE68A;
+  border-radius: 26px;
+  padding: 22px 20px;
+  box-shadow: var(--shadow-card);
+  margin-bottom: 18px;
+}
+
+.scav-mission-card,
+.scav-done-card,
+.scav-nokey-card {
+  text-align: center;
+}
+
+.scav-mission-icon,
+.scav-done-emoji,
+.scav-nokey-icon {
+  font-size: 4.2rem;
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+
+.scav-mission-prompt {
+  font-family: var(--font-display);
+  font-size: 1.48rem;
+  color: var(--text-navy);
+  margin-bottom: 8px;
+}
+
+.scav-word-line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  background: #FFFBEB;
+  border: 2px solid #FCD34D;
+  border-radius: 999px;
+  padding: 6px 16px;
+  margin-bottom: 10px;
+}
+
+.scav-word-line strong {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: #B45309;
+}
+
+.scav-word-line span {
+  font-size: 0.88rem;
+  color: #64748B;
+}
+
+.scav-word-line em {
+  font-style: normal;
+  font-weight: 800;
+  color: #1E293B;
+}
+
+.scav-mission-hint {
+  font-size: 0.96rem;
+  color: var(--text-slate);
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.scav-mission-actions,
+.scav-nokey-actions,
+.scav-cam-buttons,
+.scav-vision-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.scav-mic-feedback,
+.scav-cam-status {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #EFF6FF;
+  border: 2px solid #93C5FD;
+  color: #1E40AF;
+  font-weight: 800;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.scav-cam-meta {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #166534;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.scav-cam-pick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.sr-only-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.scav-vision-result {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  background: #FFFFFF;
+  border: 3px solid #60A5FA;
+  border-radius: 26px;
+  padding: 18px;
+  box-shadow: var(--shadow-card);
+  margin-bottom: 18px;
+}
+
+.scav-vision-thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 18px;
+  border: 2px solid #BFDBFE;
+}
+
+.scav-vision-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.scav-vision-emoji {
+  font-size: 2.6rem;
+}
+
+.scav-vision-head h3 {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  color: var(--text-navy);
+  line-height: 1.1;
+}
+
+.scav-vision-ipa {
+  font-size: 0.9rem;
+  color: #64748B;
+  font-weight: 700;
+}
+
+.scav-vision-vi {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #1D4ED8;
+  margin-bottom: 6px;
+}
+
+.scav-vision-ex-en {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: #0F172A;
+}
+
+.scav-vision-ex-vi {
+  font-size: 0.88rem;
+  color: #475569;
+  margin-bottom: 12px;
+}
+
+.scav-vision-actions {
+  justify-content: flex-start;
+}
+
+.scav-col-head h3 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  margin-bottom: 10px;
+}
+
+.scav-col-empty {
+  color: var(--text-slate);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.scav-col-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.scav-col-card {
+  display: flex;
+  flex-direction: column;
+  background: #F8FAFC;
+  border: 2px solid #E2E8F0;
+  border-radius: 18px;
+  padding: 12px;
+}
+
+.scav-col-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.scav-col-emoji {
+  font-size: 2rem;
+}
+
+.btn-scav-col-speak {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #E0F2FE;
+  border: 2px solid #38BDF8;
+}
+
+.scav-col-card strong {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--text-navy);
+}
+
+.scav-col-ipa {
+  font-size: 0.78rem;
+  color: #64748B;
+}
+
+.scav-col-vi {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #0F766E;
+  margin-bottom: 4px;
+}
+
+.scav-col-ex {
+  font-size: 0.8rem;
+  color: #475569;
+  margin-bottom: 8px;
+}
+
+.btn-scav-col-del {
+  margin-top: auto;
+  align-self: flex-end;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #DC2626;
+}
+
+@media (max-width: 760px) {
+  .scav-mode-tabs,
+  .scav-vision-result,
+  .scav-col-grid {
+    grid-template-columns: 1fr;
+  }
+  .scav-vision-actions {
+    justify-content: center;
+  }
+}
+
+/* Keep top header action pills crisp on a single line with Parent button added */
+.top-header .btn-icon-action,
+.top-header .btn-little-toggle,
+.top-header .profile-switcher-pill {
+  white-space: nowrap;
+}
+
+@media (min-width: 900px) and (max-width: 1240px) {
+  .top-header {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+  .top-header .header-stats {
+    gap: 7px;
+  }
+  .top-header .btn-icon-action {
+    padding: 7px 11px;
+    font-size: 0.96rem;
+  }
+  .top-header .btn-icon-action .btn-text-desktop {
+    display: none;
+  }
+  .top-header .stat-pill {
+    padding: 6px 12px;
+    font-size: 0.94rem;
+  }
+}

@@ -14,6 +14,17 @@
     });
   }
 
+  // The children's progress lives only in this browser's storage. Ask the
+  // browser to keep it even when the device runs low on space (Chrome, Edge
+  // and Safari decide silently; Firefox may ask the user once).
+  if (navigator.storage && typeof navigator.storage.persist === 'function') {
+    window.addEventListener('load', () => {
+      navigator.storage.persisted()
+        .then(already => already || navigator.storage.persist())
+        .catch(() => {});
+    });
+  }
+
   function isInstalled() {
     return window.matchMedia('(display-mode: standalone)').matches ||
       window.matchMedia('(display-mode: fullscreen)').matches ||
@@ -63,24 +74,18 @@
     if (!history.state || !history.state.e4kGuard) history.pushState(GUARD, '');
   }
 
-  function showToast(text) {
-    let toast = document.getElementById('e4k-back-toast');
-    if (!toast) {
-      toast = document.createElement('div');
-      toast.id = 'e4k-back-toast';
-      toast.className = 'back-toast';
-      toast.setAttribute('role', 'status');
-      document.body.appendChild(toast);
-    }
-    toast.textContent = text;
-    toast.classList.add('is-visible');
-    clearTimeout(toast._hideTimer);
-    toast._hideTimer = setTimeout(() => toast.classList.remove('is-visible'), 2000);
-  }
+  const showToast = window.E4KUtils.showToast;
 
   function handleInAppBack() {
     // 1. Close an open dialog
-    const modal = [...document.querySelectorAll('.modal-backdrop')].find(m => !m.classList.contains('hidden'));
+    // The dialog on top: highest z-index, and on a tie the one later in the page.
+    const zOf = m => parseInt(getComputedStyle(m).zIndex, 10) || 0;
+    const modal = [...document.querySelectorAll('.modal-backdrop')]
+      .filter(m => !m.classList.contains('hidden'))
+      .reduce((top, m) => (!top || zOf(m) >= zOf(top) ? m : top), null);
+    // Some dialogs (the eye-break reminder) must not be dismissed by back:
+    // treat it like the home screen, so back can only leave the app.
+    if (modal && modal.dataset.backLocked === 'true') return false;
     if (modal) {
       const closeBtn = modal.querySelector('.btn-close-modal') || modal.querySelector('#btn-result-home');
       if (closeBtn) closeBtn.click();

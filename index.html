@@ -7,7 +7,9 @@
   <meta name="description" content="Ứng dụng học tiếng Anh tương tác qua thẻ từ vựng (Flashcards), phát âm chuẩn, phim tương tác và trò chơi vui nhộn cho bé 4–15 tuổi (Pre-A1 đến B2)." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Fonts load without blocking the first paint: text shows in a fallback font, then swaps. -->
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet"></noscript>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#FFC23C" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -17,7 +19,24 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://api.dictionaryapi.dev" crossorigin>
-  <link rel="stylesheet" href="styles.css" />
+  <!-- Styles are split by feature; order matters (later files override earlier ones). -->
+  <link rel="stylesheet" href="css/01-base-home.css" />
+  <link rel="stylesheet" href="css/02-flashcards-quiz.css" />
+  <link rel="stylesheet" href="css/03-games-phonics.css" />
+  <link rel="stylesheet" href="css/04-search-theatre-layout.css" />
+  <link rel="stylesheet" href="css/05-backup-srs-exams.css" />
+  <link rel="stylesheet" href="css/06-voice-theatre-profiles.css" />
+  <link rel="stylesheet" href="css/07-montessori-art.css" />
+  <link rel="stylesheet" href="css/08-storybook-world.css" />
+  <link rel="stylesheet" href="css/09-quest-install-speed.css" />
+  <link rel="stylesheet" href="css/10-books.css" />
+  <link rel="stylesheet" href="css/11-talk-studio.css" />
+  <link rel="stylesheet" href="css/12-features-curriculum.css" />
+  <link rel="stylesheet" href="css/13-ai-chat-treehouse.css" />
+  <link rel="stylesheet" href="css/14-parent.css" />
+  <link rel="stylesheet" href="css/15-bedtime.css" />
+  <link rel="stylesheet" href="css/16-call-leo.css" />
+  <link rel="stylesheet" href="css/17-scavenger.css" />
 </head>
 <body>
   <!-- Decorative Floating Clouds & Stars Background -->
@@ -2572,18 +2591,19 @@
             <button type="button" class="pg-key" data-gate-key="0">0</button>
             <button type="button" class="pg-key is-ok" data-gate-key="ok">✓</button>
           </div>
-          <button type="button" class="btn-pg-forgot hidden" id="btn-parent-gate-forgot">Quên mã PIN? Mở bằng 2 phép tính</button>
+          <button type="button" class="btn-pg-forgot hidden" id="btn-parent-gate-forgot">Quên mã PIN? Mở bằng 2 phép tính khó</button>
         </div>
       </div>
     </div>
 
     <!-- MODAL: GENTLE EYE-BREAK REMINDER -->
-    <div class="modal-backdrop hidden eye-break-backdrop" id="eye-break-modal" role="dialog" aria-modal="true" aria-labelledby="eye-break-title">
+    <div class="modal-backdrop hidden eye-break-backdrop" id="eye-break-modal" data-back-locked="true" role="dialog" aria-modal="true" aria-labelledby="eye-break-title">
       <div class="modal-dialog eye-break-dialog">
         <div class="eye-break-body">
           <img class="eye-break-leo" src="assets/art/painted_leo.webp" alt="Sư tử Leo vẫy tay" draggable="false" />
           <h2 id="eye-break-title">🌙 Đến giờ nghỉ mắt rồi!</h2>
           <p id="eye-break-message">Hôm nay bé đã chăm chỉ học tiếng Anh đủ thời gian rồi! Hãy đứng dậy vươn vai, uống một ngụm nước và cho đôi mắt nghỉ ngơi nhé!</p>
+          <p class="eye-break-rest-note hidden" id="eye-break-rest-note" role="status">😴 Leo cũng đi nghỉ đây! Hẹn gặp lại bé vào ngày mai nhé. 🌙</p>
           <div class="eye-break-actions">
             <button type="button" class="btn-action-mastered" id="btn-eye-break-rest">😊 Vâng ạ, bé đi nghỉ mắt!</button>
             <button type="button" class="btn-secondary-pill" id="btn-eye-break-unlock">🔓 Bố mẹ: Mở thêm +10 phút</button>
@@ -2643,6 +2663,7 @@
     <canvas id="confetti-canvas" aria-hidden="true"></canvas>
   </div>
 
+  <script src="utils.js"></script>
   <script src="vocab-data.js"></script>
   <script src="art.js"></script>
   <script src="profiles.js"></script>
