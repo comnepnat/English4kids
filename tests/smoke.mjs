@@ -277,6 +277,38 @@ async function checkServiceWorker(browser, base, problems) {
   await context.close();
 }
 
+// Google Cloud TTS: the key travels in a header, never in the request URL.
+async function checkCloudTts(browser, base, watch, problems) {
+  const context = await browser.newContext();
+  const ttsCalls = [];
+  await context.route(url => !url.href.startsWith(base), route => {
+    const req = route.request();
+    if (req.url().includes('texttospeech.googleapis.com')) {
+      ttsCalls.push({ url: req.url(), headers: req.headers() });
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+    }
+    return route.fulfill({ status: 204, body: '' });
+  });
+  await context.addInitScript(() => {
+    localStorage.setItem('english4kids_voice_prefs_v1', JSON.stringify({
+      speechEngine: 'google', cloudProvider: 'google', cloudApiKey: 'TTS_KEY_456', accent: 'en-US'
+    }));
+  });
+  const page = await context.newPage();
+  watch(page, '[tts]');
+  await page.goto(base, { waitUntil: 'load' });
+  await page.waitForTimeout(300);
+  await page.evaluate(() => window.speakEnglish('The lion is sleeping under the big tree.', 0.92));
+  await page.waitForTimeout(800);
+  if (!ttsCalls.length) {
+    problems.push('Google Cloud TTS was not called');
+  } else {
+    if (ttsCalls.some(c => /[?&]key=/.test(c.url))) problems.push('Cloud TTS API key is in the request URL');
+    if (ttsCalls[0].headers['x-goog-api-key'] !== 'TTS_KEY_456') problems.push('Cloud TTS API key header missing');
+  }
+  await context.close();
+}
+
 async function main() {
   const server = await startServer();
   const base = `http://127.0.0.1:${ server.address().port }/`;
@@ -380,6 +412,7 @@ async function main() {
   await checkEyeBreakLock(browser, base, watch, problems);
   await checkParentGate(browser, base, watch, problems);
   await checkGeminiChat(browser, base, watch, problems);
+  await checkCloudTts(browser, base, watch, problems);
   await checkServiceWorker(browser, base, problems);
 
   await browser.close();
