@@ -181,11 +181,27 @@
     };
   };
 
+  // Progress saved for profiles that are no longer in the list (e.g. after a
+  // restore replaced the family) is unreachable: free its storage.
+  function removeOrphanProgress() {
+    const keep = new Set(store.profiles.map(p => progressKeyFor(p.id)));
+    const orphans = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith(PROGRESS_PREFIX) && !keep.has(key)) orphans.push(key);
+      }
+      orphans.forEach(key => localStorage.removeItem(key));
+    } catch (e) { /* ignore */ }
+  }
+
   window.restoreAllProfilesBundle = function (bundle) {
-    if (!bundle || !Array.isArray(bundle.profiles) || bundle.profiles.length === 0) return false;
+    if (!bundle || !Array.isArray(bundle.profiles)) return false;
+    const incoming = bundle.profiles.filter(p => p && typeof p.id === 'string' && p.id);
+    if (incoming.length === 0) return false;
     store = {
-      activeId: bundle.activeId || bundle.profiles[0].id,
-      profiles: bundle.profiles.map(p => ({
+      activeId: bundle.activeId || incoming[0].id,
+      profiles: incoming.map(p => ({
         id: p.id,
         name: String(p.name || 'Bé').slice(0, 40),
         avatar: p.avatar || '🦁',
@@ -197,10 +213,11 @@
       store.activeId = store.profiles[0].id;
     }
     saveProfilesIndex();
+    removeOrphanProgress();
 
     if (bundle.progressById && typeof bundle.progressById === 'object') {
       Object.entries(bundle.progressById).forEach(([pid, pdata]) => {
-        if (pdata && typeof pdata === 'object') {
+        if (pdata && typeof pdata === 'object' && store.profiles.some(p => p.id === pid)) {
           try {
             localStorage.setItem(progressKeyFor(pid), JSON.stringify(pdata));
           } catch (e) { /* ignore */ }

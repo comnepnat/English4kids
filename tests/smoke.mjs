@@ -337,6 +337,25 @@ async function main() {
   });
   if (kokoro !== 'ok') problems.push(`vendored Kokoro library: ${ kokoro }`);
 
+  // Restoring a backup removes progress of profiles that are not in it.
+  const restore = await page.evaluate(() => {
+    localStorage.setItem('english4kids_progress_gone', '{"stars":1}');
+    const ok = window.restoreAllProfilesBundle({
+      activeId: 'keep',
+      profiles: [{ id: 'keep', name: 'Bé A', avatar: '🦁', ageGroup: 'age_6_7' }],
+      progressById: { keep: { stars: 5 }, stranger: { stars: 9 } }
+    });
+    return {
+      ok,
+      keep: localStorage.getItem('english4kids_progress_keep'),
+      gone: localStorage.getItem('english4kids_progress_gone'),
+      stranger: localStorage.getItem('english4kids_progress_stranger')
+    };
+  });
+  if (!restore.ok || !restore.keep || restore.gone !== null || restore.stranger !== null) {
+    problems.push(`restore left orphan progress: ${ JSON.stringify(restore) }`);
+  }
+
   // A failed save (storage full) is reported on screen instead of only in the console.
   const toast = await page.evaluate(() => {
     const realSet = Storage.prototype.setItem;
