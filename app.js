@@ -658,6 +658,9 @@ function openView(viewId) {
   if (viewId !== 'view-talk-studio' && typeof window.stopTalkCall === 'function') {
     window.stopTalkCall();
   }
+  if (viewId !== 'view-boardgames' && typeof window.stopBoardGames === 'function') {
+    window.stopBoardGames();
+  }
   document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
   const target = document.getElementById(viewId);
   if (target) target.classList.add('active');
@@ -1892,6 +1895,17 @@ function bindEvents() {
     playSoundEffect('pop');
     openView('view-games-hub');
   });
+  const hubBtnBoardgames = document.getElementById('hub-btn-boardgames');
+  if (hubBtnBoardgames) {
+    hubBtnBoardgames.addEventListener('click', () => {
+      playSoundEffect('pop');
+      if (typeof window.openBoardGame === 'function') {
+        window.openBoardGame(null, 'view-home');
+      } else {
+        openView('view-boardgames');
+      }
+    });
+  }
   document.getElementById('hub-btn-phonics').addEventListener('click', () => {
     playSoundEffect('pop');
     if (typeof window.openPhonicsView === 'function') {

@@ -366,9 +366,17 @@
             <button class="main-hub-card" id="hub-btn-games" type="button" style="--hub-accent:#22A2F2; --hub-border:#60A5FA; --hub-shadow:#1D4ED8; --hub-soft:#E0F2FE;">
               <div class="hub-icon-wrap">🎮</div>
               <h3>Khu Trò Chơi</h3>
-              <span class="hub-sub">6 Trò • 3 Mức độ</span>
-              <p>Phân loại giỏ, Chữ cái rời Montessori, Ghép câu, Lật thẻ &amp; Bắt bóng</p>
+              <span class="hub-sub">8 Trò • Nhiều Mức độ</span>
+              <p>Phân loại giỏ, Chữ cái rời, Lật thẻ, Bắt bóng, Cờ Caro &amp; Cờ Vua!</p>
               <span class="hub-cta">Chơi ngay ➔</span>
+            </button>
+
+            <button class="main-hub-card" id="hub-btn-boardgames" type="button" style="--hub-accent:#D97706; --hub-border:#FBBF24; --hub-shadow:#B45309; --hub-soft:#FEF3C7;">
+              <div class="hub-icon-wrap">♟️</div>
+              <h3>Cờ Caro &amp; Cờ Vua</h3>
+              <span class="hub-sub">1P AI (4 Level) • 2P • Song ngữ</span>
+              <p>Đấu trí Cờ Caro &amp; Cờ Vua với AI 4 cấp độ hoặc chơi 2 người kèm hướng dẫn Anh–Việt!</p>
+              <span class="hub-cta">Chơi cờ ngay ➔</span>
             </button>
 
             <button class="main-hub-card" id="hub-btn-phonics" type="button" style="--hub-accent:#8B5CF6; --hub-border:#A78BFA; --hub-shadow:#6D28D9; --hub-soft:#F3E8FF;">
@@ -1153,7 +1161,7 @@
           </button>
           <div class="topic-badge-header">
             <span>🎮</span>
-            <span>Khu Trò Chơi Tương Tác &amp; Montessori (6 Trò • 3 Mức độ)</span>
+            <span>Khu Trò Chơi Tương Tác, Montessori &amp; Cờ Tư Duy (8 Trò)</span>
           </div>
         </div>
         <div class="games-grid" id="games-grid">
@@ -1208,6 +1216,24 @@
               <h3>Ghép Câu Giao Tiếp</h3>
               <span class="game-tile-en">Context Sentence Builder</span>
               <p>Nghe câu giao tiếp thực tế và chọn từ vựng đúng để hoàn chỉnh câu!</p>
+            </div>
+            <span class="game-tile-cta">Chơi ngay ➔</span>
+          </button>
+          <button class="game-tile" id="game-tile-caro" data-boardgame="caro" type="button" style="--tile-accent:#E11D48; --tile-border:#FDA4AF; --tile-shadow:#BE123C; --tile-soft:#FFE4E6;">
+            <div class="game-tile-icon" aria-hidden="true">⭕</div>
+            <div class="game-tile-info">
+              <h3>Cờ Caro Song Ngữ</h3>
+              <span class="game-tile-en">Caro / Gomoku (1P AI &amp; 2P)</span>
+              <p>4 cấp độ (9×9 tới 15×15), chơi với AI hoặc 2 người kèm bình luận &amp; hướng dẫn Anh–Việt!</p>
+            </div>
+            <span class="game-tile-cta">Chơi ngay ➔</span>
+          </button>
+          <button class="game-tile" id="game-tile-chess" data-boardgame="chess" type="button" style="--tile-accent:#D97706; --tile-border:#FCD34D; --tile-shadow:#B45309; --tile-soft:#FEF3C7;">
+            <div class="game-tile-icon" aria-hidden="true">♟️</div>
+            <div class="game-tile-info">
+              <h3>Cờ Vua Song Ngữ</h3>
+              <span class="game-tile-en">Chess (1P AI &amp; 2P)</span>
+              <p>Đủ luật nhập thành, bắt tốt qua đường, phong cấp, AI 4 level &amp; hướng dẫn từng quân cờ!</p>
             </div>
             <span class="game-tile-cta">Chơi ngay ➔</span>
           </button>
@@ -1524,6 +1550,125 @@
         <!-- Game 6: Context Sentence Builder -->
         <div class="game-board hidden" id="game-sentence">
           <div class="sentence-stage" id="sentence-stage"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3B: BILINGUAL BOARD GAMES (Caro / Gomoku & Chess) -->
+      <section class="view-section" id="view-boardgames" aria-label="Cờ Caro và Cờ Vua Song Ngữ">
+        <div class="bg-top-bar">
+          <button class="btn-back" id="btn-bg-back" type="button">
+            <span class="back-arrow">⬅</span> Trang chủ
+          </button>
+
+          <div class="bg-switch-group" role="tablist" aria-label="Chọn trò chơi cờ">
+            <button type="button" class="bg-switch-btn active" id="bg-switch-caro" data-bg-switch="caro">⭕ Cờ Caro / Caro</button>
+            <button type="button" class="bg-switch-btn" id="bg-switch-chess" data-bg-switch="chess">♟️ Cờ Vua / Chess</button>
+          </div>
+
+          <div class="bg-top-actions">
+            <div class="bg-lang-group" role="group" aria-label="Ngôn ngữ hiển thị">
+              <button type="button" class="bg-lang-btn active" data-bg-lang="bi">🇻🇳🇬🇧 Song ngữ</button>
+              <button type="button" class="bg-lang-btn" data-bg-lang="en">EN</button>
+              <button type="button" class="bg-lang-btn" data-bg-lang="vi">VI</button>
+            </div>
+            <button type="button" class="bg-guide-trigger" id="btn-bg-guide">📖 Hướng dẫn / Guide</button>
+          </div>
+        </div>
+
+        <div class="bg-controls-bar">
+          <div class="bg-ctrl-group" role="group" aria-label="Chế độ chơi">
+            <button type="button" class="bg-ctrl-btn active" id="bg-mode-ai" data-bg-mode="ai">🤖 1 Người vs AI / 1P vs AI</button>
+            <button type="button" class="bg-ctrl-btn" id="bg-mode-2p" data-bg-mode="2p">👥 2 Người chơi / 2 Players</button>
+          </div>
+
+          <div class="bg-ctrl-group bg-level-group" id="bg-level-group" role="group" aria-label="Mức độ khó">
+            <button type="button" class="bg-ctrl-btn bg-lv-btn" data-bg-level="1">🌱 L1</button>
+            <button type="button" class="bg-ctrl-btn bg-lv-btn active" data-bg-level="2">🙂 L2</button>
+            <button type="button" class="bg-ctrl-btn bg-lv-btn" data-bg-level="3">🌟 L3</button>
+            <button type="button" class="bg-ctrl-btn bg-lv-btn" data-bg-level="4">🔥 L4</button>
+          </div>
+
+          <div class="bg-ctrl-group" id="bg-side-group" role="group" aria-label="Chọn phe">
+            <button type="button" class="bg-ctrl-btn active" id="bg-side-first" data-side="x">❌ Cầm X</button>
+            <button type="button" class="bg-ctrl-btn" id="bg-side-second" data-side="o">⭕ Cầm O</button>
+          </div>
+
+          <div class="bg-ctrl-group bg-util-group">
+            <button type="button" class="bg-util-btn" id="btn-bg-hint">💡 Gợi ý / Hint</button>
+            <button type="button" class="bg-util-btn" id="btn-bg-undo">↩️ Hoàn tác / Undo</button>
+            <button type="button" class="bg-util-btn hidden" id="btn-bg-flip">🔄 Xoay bàn / Flip</button>
+            <button type="button" class="bg-util-btn active" id="btn-bg-voice">🔊 Âm thanh BẬT</button>
+            <button type="button" class="bg-util-btn is-primary" id="btn-bg-new">✨ Ván mới / New Game</button>
+          </div>
+        </div>
+
+        <div class="bg-arena">
+          <div class="bg-board-panel">
+            <div class="bg-turn-pill is-p1" id="bg-turn-status" role="status"></div>
+            <div class="bg-board-stage" id="bg-board-stage"></div>
+
+            <!-- In-place Result Banner -->
+            <div class="bg-result-banner hidden" id="bg-result-banner" role="dialog" aria-live="polite">
+              <div class="bg-result-card">
+                <div class="bg-result-emoji" id="bg-result-emoji">🏆</div>
+                <h3 id="bg-result-title"></h3>
+                <p id="bg-result-desc"></p>
+                <div class="bg-result-actions">
+                  <button type="button" class="bg-util-btn is-primary" id="btn-bg-result-replay">🔄 Chơi lại</button>
+                  <button type="button" class="bg-util-btn" id="btn-bg-result-close">Xem bàn cờ</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="bg-side-panel">
+            <div class="bg-card bg-coach-card">
+              <div class="bg-card-head">
+                <span id="bg-coach-title">💬 Bình luận song ngữ / Leo Coach</span>
+                <button type="button" class="bg-speak-chip" id="btn-bg-commentary-speak" title="Nghe đọc tiếng Anh">🔊</button>
+              </div>
+              <div class="bg-commentary-text" id="bg-commentary-text"></div>
+            </div>
+
+            <div class="bg-card bg-score-card">
+              <div class="bg-card-head">
+                <span id="bg-score-title">🏆 Tỉ số / Scoreboard</span>
+              </div>
+              <div class="bg-score-grid" id="bg-score-grid"></div>
+              <div class="bg-captured-box hidden" id="bg-captured-box"></div>
+            </div>
+
+            <div class="bg-card bg-history-card">
+              <div class="bg-card-head">
+                <span id="bg-history-title">📜 Lịch sử nước đi / Move History</span>
+              </div>
+              <div class="bg-history-list" id="bg-history-list"></div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Chess Pawn Promotion Modal -->
+        <div class="bg-modal-backdrop hidden" id="bg-promo-modal" role="dialog" aria-modal="true" aria-labelledby="bg-promo-title">
+          <div class="bg-promo-card">
+            <h3 id="bg-promo-title">🌟 Phong cấp quân Tốt! / Promote Pawn!</h3>
+            <div class="bg-promo-grid" id="bg-promo-grid"></div>
+          </div>
+        </div>
+
+        <!-- Bilingual Interactive Guide Modal -->
+        <div class="bg-modal-backdrop hidden" id="boardgame-guide-modal" role="dialog" aria-modal="true" aria-label="Hướng dẫn chơi cờ song ngữ">
+          <div class="bg-guide-card">
+            <div class="bg-guide-header">
+              <h2>📖 Hướng Dẫn Song Ngữ • Bilingual Guide</h2>
+              <button type="button" class="bg-guide-close" id="btn-bg-guide-close" aria-label="Đóng hướng dẫn">✕</button>
+            </div>
+            <div class="bg-guide-tabs" role="tablist">
+              <button type="button" class="bg-guide-tab active" data-bg-guide-tab="caro">⭕ Cờ Caro / Gomoku</button>
+              <button type="button" class="bg-guide-tab" data-bg-guide-tab="chess">♟️ Cờ Vua / Chess</button>
+              <button type="button" class="bg-guide-tab" data-bg-guide-tab="vocab">🗣️ Từ vựng / Vocabulary</button>
+            </div>
+            <div class="bg-guide-body" id="bg-guide-body"></div>
+          </div>
         </div>
       </section>
 
@@ -2659,6 +2804,8 @@
   <script src="voice.js"></script>
   <script src="speech-coach.js"></script>
   <script src="games.js"></script>
+  <script src="boardgames-engine.js"></script>
+  <script src="boardgames.js"></script>
   <script src="phonics.js"></script>
   <script src="tracing.js"></script>
   <script src="stories-data.js"></script>
