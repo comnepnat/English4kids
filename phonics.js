@@ -520,6 +520,9 @@
     pState.blendTimers.forEach(t => clearTimeout(t));
     pState.blendTimers = [];
     document.querySelectorAll('.blend-letter-tile.active-sound').forEach(el => el.classList.remove('active-sound'));
+    if (window.SpeechCoach && (window.SpeechCoach.isActive('phonics-blend') || window.SpeechCoach.isActive('phonics-spot'))) {
+      window.SpeechCoach.stopAll();
+    }
   }
 
   function updatePhonicsProgressUI() {
@@ -565,6 +568,7 @@
   function switchPhonicsTab(tab, traceLetter = null) {
     stopAbcSong();
     stopBlendTimers();
+    if (window.SpeechCoach && typeof window.SpeechCoach.stopAll === 'function') window.SpeechCoach.stopAll();
     if (tab !== 'trace' && typeof window.stopTracingDemo === 'function') window.stopTracingDemo();
     pState.activeTab = tab;
 
@@ -650,6 +654,14 @@
   }
 
   function renderLetterSpotlight(autoSpeak = false) {
+    if (window.SpeechCoach && window.SpeechCoach.isActive('phonics-spot')) {
+      window.SpeechCoach.stopAll();
+    }
+    const spotFb = $('phonics-spot-mic-feedback');
+    if (spotFb) {
+      spotFb.className = 'card-mic-feedback hidden';
+      spotFb.innerHTML = '';
+    }
     const dataset = getActiveBoardDataset();
     const data = dataset[pState.selectedIndex] || dataset[0];
     if (!data) return;
@@ -841,6 +853,11 @@
 
   function renderBlendWord(autoSpeak = false) {
     stopBlendTimers();
+    const blendFb = $('blend-mic-feedback');
+    if (blendFb) {
+      blendFb.className = 'card-mic-feedback hidden';
+      blendFb.innerHTML = '';
+    }
     const pool = getActiveBlendPool();
     if (pState.blendIndex >= pool.length) pState.blendIndex = 0;
     const item = pool[pState.blendIndex];
@@ -1202,9 +1219,100 @@
 
     $('btn-mark-letter-learned').addEventListener('click', toggleMarkLetterLearned);
 
+    const startPhonicsMic = (sessionId, btnId, fbId, targetText, spokenKey, defaultLabel) => {
+      const coach = window.SpeechCoach;
+      const btn = $(btnId);
+      const fb = $(fbId);
+      if (!coach || !targetText) return;
+      if (coach.isActive(sessionId)) {
+        coach.finishActive();
+        return;
+      }
+      stopBlendTimers();
+      const retry = () => startPhonicsMic(sessionId, btnId, fbId, targetText, spokenKey, defaultLabel);
+      coach.startSession({
+        id: sessionId,
+        targetText,
+        passThreshold: 60,
+        onStateChange(st) {
+          if (!btn) return;
+          const active = st === 'listening';
+          btn.classList.toggle('is-listening', active);
+          btn.textContent = active ? '🔴 Đang nghe... (Bấm chấm)' : defaultLabel;
+        },
+        onLevel(lv) {
+          coach.updateMeter(fb, lv);
+        },
+        onInterim(live) {
+          coach.renderFeedback(fb, {
+            mode: 'listening',
+            targetText,
+            liveText: live
+          }, { onFinish: () => coach.finishActive() });
+        },
+        onResult(res, media) {
+          let bonus = 0;
+          if (res.passed) {
+            if (state.spokenIds && !state.spokenIds.has(spokenKey)) {
+              state.spokenIds.add(spokenKey);
+              state.stars += 1;
+              bonus = 1;
+              saveProgress();
+              updateHeaderAndMissionUI();
+            }
+            playSoundEffect(res.stars === 3 ? 'star' : 'correct');
+            if (res.stars === 3) launchConfettiBurst();
+          } else {
+            playSoundEffect('pop');
+          }
+          coach.renderFeedback(fb, {
+            mode: 'result',
+            targetText,
+            result: res,
+            media,
+            bonusStars: bonus
+          }, { onRetry: retry });
+        },
+        onEmpty(info) {
+          coach.renderFeedback(fb, {
+            mode: info && info.fallbackRecordOnly ? 'record_only' : 'empty',
+            targetText,
+            media: info && info.audioUrl ? { audioUrl: info.audioUrl, audioBlob: info.audioBlob, mimeType: info.mimeType } : null
+          }, { onRetry: retry });
+        },
+        onError(code, msg, media) {
+          coach.renderFeedback(fb, {
+            mode: 'error',
+            code,
+            message: msg,
+            targetText,
+            media
+          }, { onRetry: retry });
+        }
+      });
+      coach.renderFeedback(fb, {
+        mode: 'listening',
+        targetText,
+        promptVi: `Bé hãy đọc rõ từ: “${ targetText }”...`
+      }, { onFinish: () => coach.finishActive() });
+    };
+
+    $('btn-phonics-spot-mic')?.addEventListener('click', () => {
+      const data = getActiveBoardDataset()[pState.selectedIndex];
+      if (!data || !data.examples || !data.examples[0]) return;
+      startPhonicsMic('phonics-spot', 'btn-phonics-spot-mic', 'phonics-spot-mic-feedback', data.examples[0].en, `spot_${ data.letter }`, '🎙️ Đọc mẫu');
+    });
+
     // Blending tab buttons
     $('btn-blend-word').addEventListener('click', () => playBlendingSequence(false));
     $('btn-blend-slow').addEventListener('click', () => playBlendingSequence(true));
+    $('btn-blend-mic')?.addEventListener('click', () => {
+      const pool = getActiveBlendPool();
+      const item = pool[pState.blendIndex];
+      if (!item) return;
+      const word = item.word.toLowerCase();
+      startPhonicsMic('phonics-blend', 'btn-blend-mic', 'blend-mic-feedback', word, `blend_${ word }`, '🎙️ Bé đọc lại từ');
+    });
     $('btn-blend-prev').addEventListener('click', () => {
       playSoundEffect('pop');
       const pool = getActiveBlendPool();

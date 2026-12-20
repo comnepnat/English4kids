@@ -125,6 +125,7 @@
      Session engine (shared by the daily quest and quick checks)
      ------------------------------------------------------------------ */
   function startSession(mode, items, options = {}) {
+    if (window.SpeechCoach && typeof window.SpeechCoach.stopAll === 'function') window.SpeechCoach.stopAll();
     q = {
       mode, // 'quest' | 'check' | 'bonus'
       queue: items,
@@ -132,6 +133,7 @@
       correct: 0,
       answered: 0,
       stars: 0,
+      speakCount: 0,
       practiced: new Set(),
       stickersBefore: new Set(Object.keys(srsCards()).filter(isSticker)),
       onFinish: options.onFinish || null,
@@ -217,7 +219,15 @@
     return out;
   }
 
-  function chooseQuizType() {
+  function chooseQuizType(card) {
+    const canSpeak = Boolean(
+      window.SpeechCoach &&
+      window.SpeechCoach.isRecognitionSupported() &&
+      q && (q.speakCount || 0) < 2 &&
+      card && String(card.en || '').length <= 14 &&
+      Math.random() < 0.25
+    );
+    if (canSpeak) return 'speak';
     const ag = ageGroup();
     // Pre-readers (4-5) always answer by listening and tapping a picture
     if (ag && ag.id === 'age_4_5') return 'listen';
@@ -225,10 +235,180 @@
   }
 
   function renderQuiz(item, card) {
-    const type = item.type || chooseQuizType();
+    if (window.SpeechCoach && typeof window.SpeechCoach.stopAll === 'function') window.SpeechCoach.stopAll();
+    const type = item.type || chooseQuizType(card);
     item.type = type;
-    const options = shuffle([card, ...pickDistractors(card, 3)]);
     const stage = $('quest-stage');
+
+    if (type === 'speak') {
+      if (q) q.speakCount = (q.speakCount || 0) + 1;
+      let attempts = 0;
+      let finished = false;
+      stage.innerHTML = `
+        <div class="quest-card quest-quiz quest-speak-card" data-card="${ esc(card.id) }">
+          <div class="quest-prompt quest-prompt-look">
+            <div class="quest-look-art">${ cardArt(card, 'card') }</div>
+            <strong class="quest-speak-vi">${ esc(card.vi) }</strong>
+            <span>🎙️ Nhìn hình và đọc to từ tiếng Anh nhé!</span>
+          </div>
+          <div class="quest-speak-controls">
+            <button type="button" class="quest-sound-btn" id="btn-quest-speak-hint">🔊 Nghe gợi ý</button>
+            <button type="button" class="btn-speak-mic-card" id="btn-quest-speak-mic">🎙️ Bấm để đọc to</button>
+          </div>
+          <div class="card-mic-feedback hidden" id="quest-speak-fb" role="status"></div>
+          <div class="quest-speak-footer">
+            <button type="button" class="quest-switch-btn" id="btn-quest-to-listen">🔁 Đổi sang câu chọn hình</button>
+            <button type="button" class="quest-go-btn hidden" id="btn-quest-speak-next">Tiếp tục ➔</button>
+            <button type="button" class="quest-sound-btn hidden" id="btn-quest-speak-skip">➡️ Xem đáp án &amp; tiếp tục</button>
+          </div>
+        </div>`;
+
+      const fb = $('quest-speak-fb');
+      const micBtn = $('btn-quest-speak-mic');
+      const nextBtn = $('btn-quest-speak-next');
+      const skipBtn = $('btn-quest-speak-skip');
+      const switchBtn = $('btn-quest-to-listen');
+
+      $('btn-quest-speak-hint')?.addEventListener('click', () => {
+        speakEnglish(card.en, 0.85);
+      });
+
+      switchBtn?.addEventListener('click', () => {
+        if (finished || !q) return;
+        if (window.SpeechCoach) window.SpeechCoach.stopAll();
+        item.type = 'listen';
+        q.speakCount = Math.max(0, (q.speakCount || 1) - 1);
+        playSoundEffect('pop');
+        renderQuiz(item, card);
+      });
+
+      nextBtn?.addEventListener('click', () => {
+        if (window.SpeechCoach) window.SpeechCoach.stopAll();
+        playSoundEffect('pop');
+        nextItem();
+      });
+
+      skipBtn?.addEventListener('click', () => {
+        if (finished || !q) return;
+        finished = true;
+        q.busy = true;
+        if (window.SpeechCoach) window.SpeechCoach.stopAll();
+        q.practiced.add(card.id);
+        q.answered += 1;
+        window.srsRecordAnswer(card.id, 1);
+        if ((item.requeues || 0) < 3) requeue({ cardId: card.id, kind: 'quiz', requeues: (item.requeues || 0) + 1 }, 3);
+        q.done += 1;
+        saveProgress();
+        updateHeaderAndMissionUI();
+        updateProgress();
+        speakEnglish(`This is ${ card.en }.`, 0.88);
+        window.afterSpeech(() => nextItem(), { gap: 450, min: 1000, max: 6000 });
+      });
+
+      const startQuestMic = () => {
+        if (finished || !q || !window.SpeechCoach) return;
+        const coach = window.SpeechCoach;
+        if (coach.isActive('quest-speak')) {
+          coach.finishActive();
+          return;
+        }
+        coach.startSession({
+          id: 'quest-speak',
+          targetText: card.en,
+          passThreshold: 55,
+          onStateChange(st) {
+            if (!micBtn) return;
+            const active = st === 'listening';
+            micBtn.classList.toggle('is-listening', active);
+            micBtn.textContent = active ? '🔴 Đang nghe... (Bấm chấm)' : '🎙️ Bấm để đọc to';
+          },
+          onLevel(lv) {
+            coach.updateMeter(fb, lv);
+          },
+          onInterim(live) {
+            coach.renderFeedback(fb, {
+              mode: 'listening',
+              targetText: card.en,
+              liveText: live
+            }, { onFinish: () => coach.finishActive() });
+          },
+          onResult(res, media) {
+            if (finished || !q) return;
+            if (res.passed) {
+              finished = true;
+              q.busy = true;
+              q.practiced.add(card.id);
+              q.answered += 1;
+              q.correct += 1;
+              q.stars += 1;
+              state.stars += 1;
+              if (state.spokenIds) state.spokenIds.add(card.id);
+              const rec = window.srsRecordAnswer(card.id, res.stars === 3 ? 3 : 2);
+              if (rec && rec.state === 'learning' && (item.requeues || 0) < 2) {
+                requeue({ cardId: card.id, kind: 'quiz', requeues: (item.requeues || 0) + 1 }, 4);
+              }
+              q.done += 1;
+              saveProgress();
+              updateHeaderAndMissionUI();
+              updateProgress();
+              if (micBtn) micBtn.disabled = true;
+              if (switchBtn) switchBtn.classList.add('hidden');
+              if (skipBtn) skipBtn.classList.add('hidden');
+              if (nextBtn) nextBtn.classList.remove('hidden');
+              playSoundEffect(res.stars === 3 ? 'star' : 'correct');
+              if (res.stars === 3 && typeof launchConfettiBurst === 'function') launchConfettiBurst();
+              coach.renderFeedback(fb, {
+                mode: 'result',
+                targetText: card.en,
+                result: res,
+                media,
+                bonusStars: 1,
+                praiseOverride: res.stars === 3 ? 'Xuất sắc! Bé phát âm cực chuẩn!' : 'Giỏi lắm! Bấm Tiếp tục khi bé sẵn sàng nhé!'
+              });
+            } else {
+              attempts += 1;
+              playSoundEffect('pop');
+              if (skipBtn && attempts >= 1) skipBtn.classList.remove('hidden');
+              coach.renderFeedback(fb, {
+                mode: 'result',
+                targetText: card.en,
+                result: res,
+                media
+              }, { onRetry: startQuestMic });
+            }
+          },
+          onEmpty(info) {
+            attempts += 1;
+            if (skipBtn && attempts >= 1) skipBtn.classList.remove('hidden');
+            coach.renderFeedback(fb, {
+              mode: info && info.fallbackRecordOnly ? 'record_only' : 'empty',
+              targetText: card.en,
+              media: info && info.audioUrl ? { audioUrl: info.audioUrl, audioBlob: info.audioBlob, mimeType: info.mimeType } : null
+            }, { onRetry: startQuestMic });
+          },
+          onError(code, msg, media) {
+            if (skipBtn) skipBtn.classList.remove('hidden');
+            coach.renderFeedback(fb, {
+              mode: 'error',
+              code,
+              message: msg,
+              targetText: card.en,
+              media
+            }, { onRetry: startQuestMic });
+          }
+        });
+        coach.renderFeedback(fb, {
+          mode: 'listening',
+          targetText: card.en,
+          promptVi: '🎙️ Bé hãy nhìn hình và đọc to từ tiếng Anh nhé!'
+        }, { onFinish: () => coach.finishActive() });
+      };
+
+      micBtn?.addEventListener('click', startQuestMic);
+      return;
+    }
+
+    const options = shuffle([card, ...pickDistractors(card, 3)]);
 
     const prompt = type === 'listen'
       ? `<div class="quest-prompt">
@@ -546,6 +726,7 @@
       exitBtn.addEventListener('click', () => {
         playSoundEffect('pop');
         if (typeof window.stopAllSpeech === 'function') window.stopAllSpeech();
+        if (window.SpeechCoach && typeof window.SpeechCoach.stopAll === 'function') window.SpeechCoach.stopAll();
         const session = q;
         q = null;
         refreshQuestUI();

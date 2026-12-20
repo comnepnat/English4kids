@@ -143,13 +143,42 @@
     return window.SpeechRecognition || window.webkitSpeechRecognition || null;
   }
 
+  let finishFallbackTimer = null;
+
   function stopMicListening() {
     isListening = false;
+    if (finishFallbackTimer) {
+      clearTimeout(finishFallbackTimer);
+      finishFallbackTimer = null;
+    }
     if (recognition) {
-      try { recognition.onresult = null; recognition.onerror = null; recognition.onend = null; recognition.stop(); } catch { /* ignore */ }
+      try { recognition.onresult = null; recognition.onerror = null; recognition.onend = null; recognition.abort(); } catch { /* ignore */ }
       recognition = null;
     }
     updateMicButtonsUI();
+  }
+
+  function finishMicListening(getFallbackText, onFinalTranscript) {
+    if (!recognition) {
+      isListening = false;
+      updateMicButtonsUI('');
+      return;
+    }
+    try {
+      // CRITICAL: keep onend intact so pending transcript is flushed and submitted
+      recognition.stop();
+    } catch {
+      const fallback = typeof getFallbackText === 'function' ? getFallbackText() : '';
+      stopMicListening();
+      if (fallback && typeof onFinalTranscript === 'function') onFinalTranscript(fallback);
+      return;
+    }
+    if (finishFallbackTimer) clearTimeout(finishFallbackTimer);
+    finishFallbackTimer = setTimeout(() => {
+      const fallback = typeof getFallbackText === 'function' ? getFallbackText() : '';
+      stopMicListening();
+      if (fallback && typeof onFinalTranscript === 'function') onFinalTranscript(fallback);
+    }, 650);
   }
 
   function updateMicButtonsUI(interimText = '') {
@@ -159,7 +188,7 @@
       const active = isListening && ((id === 'btn-talk-mic' && micTargetMode === 'roleplay') || (id === 'btn-ai-mic' && micTargetMode === 'ai'));
       btn.classList.toggle('is-listening', active);
       btn.innerHTML = active
-        ? '<span class="mic-pulse">🔴</span> Đang nghe bé nói... (Bấm dừng)'
+        ? '<span class="mic-pulse">🔴</span> Đang nghe bé nói... (Bấm gửi)'
         : '<span class="mic-icon">🎙️</span> Bấm để nói tiếng Anh';
     });
 
@@ -175,9 +204,16 @@
     }
   }
 
+  let activeMicFinalText = '';
+  let activeMicInterimText = '';
+  let activeMicCallback = null;
+
   function startMicListening(mode, onFinalTranscript) {
     if (isListening) {
-      stopMicListening();
+      finishMicListening(
+        () => (activeMicFinalText.trim() || activeMicInterimText.trim()),
+        activeMicCallback
+      );
       return;
     }
     const Ctor = getSpeechRecognitionCtor();
@@ -190,14 +226,34 @@
       return;
     }
 
+    if (window.SpeechCoach && typeof window.SpeechCoach.stopAll === 'function') window.SpeechCoach.stopAll();
     if (typeof window.stopAllSpeech === 'function') window.stopAllSpeech();
     micTargetMode = mode;
-    let finalTranscript = '';
+    activeMicFinalText = '';
+    activeMicInterimText = '';
+    activeMicCallback = onFinalTranscript;
+    let submitted = false;
+
+    const deliverTranscript = () => {
+      if (submitted) return;
+      submitted = true;
+      if (finishFallbackTimer) {
+        clearTimeout(finishFallbackTimer);
+        finishFallbackTimer = null;
+      }
+      const spoken = (activeMicFinalText.trim() || activeMicInterimText.trim());
+      isListening = false;
+      recognition = null;
+      updateMicButtonsUI('');
+      if (spoken && typeof onFinalTranscript === 'function') {
+        onFinalTranscript(spoken);
+      }
+    };
 
     try {
       const rec = new Ctor();
       recognition = rec;
-      rec.lang = 'en-US';
+      rec.lang = window.SpeechCoach ? window.SpeechCoach.getRecognitionLang() : 'en-US';
       rec.interimResults = true;
       rec.maxAlternatives = 1;
       rec.continuous = false;
@@ -207,17 +263,30 @@
       if (typeof playSoundEffect === 'function') playSoundEffect('pop');
 
       rec.onresult = (ev) => {
+        let finalBuf = '';
         let interim = '';
-        for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
+        for (let i = 0; i < ev.results.length; i += 1) {
           const text = ev.results[i][0]?.transcript || '';
-          if (ev.results[i].isFinal) finalTranscript += `${ text } `;
-          else interim += text;
+          if (ev.results[i].isFinal) finalBuf += `${ text } `;
+          else interim += `${ text } `;
         }
-        updateMicButtonsUI((finalTranscript + interim).trim());
+        if (finalBuf.trim()) activeMicFinalText = finalBuf.trim();
+        activeMicInterimText = interim.trim();
+        const preview = [activeMicFinalText, activeMicInterimText].filter(Boolean).join(' ').trim();
+        updateMicButtonsUI(preview);
       };
 
       rec.onerror = (ev) => {
+        if (activeMicFinalText.trim() || activeMicInterimText.trim()) {
+          deliverTranscript();
+          return;
+        }
         const err = ev.error || '';
+        submitted = true;
+        if (finishFallbackTimer) {
+          clearTimeout(finishFallbackTimer);
+          finishFallbackTimer = null;
+        }
         isListening = false;
         recognition = null;
         updateMicButtonsUI('');
@@ -230,13 +299,7 @@
       };
 
       rec.onend = () => {
-        const spoken = finalTranscript.trim();
-        isListening = false;
-        recognition = null;
-        updateMicButtonsUI('');
-        if (spoken && typeof onFinalTranscript === 'function') {
-          onFinalTranscript(spoken);
-        }
+        deliverTranscript();
       };
 
       rec.start();
@@ -1320,23 +1383,27 @@
     renderCallOverlayUI();
 
     let finalSpoken = '';
+    let lastInterim = '';
     try {
       const rec = new Ctor();
       callState.rec = rec;
-      rec.lang = 'en-US';
+      rec.lang = window.SpeechCoach ? window.SpeechCoach.getRecognitionLang() : 'en-US';
       rec.interimResults = true;
       rec.maxAlternatives = 1;
       rec.continuous = false;
 
       rec.onresult = (ev) => {
         if (!callState.active || token !== callState.token) return;
+        let finalBuf = '';
         let interim = '';
-        for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
+        for (let i = 0; i < ev.results.length; i += 1) {
           const t = ev.results[i][0]?.transcript || '';
-          if (ev.results[i].isFinal) finalSpoken += `${ t } `;
-          else interim += t;
+          if (ev.results[i].isFinal) finalBuf += `${ t } `;
+          else interim += `${ t } `;
         }
-        const preview = (finalSpoken + interim).trim();
+        if (finalBuf.trim()) finalSpoken = finalBuf.trim();
+        lastInterim = interim.trim();
+        const preview = [finalSpoken, lastInterim].filter(Boolean).join(' ').trim();
         callState.liveTranscript = preview ? `🎙️ "${ preview }"` : '';
         renderCallOverlayUI();
       };
@@ -1344,6 +1411,11 @@
       rec.onerror = (ev) => {
         if (callState.rec === rec) callState.rec = null;
         if (!callState.active || token !== callState.token) return;
+        const spoken = (finalSpoken.trim() || lastInterim.trim());
+        if (spoken) {
+          handleCallUserTurn(spoken, true, null);
+          return;
+        }
         callState.status = 'idle';
         callState.noteVi = ev?.error === 'not-allowed'
           ? '⚠️ Chưa cấp quyền Micro — bé bấm cho phép Micro hoặc chạm thẻ gợi ý bên dưới nhé!'
@@ -1354,7 +1426,7 @@
       rec.onend = () => {
         if (callState.rec === rec) callState.rec = null;
         if (!callState.active || token !== callState.token) return;
-        const spoken = finalSpoken.trim();
+        const spoken = (finalSpoken.trim() || lastInterim.trim());
         if (spoken) {
           handleCallUserTurn(spoken, true, null);
         } else if (callState.status === 'listening') {
