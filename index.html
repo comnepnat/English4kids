@@ -1619,11 +1619,15 @@
               <div class="spotlight-examples-wrap">
                 <div class="examples-header">
                   <span>✨ Từ vựng mẫu cho <strong id="examples-letter-label">A</strong> (Chạm vào để nghe):</span>
-                  <button class="btn-chant-mini" id="btn-play-letter-chant" type="button">🎵 Nghe câu vần</button>
+                  <div class="examples-header-btns">
+                    <button class="btn-chant-mini" id="btn-play-letter-chant" type="button">🎵 Nghe câu vần</button>
+                    <button class="btn-speak-mic-card is-compact" id="btn-phonics-spot-mic" type="button">🎙️ Đọc mẫu</button>
+                  </div>
                 </div>
                 <div class="letter-examples-grid" id="letter-examples-grid">
                   <!-- 4 example word buttons rendered dynamically -->
                 </div>
+                <div class="card-mic-feedback hidden" id="phonics-spot-mic-feedback" role="status"></div>
               </div>
 
               <div class="spotlight-bottom-actions">
@@ -1745,6 +1749,9 @@
               <button class="btn-speak-slow" id="btn-blend-slow" type="button">
                 🐢 Đọc chậm từng âm
               </button>
+              <button class="btn-speak-mic-card" id="btn-blend-mic" type="button">
+                🎙️ Bé đọc lại từ
+              </button>
             </div>
 
             <div class="blend-result-preview" id="blend-result-preview">
@@ -1755,6 +1762,8 @@
                 <div class="blend-vi" id="blend-vi">Con Mèo</div>
               </div>
             </div>
+
+            <div class="card-mic-feedback hidden" id="blend-mic-feedback" role="status"></div>
 
             <div class="blend-nav-row">
               <button class="btn-action-flip" id="btn-blend-prev" type="button">⬅ Từ trước</button>
@@ -2250,12 +2259,12 @@
               <p>26 chữ cái, 8 âm ghép đôi, 33 từ ghép vần, quản lý hồ sơ nhiều bé theo độ tuổi và sao lưu tiến trình qua file hoặc Google Drive.</p>
             </div>
             <div class="roadmap-item">
-              <div class="phase-badge upcoming">Giai đoạn 4 (Tiếp theo)</div>
-              <h3>🎙️ Luyện nói &amp; Nhận diện giọng nói (AI Speaking)</h3>
-              <p>Bé bấm nút micro đọc theo Sư Tử Leo và nhận chấm điểm 3 sao trực tiếp.</p>
+              <div class="phase-badge done">Đã hoàn thành • Coach v2</div>
+              <h3>🎙️ Luyện nói &amp; Chấm điểm phát âm (AI Speaking)</h3>
+              <p>Chấm điểm % + 3 sao trực tiếp, sóng âm, nghe lại giọng bé và tích hợp trên Flashcard, Truyện tranh, Phonics, Montessori, Daily Quest &amp; Thi vượt mốc.</p>
             </div>
             <div class="roadmap-item">
-              <div class="phase-badge upcoming">Giai đoạn 5</div>
+              <div class="phase-badge done">Đã hoàn thành</div>
               <h3>🏆 Cửa hàng Huy hiệu, Thú cưng ảo &amp; Góc Phụ Huynh</h3>
               <p>Dùng sao đổi phụ kiện cho Sư Tử Leo và xem biểu đồ tiến độ học tập hàng tuần.</p>
             </div>
@@ -2648,6 +2657,7 @@
   <script src="profiles.js"></script>
   <script src="app.js"></script>
   <script src="voice.js"></script>
+  <script src="speech-coach.js"></script>
   <script src="games.js"></script>
   <script src="phonics.js"></script>
   <script src="tracing.js"></script>

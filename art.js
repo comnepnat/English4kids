@@ -1192,7 +1192,7 @@
     return Array.from(String(word || '')).map((ch, i) => {
       if (!/[a-z]/i.test(ch)) return `<span class="cw-gap">${ esc(ch) }</span>`;
       const cls = /[aeiou]/i.test(ch) ? 'cw-vowel' : 'cw-consonant';
-      return `<span class="cw-letter ${ cls }" style="animation-delay:${ i * 45 }ms">${ ch }</span>`;
+      return `<span class="cw-letter ${ cls }" style="animation-delay:${ Math.min(i * 22, 180) }ms">${ ch }</span>`;
     }).join('');
   };
 

@@ -187,8 +187,11 @@
       chosenCards = shuffleArray(def.pool).slice(0, def.questionCount);
     }
 
-    // Balanced rotation of 5 multi-skill formats
-    const typePattern = ['listening', 'reading', 'context', 'spelling', 'truefalse'];
+    // Balanced rotation of multi-skill formats (includes Speaking when SpeechRecognition is available)
+    const canSpeak = Boolean(window.SpeechCoach && window.SpeechCoach.isRecognitionSupported());
+    const typePattern = canSpeak
+      ? ['listening', 'reading', 'speaking', 'context', 'spelling', 'truefalse']
+      : ['listening', 'reading', 'context', 'spelling', 'truefalse'];
 
     return chosenCards.map((card, idx) => {
       let qType = typePattern[idx % typePattern.length];
@@ -196,10 +199,22 @@
       if (qType === 'spelling' && card.en.length > 12) {
         qType = 'context';
       }
+      if (qType === 'speaking' && card.en.length > 16) {
+        qType = 'reading';
+      }
 
       const sameLevelPool = allCards.filter(c => c.level === card.level);
       const distractors = pickDistractors(card, sameLevelPool.length >= 8 ? sameLevelPool : allCards, 3);
       const options = shuffleArray([card, ...distractors]);
+
+      if (qType === 'speaking') {
+        return {
+          type: 'speaking',
+          skill: 'speaking',
+          card,
+          options
+        };
+      }
 
       if (qType === 'truefalse') {
         const isTrue = Math.random() < 0.5;
@@ -352,6 +367,7 @@
      Active Milestone Exam Flow
      ------------------------------------------------------------------ */
   function stopExamTimer() {
+    if (window.SpeechCoach && typeof window.SpeechCoach.stopAll === 'function') window.SpeechCoach.stopAll();
     if (exam.timerId) {
       clearInterval(exam.timerId);
       exam.timerId = null;
@@ -380,6 +396,7 @@
     exam.skillStats = {
       listening: { right: 0, total: 0 },
       reading: { right: 0, total: 0 },
+      speaking: { right: 0, total: 0 },
       context: { right: 0, total: 0 },
       spelling: { right: 0, total: 0 }
     };
@@ -446,6 +463,7 @@
     const typeBadges = {
       listening: '🎧 Nghe & Chọn Đúng',
       reading: '📖 Đọc Hiểu & Chọn Từ',
+      speaking: '🎙️ Phát Âm & Nói',
       context: '🧩 Điền Từ Vào Câu',
       spelling: '🔤 Ghép Chữ Chính Tả',
       truefalse: '⚡ Đúng Hay Sai?'
@@ -457,6 +475,147 @@
         <span class="ms-q-level-pill">${ q.card.level } • ${ q.card.topicTitleVi }</span>
       </div>
     `;
+
+    if (q.type === 'speaking') {
+      let attempts = 0;
+      stage.innerHTML = `
+        ${ headerHTML }
+        <div class="ms-q-prompt-box ms-speak-box">
+          <div class="ms-big-emoji">${ q.card.emoji }</div>
+          <h3 class="ms-speak-word">${ q.card.en }</h3>
+          <span class="ms-speak-ipa">${ q.card.phonetic || '' }</span>
+          <p class="ms-q-instruction">Nghĩa: <strong>${ q.card.vi }</strong> — Bé bấm Micro đọc to từ trên nhé!</p>
+          <div class="ms-audio-btns">
+            <button type="button" class="btn-speak-slow" id="btn-ms-speak-model">🔊 Nghe mẫu</button>
+            <button type="button" class="btn-speak-mic-card" id="btn-ms-speak-mic">🎙️ Bấm để đọc to</button>
+          </div>
+          <div class="card-mic-feedback hidden" id="ms-speak-fb" role="status"></div>
+          <div class="ms-speak-tools">
+            <button type="button" class="btn-secondary-pill" id="btn-ms-speak-to-listen">🔇 Không tiện nói (Đổi sang câu Nghe)</button>
+            <button type="button" class="btn-secondary-pill hidden" id="btn-ms-speak-skip">➡️ Bỏ qua câu này</button>
+          </div>
+        </div>
+      `;
+
+      const fb = $('ms-speak-fb');
+      const micBtn = $('btn-ms-speak-mic');
+      const skipBtn = $('btn-ms-speak-skip');
+      const swapBtn = $('btn-ms-speak-to-listen');
+
+      $('btn-ms-speak-model')?.addEventListener('click', () => speakEnglish(q.card.en, 0.85));
+
+      swapBtn?.addEventListener('click', () => {
+        if (exam.answered) return;
+        if (window.SpeechCoach) window.SpeechCoach.stopAll();
+        playSoundEffect('pop');
+        q.type = 'listening';
+        q.skill = 'listening';
+        renderCurrentExamQuestion();
+      });
+
+      skipBtn?.addEventListener('click', () => {
+        if (exam.answered) return;
+        if (window.SpeechCoach) window.SpeechCoach.stopAll();
+        evaluateExamAnswer(false, q);
+      });
+
+      const startMsMic = () => {
+        if (exam.answered || !window.SpeechCoach) return;
+        const coach = window.SpeechCoach;
+        if (coach.isActive('ms-speak')) {
+          coach.finishActive();
+          return;
+        }
+        coach.startSession({
+          id: 'ms-speak',
+          targetText: q.card.en,
+          passThreshold: 55,
+          onStateChange(st) {
+            if (!micBtn) return;
+            const active = st === 'listening';
+            micBtn.classList.toggle('is-listening', active);
+            micBtn.textContent = active ? '🔴 Đang nghe... (Bấm chấm)' : '🎙️ Bấm để đọc to';
+          },
+          onLevel(lv) {
+            coach.updateMeter(fb, lv);
+          },
+          onInterim(live) {
+            coach.renderFeedback(fb, {
+              mode: 'listening',
+              targetText: q.card.en,
+              liveText: live
+            }, { onFinish: () => coach.finishActive() });
+          },
+          onResult(res, media) {
+            if (exam.answered) return;
+            if (res.passed) {
+              if (micBtn) micBtn.disabled = true;
+              if (swapBtn) swapBtn.classList.add('hidden');
+              if (skipBtn) skipBtn.classList.add('hidden');
+              coach.renderFeedback(fb, {
+                mode: 'result',
+                targetText: q.card.en,
+                result: res,
+                media
+              });
+              evaluateExamAnswer(true, q);
+              const tEl = $('ms-fb-title');
+              if (tEl) tEl.textContent = `🎙️ Đạt ${ res.pct }% (${ '⭐'.repeat(res.stars) }) — ${ exam.combo >= 3 ? `Combo x${ exam.combo }!` : 'Phát âm rất tốt!' }`;
+            } else {
+              attempts += 1;
+              if (attempts < 2) {
+                playSoundEffect('pop');
+                if (skipBtn) skipBtn.classList.remove('hidden');
+                coach.renderFeedback(fb, {
+                  mode: 'result',
+                  targetText: q.card.en,
+                  result: res,
+                  media,
+                  praiseOverride: 'Bé còn 1 lượt thử lại miễn phí! Nghe mẫu rồi đọc rõ hơn chút nhé!'
+                }, { onRetry: startMsMic });
+              } else {
+                if (micBtn) micBtn.disabled = true;
+                if (swapBtn) swapBtn.classList.add('hidden');
+                if (skipBtn) skipBtn.classList.add('hidden');
+                coach.renderFeedback(fb, {
+                  mode: 'result',
+                  targetText: q.card.en,
+                  result: res,
+                  media
+                });
+                evaluateExamAnswer(false, q);
+              }
+            }
+          },
+          onEmpty(info) {
+            if (skipBtn) skipBtn.classList.remove('hidden');
+            coach.renderFeedback(fb, {
+              mode: info && info.fallbackRecordOnly ? 'record_only' : 'empty',
+              targetText: q.card.en,
+              media: info && info.audioUrl ? { audioUrl: info.audioUrl, audioBlob: info.audioBlob, mimeType: info.mimeType } : null
+            }, { onRetry: startMsMic });
+          },
+          onError(code, msg, media) {
+            if (skipBtn) skipBtn.classList.remove('hidden');
+            coach.renderFeedback(fb, {
+              mode: 'error',
+              code,
+              message: msg,
+              targetText: q.card.en,
+              media
+            }, { onRetry: startMsMic });
+          }
+        });
+        coach.renderFeedback(fb, {
+          mode: 'listening',
+          targetText: q.card.en,
+          promptVi: `Đang nghe bé đọc “${ q.card.en }”…`
+        }, { onFinish: () => coach.finishActive() });
+      };
+
+      micBtn?.addEventListener('click', startMsMic);
+      return;
+    }
 
     if (q.type === 'listening') {
       stage.innerHTML = `
@@ -856,10 +1015,13 @@
       placeBox.classList.add('hidden');
     }
 
-    // 4-Skill Breakdown Bars
+    // 4/5-Skill Breakdown Bars (includes Speaking when present)
     const skillMeta = [
       { key: 'listening', label: '🎧 Nghe hiểu', color: '#0EA5E9' },
       { key: 'reading', label: '📖 Đọc & Nghĩa', color: '#22C55E' },
+      ...(exam.skillStats.speaking && exam.skillStats.speaking.total > 0
+        ? [{ key: 'speaking', label: '🎙️ Phát âm & Nói', color: '#EC4899' }]
+        : []),
       { key: 'context', label: '🧩 Ngữ cảnh câu', color: '#F59E0B' },
       { key: 'spelling', label: '🔤 Chính tả', color: '#8B5CF6' }
     ];
@@ -965,11 +1127,13 @@
     });
 
     $('btn-ms-exit-exam').addEventListener('click', () => {
+      if (window.SpeechCoach && typeof window.SpeechCoach.stopAll === 'function') window.SpeechCoach.stopAll();
       playSoundEffect('pop');
       showMilestonesHubPanel();
     });
 
     $('btn-ms-next-q').addEventListener('click', () => {
+      if (window.SpeechCoach && typeof window.SpeechCoach.stopAll === 'function') window.SpeechCoach.stopAll();
       playSoundEffect('pop');
       if (exam.currentIndex < exam.questions.length - 1) {
         exam.currentIndex += 1;

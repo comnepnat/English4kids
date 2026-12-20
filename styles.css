@@ -8244,7 +8244,7 @@ body {
 
 .cw-letter {
   display: inline-block;
-  animation: letterPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: letterPop 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 .cw-vowel {
@@ -8261,7 +8261,7 @@ body {
 }
 
 @keyframes letterPop {
-  0% { transform: translateY(10px) scale(0.6); opacity: 0; }
+  0% { transform: translateY(5px) scale(0.92); opacity: 0.45; }
   100% { transform: translateY(0) scale(1); opacity: 1; }
 }
 
@@ -17150,6 +17150,320 @@ body.little-kids-mode #talk-cefr-filter {
   .top-header .stat-pill {
     padding: 6px 12px;
     font-size: 0.94rem;
+  }
+}
+
+/* ==========================================================================
+   PRONUNCIATION COACH v2 (Shared Mic Widget, VU Meter, Word Chips & AI Tip)
+   ========================================================================== */
+.sc-coach-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  text-align: center;
+  margin-top: 10px;
+}
+
+.sc-coach-box.is-listening {
+  background: #EFF6FF;
+  border: 2px solid #60A5FA;
+  color: #1E3A8A;
+}
+
+.sc-coach-box.is-good {
+  background: #ECFDF5;
+  border: 2px solid #34D399;
+  color: #065F46;
+}
+
+.sc-coach-box.is-try {
+  background: #FFFBEB;
+  border: 2px solid #FBBF24;
+  color: #92400E;
+}
+
+.sc-coach-box.is-fallback {
+  background: #F0F9FF;
+  border: 2px solid #7DD3FC;
+  color: #0C4A6E;
+}
+
+.sc-listening-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sc-vu-meter {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 24px;
+  padding: 2px 4px;
+  border-radius: 8px;
+  background: rgba(59, 130, 246, 0.12);
+}
+
+.sc-vu-bar {
+  width: 4px;
+  height: 26%;
+  min-height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #EF4444 0%, #3B82F6 100%);
+  transition: height 0.08s ease;
+}
+
+.sc-live-text {
+  font-weight: 800;
+  font-size: 0.92rem;
+}
+
+.sc-score-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sc-stars {
+  font-size: 1.15rem;
+  letter-spacing: 1px;
+}
+
+.sc-pct-pill {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 0.95rem;
+  color: #FFFFFF;
+}
+
+.sc-pct-pill.is-great { background: #16A34A; }
+.sc-pct-pill.is-good { background: #D97706; }
+.sc-pct-pill.is-try { background: #EA580C; }
+
+.sc-hits-note {
+  font-size: 0.82rem;
+  font-weight: 800;
+  opacity: 0.85;
+}
+
+.sc-bonus-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #FEF08A;
+  color: #92400E;
+  font-weight: 900;
+  font-size: 0.82rem;
+}
+
+.sc-words-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.sc-word-chip {
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.sc-word-chip:active { transform: scale(0.95); }
+
+.sc-word-chip.is-exact {
+  background: #DCFCE7;
+  border-color: #4ADE80;
+  color: #14532D;
+}
+
+.sc-word-chip.is-close {
+  background: #FEF9C3;
+  border-color: #FACC15;
+  color: #854D0E;
+}
+
+.sc-word-chip.is-miss {
+  background: #FEE2E2;
+  border-color: #F87171;
+  color: #991B1B;
+  text-decoration: underline wavy #EF4444;
+}
+
+.sc-heard-line {
+  font-size: 0.84rem;
+  opacity: 0.9;
+}
+
+.sc-praise-line {
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.sc-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 2px;
+}
+
+.sc-btn-mini {
+  padding: 6px 11px;
+  border-radius: 11px;
+  border: 2px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #1E293B;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.sc-btn-mini.is-stop {
+  background: #EF4444;
+  border-color: #DC2626;
+  color: #FFFFFF;
+}
+
+.sc-btn-mini.is-self {
+  background: #E0F2FE;
+  border-color: #38BDF8;
+  color: #0369A1;
+}
+
+.sc-btn-mini.is-self.is-playing {
+  background: #0284C7;
+  color: #FFFFFF;
+}
+
+.sc-btn-mini.is-retry {
+  background: #FFEDD5;
+  border-color: #FB923C;
+  color: #9A3412;
+}
+
+.sc-btn-mini.is-ai {
+  background: linear-gradient(135deg, #EDE9FE 0%, #FCE7F3 100%);
+  border-color: #C084FC;
+  color: #6B21A8;
+}
+
+.sc-ai-tip {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #FAF5FF;
+  border: 1.5px solid #D8B4FE;
+  color: #581C87;
+  font-size: 0.83rem;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.sc-ai-phoneme {
+  margin-top: 3px;
+}
+
+/* Compact mic buttons & Package 2 layouts */
+.examples-header-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-speak-mic-card.is-compact {
+  padding: 6px 12px;
+  font-size: 0.84rem;
+}
+
+.mont-p3-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.quest-speak-vi {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: #1E293B;
+  margin: 6px 0 2px;
+}
+
+.quest-speak-controls,
+.quest-speak-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.quest-switch-btn {
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 2px solid #CBD5E1;
+  background: #F8FAFC;
+  color: #475569;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.ms-speak-word {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 900;
+  color: #0F172A;
+  margin: 6px 0 2px;
+}
+
+.ms-speak-ipa {
+  display: block;
+  color: #64748B;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.ms-speak-tools {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+@media (max-width: 640px) {
+  .sc-coach-box {
+    padding: 10px 10px;
+  }
+  .sc-btn-mini {
+    font-size: 0.78rem;
+    padding: 6px 9px;
+  }
+  .ms-speak-word {
+    font-size: 1.6rem;
   }
 }
 

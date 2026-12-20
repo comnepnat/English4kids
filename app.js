@@ -651,6 +651,7 @@ function renderCefrRoadmap() {
 
 function openView(viewId) {
   if (typeof stopFlashcardMic === 'function') stopFlashcardMic();
+  if (window.SpeechCoach && typeof window.SpeechCoach.stopAll === 'function') window.SpeechCoach.stopAll();
   if (viewId !== 'view-bedtime-audio' && typeof window.stopBedtimePlayer === 'function') {
     window.stopBedtimePlayer();
   }
@@ -890,6 +891,9 @@ function startMontessoriLesson(customStartIdx = null) {
 }
 
 function renderMontessoriPeriod() {
+  if (window.SpeechCoach && typeof window.SpeechCoach.stopAll === 'function') {
+    window.SpeechCoach.stopAll();
+  }
   const box = document.getElementById('montessori-stage-box');
   if (!box) return;
   const m = state.montessori;
@@ -1032,22 +1036,151 @@ function renderMontessoriPeriod() {
       ${ stepPillsHTML }
       <div class="mont-instruction-banner is-p3">
         <strong>🗣️ Bước 3 — Phản xạ &amp; Gọi tên (${ m.stepIndex + 1 } / 3): "What is this?"</strong>
-        <p>Quan sát hình ảnh và nghĩa Tiếng Việt, đọc to từ tiếng Anh rồi chạm vào đáp án đúng nhé!</p>
+        <p>Quan sát hình ảnh và nghĩa Tiếng Việt, bấm Micro đọc to hoặc chạm vào đáp án đúng nhé!</p>
       </div>
       <div class="mont-p3-spotlight">
         <div class="mont-card-pic">${ buildCardIllustrationHTML(targetCard) }</div>
         <div class="mont-p3-meta">
           <span class="mont-p3-question">❓ What is this? (Đây là gì?)</span>
           <strong class="mont-p3-vi">${ targetCard.vi }</strong>
-          <button type="button" class="btn-speak-slow" id="btn-mont-p3-hint">🔊 Nghe gợi ý phát âm</button>
+          <div class="mont-p3-btns">
+            <button type="button" class="btn-speak-slow" id="btn-mont-p3-hint">🔊 Nghe gợi ý phát âm</button>
+            <button type="button" class="btn-speak-mic-card is-compact" id="btn-mont-p3-mic">🎙️ Nói to đáp án</button>
+          </div>
         </div>
       </div>
+      <div class="card-mic-feedback hidden" id="mont-p3-mic-feedback" role="status"></div>
       <div class="mont-p3-choices" id="mont-p3-choices"></div>
     `;
+
+    const advanceAfterCorrect = () => {
+      window.afterSpeech(() => {
+        if (m.stepIndex < 2) {
+          m.stepIndex += 1;
+          renderMontessoriPeriod();
+        } else {
+          m.period = 4;
+          triad.forEach(c => {
+            state.learnedIds.add(c.id);
+            if (typeof window.enrollCardInSrs === 'function') window.enrollCardInSrs(c.id);
+          });
+          state.stars += 3;
+          saveProgress();
+          updateHeaderAndMissionUI();
+          if (typeof window.refreshJourneyUI === 'function') window.refreshJourneyUI();
+          playSoundEffect('star');
+          launchConfettiBurst();
+          renderMontessoriPeriod();
+        }
+      }, { gap: 450 });
+    };
 
     document.getElementById('btn-mont-p3-hint').addEventListener('click', () => {
       speakEnglish(targetCard.en, 0.85);
     });
+
+    const micBtn = document.getElementById('btn-mont-p3-mic');
+    const micFb = document.getElementById('mont-p3-mic-feedback');
+    const startMontMic = () => {
+      if (m.locked || !window.SpeechCoach) return;
+      const coach = window.SpeechCoach;
+      if (coach.isActive('mont-p3')) {
+        coach.finishActive();
+        return;
+      }
+      coach.startSession({
+        id: 'mont-p3',
+        targetText: targetCard.en,
+        passThreshold: 55,
+        onStateChange(st) {
+          if (!micBtn) return;
+          const active = st === 'listening';
+          micBtn.classList.toggle('is-listening', active);
+          micBtn.textContent = active ? '🔴 Đang nghe... (Bấm dừng)' : '🎙️ Nói to đáp án';
+        },
+        onLevel(lv) {
+          coach.updateMeter(micFb, lv);
+        },
+        onInterim(live) {
+          coach.renderFeedback(micFb, {
+            mode: 'listening',
+            targetText: targetCard.en,
+            liveText: live
+          }, { onFinish: () => coach.finishActive() });
+        },
+        onResult(res, media) {
+          if (res.passed && !m.locked) {
+            m.locked = true;
+            const first = markCardSpokenSuccess(targetCard);
+            const matchChoice = box.querySelector(`.mont-p3-choice-btn[data-card-id="${ CSS.escape(targetCard.id) }"]`);
+            if (matchChoice) matchChoice.classList.add('correct');
+            box.querySelectorAll('.mont-p3-choice-btn').forEach(b => { b.disabled = true; });
+            playSoundEffect(res.stars === 3 ? 'star' : 'correct');
+            if (res.stars === 3) launchConfettiBurst();
+            coach.renderFeedback(micFb, {
+              mode: 'result',
+              targetText: targetCard.en,
+              result: res,
+              media,
+              bonusStars: first ? 1 : 0,
+              praiseOverride: res.stars === 3 ? 'Tuyệt vời! Bé gọi tên tiếng Anh cực chuẩn!' : 'Giỏi lắm! Bé đã trả lời đúng bằng giọng nói!'
+            });
+            speakEnglish(`${ targetCard.en }! ${ targetCard.exampleEn }`, 0.92);
+            advanceAfterCorrect();
+          } else {
+            playSoundEffect('pop');
+            coach.renderFeedback(micFb, {
+              mode: 'result',
+              targetText: targetCard.en,
+              result: res,
+              media
+            }, { onRetry: startMontMic });
+          }
+        },
+        onEmpty(info) {
+          coach.renderFeedback(micFb, {
+            mode: info && info.fallbackRecordOnly ? 'record_only' : 'empty',
+            targetText: targetCard.en,
+            media: info && info.audioUrl ? { audioUrl: info.audioUrl, audioBlob: info.audioBlob, mimeType: info.mimeType } : null
+          }, {
+            onRetry: startMontMic,
+            onSelfConfirm: info && info.fallbackRecordOnly ? () => {
+              if (m.locked) return;
+              m.locked = true;
+              markCardSpokenSuccess(targetCard);
+              playSoundEffect('star');
+              speakEnglish(`${ targetCard.en }! ${ targetCard.exampleEn }`, 0.92);
+              advanceAfterCorrect();
+            } : null
+          });
+        },
+        onError(code, msg, media) {
+          coach.renderFeedback(micFb, {
+            mode: 'error',
+            code,
+            message: msg,
+            targetText: targetCard.en,
+            media
+          }, {
+            onRetry: startMontMic,
+            onSelfConfirm: (code === 'unsupported' || code === 'not-allowed') ? () => {
+              if (m.locked) return;
+              m.locked = true;
+              markCardSpokenSuccess(targetCard);
+              playSoundEffect('star');
+              speakEnglish(`${ targetCard.en }! ${ targetCard.exampleEn }`, 0.92);
+              advanceAfterCorrect();
+            } : null
+          });
+        }
+      });
+      coach.renderFeedback(micFb, {
+        mode: 'listening',
+        targetText: targetCard.en,
+        promptVi: '🎙️ Bé hãy nhìn hình và nói to từ tiếng Anh nhé!'
+      }, { onFinish: () => coach.finishActive() });
+    };
+    micBtn?.addEventListener('click', startMontMic);
 
     const choicesBox = document.getElementById('mont-p3-choices');
     shuffleArray(triad).forEach(opt => {
@@ -1060,29 +1193,11 @@ function renderMontessoriPeriod() {
         if (m.locked) return;
         if (opt.id === targetCard.id) {
           m.locked = true;
+          if (window.SpeechCoach) window.SpeechCoach.stopAll();
           btn.classList.add('correct');
           playSoundEffect('correct');
           speakEnglish(`${ targetCard.en }! ${ targetCard.exampleEn }`, 0.92);
-          window.afterSpeech(() => {
-            if (m.stepIndex < 2) {
-              m.stepIndex += 1;
-              renderMontessoriPeriod();
-            } else {
-              m.period = 4;
-              // Award +3 stars and mark all 3 cards learned
-              triad.forEach(c => {
-                state.learnedIds.add(c.id);
-                if (typeof window.enrollCardInSrs === 'function') window.enrollCardInSrs(c.id);
-              });
-              state.stars += 3;
-              saveProgress();
-              updateHeaderAndMissionUI();
-              if (typeof window.refreshJourneyUI === 'function') window.refreshJourneyUI();
-              playSoundEffect('star');
-              launchConfettiBurst();
-              renderMontessoriPeriod();
-            }
-          }, { gap: 400 });
+          advanceAfterCorrect();
         } else {
           btn.classList.add('wrong');
           btn.disabled = true;
@@ -1219,108 +1334,44 @@ function buildCardIllustrationHTML(card) {
 }
 
 /* ==========================================================================
-   Flashcard Pronunciation Microphone (1–3 ⭐ Instant Feedback on All 2,500 Cards)
+   Flashcard Pronunciation Microphone (Powered by SpeechCoach v2)
    ========================================================================== */
-let cardSpeechRec = null;
-let cardMicListeningBtnId = null;
-
-const NUM_WORD_ALIASES = {
-  '0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four', '5': 'five',
-  '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine', '10': 'ten',
-  '11': 'eleven', '12': 'twelve', '13': 'thirteen', '14': 'fourteen', '15': 'fifteen',
-  '16': 'sixteen', '17': 'seventeen', '18': 'eighteen', '19': 'nineteen', '20': 'twenty',
-  '100': 'one hundred'
-};
-
-function normalizeSpeechForCompare(str) {
-  let s = String(str || '')
-    .toLowerCase()
-    .replace(/['’]s\b/g, ' is')
-    .replace(/n['’]t\b/g, ' not')
-    .replace(/['’]re\b/g, ' are')
-    .replace(/['’]m\b/g, ' am')
-    .replace(/['’]ll\b/g, ' will')
-    .replace(/[-/]/g, ' ')
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-  s = s.split(' ').map(tok => NUM_WORD_ALIASES[tok] || tok).join(' ');
-  return s.trim();
-}
-
-function editDistance(a, b) {
-  const m = a.length;
-  const n = b.length;
-  if (!m) return n;
-  if (!n) return m;
-  const dp = Array.from({ length: m + 1 }, (_, i) => [i]);
-  for (let j = 1; j <= n; j++) dp[0][j] = j;
-  for (let i = 1; i <= m; i++) {
-    for (let j = 1; j <= n; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
-    }
-  }
-  return dp[m][n];
-}
-
 function scoreSpokenAttempt(targetRaw, transcriptRaw) {
-  const target = normalizeSpeechForCompare(targetRaw);
-  const heard = normalizeSpeechForCompare(transcriptRaw);
-  if (!target || !heard) return 0;
-  if (heard === target || heard.includes(target)) return 1.0;
-
-  const tWords = target.split(' ').filter(Boolean);
-  const hWords = heard.split(' ').filter(Boolean);
-
-  if (tWords.length === 1) {
-    const tw = tWords[0];
-    let best = 0;
-    hWords.forEach(hw => {
-      const maxLen = Math.max(tw.length, hw.length);
-      const sim = maxLen > 0 ? 1 - editDistance(tw, hw) / maxLen : 0;
-      if (sim > best) best = sim;
-    });
-    return best;
+  if (window.SpeechCoach && typeof window.SpeechCoach.evaluatePronunciation === 'function') {
+    return window.SpeechCoach.evaluatePronunciation(targetRaw, transcriptRaw).score;
   }
-
-  // Multi-word phrase / full example sentence
-  let matched = 0;
-  tWords.forEach(tw => {
-    const hit = hWords.some(hw => {
-      if (hw === tw) return true;
-      const maxLen = Math.max(tw.length, hw.length);
-      return maxLen >= 4 && (1 - editDistance(tw, hw) / maxLen) >= 0.75;
-    });
-    if (hit) matched += 1;
-  });
-  return matched / tWords.length;
+  const t = String(targetRaw || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
+  const h = String(transcriptRaw || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
+  return t && h && (h === t || h.includes(t)) ? 1.0 : 0;
 }
 
 function stopFlashcardMic() {
-  if (cardSpeechRec) {
-    try { cardSpeechRec.abort(); } catch (e) { /* ignore */ }
-    cardSpeechRec = null;
+  if (window.SpeechCoach && (window.SpeechCoach.isActive('btn-speak-practice-card') || window.SpeechCoach.isActive('btn-speak-practice-sentence'))) {
+    window.SpeechCoach.stopAll();
   }
   ['btn-speak-practice-card', 'btn-speak-practice-sentence'].forEach(id => {
     const btn = document.getElementById(id);
     if (btn) btn.classList.remove('is-listening');
   });
-  cardMicListeningBtnId = null;
   updateCardMicButtonsUI();
 }
 
 function updateCardMicButtonsUI() {
   const topic = getCurrentTopic();
   const card = topic && topic.cards ? topic.cards[state.currentCardIndex] : null;
+  const wordActive = window.SpeechCoach && window.SpeechCoach.isActive('btn-speak-practice-card');
+  const sentActive = window.SpeechCoach && window.SpeechCoach.isActive('btn-speak-practice-sentence');
+
   const wordBtn = document.getElementById('btn-speak-practice-card');
-  if (wordBtn && card && cardMicListeningBtnId !== 'btn-speak-practice-card') {
+  if (wordBtn && card && !wordActive) {
     const spoken = state.spokenIds && state.spokenIds.has(card.id);
+    wordBtn.classList.remove('is-listening');
     wordBtn.classList.toggle('is-spoken', !!spoken);
     wordBtn.innerHTML = spoken ? '🎙️ Đọc lại ⭐' : '🎙️ Đọc thử';
   }
   const sentBtn = document.getElementById('btn-speak-practice-sentence');
-  if (sentBtn && cardMicListeningBtnId !== 'btn-speak-practice-sentence') {
+  if (sentBtn && !sentActive) {
+    sentBtn.classList.remove('is-listening');
     sentBtn.innerHTML = '🎙️ Bé đọc cả câu';
   }
 }
@@ -1345,114 +1396,104 @@ function startFlashcardMicPractice(targetText, isSentence, feedbackId, btnId) {
   const card = topic && topic.cards ? topic.cards[state.currentCardIndex] : null;
   if (!card || !targetText) return;
 
-  // Toggle off if already listening on this button
-  if (cardMicListeningBtnId === btnId) {
-    stopFlashcardMic();
-    return;
-  }
-
-  stopFlashcardMic();
-  if (typeof window.stopAllSpeech === 'function') window.stopAllSpeech();
-
   const fb = document.getElementById(feedbackId);
   const btn = document.getElementById(btnId);
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const coach = window.SpeechCoach;
 
-  if (!SpeechRec) {
-    if (fb) {
-      fb.className = 'card-mic-feedback is-fallback';
-      fb.innerHTML = `
-        <span>🎙️ Trình duyệt này chưa bật nhận diện giọng nói tự động. Bé hãy nghe mẫu rồi đọc to <strong>“${ targetText }”</strong> nhé!</span>
-        <button type="button" class="btn-mic-self-ok" id="${ feedbackId }-self-ok">✅ Bé đã đọc to rõ ràng! (+1 ⭐)</button>
-      `;
-      document.getElementById(`${ feedbackId }-self-ok`)?.addEventListener('click', ev => {
-        ev.stopPropagation();
-        const first = markCardSpokenSuccess(card);
-        playSoundEffect('star');
-        fb.className = 'card-mic-feedback is-good';
-        fb.textContent = `⭐⭐⭐ Giỏi lắm! Bé đã luyện đọc to “${ targetText }”${ first ? ' (+1 ⭐)' : '' }!`;
-      });
-    }
+  if (!coach) return;
+
+  // FIX: Clicking active mic button finishes & scores instead of aborting!
+  if (coach.isActive(btnId)) {
+    coach.finishActive();
     return;
   }
 
-  try {
-    const rec = new SpeechRec();
-    rec.lang = 'en-US';
-    rec.interimResults = false;
-    rec.maxAlternatives = 3;
-    cardSpeechRec = rec;
-    cardMicListeningBtnId = btnId;
+  const retry = () => startFlashcardMicPractice(targetText, isSentence, feedbackId, btnId);
+  const selfConfirm = () => {
+    const first = markCardSpokenSuccess(card);
+    playSoundEffect('star');
+    coach.renderFeedback(fb, {
+      mode: 'empty',
+      targetText,
+      message: `⭐⭐⭐ Giỏi lắm! Bé đã luyện đọc to “${ targetText }”${ first ? ' (+1 ⭐)' : '' }!`
+    }, { onRetry: retry });
+    if (fb) fb.className = 'card-mic-feedback sc-coach-box is-good';
+  };
 
-    if (btn) {
-      btn.classList.add('is-listening');
-      btn.innerHTML = '🔴 Đang nghe bé nói...';
-    }
-    if (fb) {
-      fb.className = 'card-mic-feedback is-listening';
-      fb.textContent = `🎙️ Bé hãy đọc rõ tiếng Anh: “${ targetText }”...`;
-    }
-
-    let handled = false;
-    rec.onresult = event => {
-      handled = true;
-      let bestScore = 0;
-      let bestHeard = '';
-      for (let i = 0; i < event.results[0].length; i++) {
-        const alt = event.results[0][i].transcript || '';
-        const sc = scoreSpokenAttempt(targetText, alt);
-        if (sc >= bestScore) {
-          bestScore = sc;
-          bestHeard = alt;
-        }
+  coach.startSession({
+    id: btnId,
+    targetText,
+    passThreshold: 55,
+    onStateChange(st) {
+      if (btn) {
+        const active = st === 'listening';
+        btn.classList.toggle('is-listening', active);
+        if (active) btn.innerHTML = '🔴 Đang nghe... (Bấm chấm)';
       }
-      stopFlashcardMic();
-
-      const stars = bestScore >= 0.82 ? 3 : bestScore >= 0.52 ? 2 : 1;
-      const starIcons = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
-      if (stars >= 2) {
+      if (st !== 'listening') updateCardMicButtonsUI();
+    },
+    onLevel(lv) {
+      coach.updateMeter(fb, lv);
+    },
+    onInterim(live) {
+      coach.renderFeedback(fb, {
+        mode: 'listening',
+        targetText,
+        liveText: live
+      }, { onFinish: () => coach.finishActive() });
+    },
+    onResult(res, media) {
+      let bonus = 0;
+      if (res.passed) {
         const first = markCardSpokenSuccess(card);
-        playSoundEffect('star');
-        if (stars === 3) launchConfettiBurst();
-        if (fb) {
-          fb.className = 'card-mic-feedback is-good';
-          fb.textContent = `${ starIcons } Tuyệt vời! Máy nghe: “${ bestHeard }”${ first ? ' (+1 ⭐)' : '' }`;
-        }
+        bonus = first ? 1 : 0;
+        playSoundEffect(res.stars === 3 ? 'star' : 'correct');
+        if (res.stars === 3) launchConfettiBurst();
       } else {
         playSoundEffect('pop');
-        if (fb) {
-          fb.className = 'card-mic-feedback is-try';
-          fb.textContent = `${ starIcons } Máy nghe: “${ bestHeard || '...' }” — Nghe lại 🔊 rồi đọc to hơn chút nhé!`;
-        }
       }
-    };
+      coach.renderFeedback(fb, {
+        mode: 'result',
+        targetText,
+        result: res,
+        media,
+        bonusStars: bonus
+      }, { onRetry: retry });
+    },
+    onEmpty(info) {
+      coach.renderFeedback(fb, {
+        mode: info && info.fallbackRecordOnly ? 'record_only' : 'empty',
+        targetText,
+        media: info && info.audioUrl ? { audioUrl: info.audioUrl, audioBlob: info.audioBlob, mimeType: info.mimeType } : null,
+        message: info && info.fallbackRecordOnly
+          ? `🎙️ Đã ghi âm giọng bé! Trình duyệt chưa hỗ trợ chấm tự động — bé nghe lại rồi đọc to “${ targetText }” nhé!`
+          : '🎙️ Chưa nghe rõ giọng bé — bấm Micro và đọc to hơn chút nhé!'
+      }, {
+        onRetry: retry,
+        onSelfConfirm: info && info.fallbackRecordOnly ? selfConfirm : null
+      });
+    },
+    onError(code, msg, media) {
+      coach.renderFeedback(fb, {
+        mode: 'error',
+        code,
+        message: msg,
+        targetText,
+        media
+      }, {
+        onRetry: retry,
+        onSelfConfirm: (code === 'unsupported' || code === 'not-allowed') ? selfConfirm : null
+      });
+    }
+  });
 
-    rec.onerror = err => {
-      handled = true;
-      stopFlashcardMic();
-      if (fb) {
-        fb.className = 'card-mic-feedback is-try';
-        const code = err && err.error ? err.error : '';
-        fb.textContent = code === 'not-allowed'
-          ? '⚠️ Hãy bấm Cho phép Micro trên trình duyệt để chấm phát âm cho bé nhé!'
-          : '🎙️ Chưa nghe rõ giọng bé — bấm 🎙️ thử đọc lại nhé!';
-      }
-    };
-
-    rec.onend = () => {
-      if (!handled) {
-        stopFlashcardMic();
-        if (fb && fb.classList.contains('is-listening')) {
-          fb.className = 'card-mic-feedback is-try';
-          fb.textContent = '🎙️ Chưa bắt được tiếng — bé bấm 🎙️ rồi đọc ngay nhé!';
-        }
-      }
-    };
-
-    rec.start();
-  } catch (e) {
-    stopFlashcardMic();
-  }
+  coach.renderFeedback(fb, {
+    mode: 'listening',
+    targetText,
+    promptVi: isSentence
+      ? 'Bé hãy đọc to cả câu tiếng Anh phía trên nhé!'
+      : `Bé hãy đọc rõ tiếng Anh: “${ targetText }”...`
+  }, { onFinish: () => coach.finishActive() });
 }
 
 function renderCurrentFlashcard(autoSpeak = false) {

@@ -114,6 +114,9 @@
   }
 
   function stopScavMic() {
+    if (window.SpeechCoach && (window.SpeechCoach.isActive('scav-offline') || window.SpeechCoach.isActive('scav-vision'))) {
+      window.SpeechCoach.stopAll();
+    }
     if (scavRec) {
       try { scavRec.onresult = null; scavRec.onerror = null; scavRec.onend = null; scavRec.stop(); } catch { /* ignore */ }
       scavRec = null;
@@ -210,54 +213,95 @@
   }
 
   function startOfflineMicCheck(targetWord) {
-    stopScavMic();
-    const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
     const fb = $('scav-mic-feedback');
-    if (!Ctor) {
-      if (fb) {
-        fb.textContent = 'ℹ️ Trình duyệt không có Micro tự động — bé đọc to cùng bố mẹ rồi bấm nút Xác nhận nhận +3 ⭐ nhé!';
-        fb.classList.remove('hidden');
-      }
+    const btn = $('btn-scav-mic');
+    const coach = window.SpeechCoach;
+    if (!coach) return;
+
+    if (coach.isActive('scav-offline')) {
+      coach.finishActive();
       return;
     }
 
-    if (typeof window.stopAllSpeech === 'function') window.stopAllSpeech();
-    if (fb) {
-      fb.textContent = `🎙️ Đang nghe bé đọc to "${ targetWord }"…`;
-      fb.classList.remove('hidden');
-    }
+    stopScavMic();
+    const myRoundIdx = roundIdx;
+    const retry = () => startOfflineMicCheck(targetWord);
 
-    try {
-      const rec = new Ctor();
-      scavRec = rec;
-      rec.lang = 'en-US';
-      rec.interimResults = false;
-      rec.maxAlternatives = 2;
-
-      rec.onresult = (ev) => {
-        const heard = String(ev.results?.[0]?.[0]?.transcript || '').trim();
-        const cleanHeard = heard.toLowerCase().replace(/[^a-z\s]/g, '');
-        const cleanTarget = targetWord.toLowerCase().replace(/[^a-z\s]/g, '');
-        if (cleanHeard.includes(cleanTarget) || cleanTarget.includes(cleanHeard.split(/\s+/)[0] || '___')) {
-          completeCurrentOfflineItem(`🌟 Phát âm chuẩn "${ heard }"! +3 ⭐`);
-        } else if (fb) {
-          fb.textContent = `🎙️ Leo nghe "${ heard }". Bé đọc rõ lại "${ targetWord }" hoặc bấm xác nhận bên dưới nhé!`;
+    coach.startSession({
+      id: 'scav-offline',
+      targetText: targetWord,
+      passThreshold: 60,
+      onStateChange(st) {
+        if (!btn) return;
+        const active = st === 'listening';
+        btn.classList.toggle('is-listening', active);
+        btn.textContent = active ? '🔴 Đang nghe... (Bấm chấm)' : `🎙️ Đọc to "${ targetWord }"`;
+      },
+      onLevel(lv) {
+        coach.updateMeter(fb, lv);
+      },
+      onInterim(live) {
+        coach.renderFeedback(fb, {
+          mode: 'listening',
+          targetText: targetWord,
+          liveText: live,
+          baseClass: 'scav-mic-feedback'
+        }, { onFinish: () => coach.finishActive() });
+      },
+      onResult(res, media) {
+        if (roundIdx !== myRoundIdx || roundStep !== 'speak') return;
+        if (res.passed) {
+          playSoundEffect(res.stars === 3 ? 'star' : 'correct');
+          if (res.stars === 3 && typeof launchConfettiBurst === 'function') launchConfettiBurst();
+          coach.renderFeedback(fb, {
+            mode: 'result',
+            targetText: targetWord,
+            result: res,
+            media,
+            bonusStars: 3,
+            baseClass: 'scav-mic-feedback',
+            praiseOverride: `Phát âm chuẩn "${ res.heard }"! Bấm nút Xác nhận để qua thử thách tiếp hoặc nghe lại giọng bé nhé!`
+          }, { onRetry: retry });
+        } else {
+          playSoundEffect('pop');
+          coach.renderFeedback(fb, {
+            mode: 'result',
+            targetText: targetWord,
+            result: res,
+            media,
+            baseClass: 'scav-mic-feedback'
+          }, { onRetry: retry });
         }
-      };
+      },
+      onEmpty(info) {
+        coach.renderFeedback(fb, {
+          mode: info && info.fallbackRecordOnly ? 'record_only' : 'empty',
+          targetText: targetWord,
+          baseClass: 'scav-mic-feedback',
+          media: info && info.audioUrl ? { audioUrl: info.audioUrl, audioBlob: info.audioBlob, mimeType: info.mimeType } : null,
+          message: info && info.fallbackRecordOnly
+            ? `🎙️ Đã ghi âm! Bé nghe lại giọng mình rồi bấm Xác nhận nhận +3 ⭐ nhé!`
+            : '🎙️ Chưa nghe rõ — bé thử đọc lại hoặc bấm nút Xác nhận để nhận +3 ⭐ nhé!'
+        }, { onRetry: retry });
+      },
+      onError(code, msg, media) {
+        coach.renderFeedback(fb, {
+          mode: 'error',
+          code,
+          message: msg,
+          targetText: targetWord,
+          baseClass: 'scav-mic-feedback',
+          media
+        }, { onRetry: retry });
+      }
+    });
 
-      rec.onerror = () => {
-        if (fb) fb.textContent = '🎙️ Chưa nghe rõ — bé thử đọc lại hoặc bấm nút Xác nhận để nhận +3 ⭐ nhé!';
-      };
-
-      rec.onend = () => {
-        if (scavRec === rec) scavRec = null;
-      };
-
-      rec.start();
-    } catch {
-      scavRec = null;
-      if (fb) fb.textContent = 'ℹ️ Hãy đọc to cùng bố mẹ rồi bấm Xác nhận nhận +3 ⭐ nhé!';
-    }
+    coach.renderFeedback(fb, {
+      mode: 'listening',
+      targetText: targetWord,
+      baseClass: 'scav-mic-feedback',
+      promptVi: `Đang nghe bé đọc to "${ targetWord }"…`
+    }, { onFinish: () => coach.finishActive() });
   }
 
   function renderOfflineStage(autoSpeak = false, toastMsg = '') {
@@ -644,32 +688,90 @@
     });
     $('btn-scav-vis-mic')?.addEventListener('click', () => {
       if (!visionResult) return;
-      const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+      const coach = window.SpeechCoach;
       const fb = $('scav-vis-mic-fb');
-      if (!Ctor) {
-        if (fb) {
-          fb.textContent = `ℹ️ Trình duyệt không có Micro — bé hãy đọc to "${ visionResult.wordEn }" cùng bố mẹ nhé!`;
-          fb.classList.remove('hidden');
-        }
+      const btn = $('btn-scav-vis-mic');
+      if (!coach) return;
+
+      if (coach.isActive('scav-vision')) {
+        coach.finishActive();
         return;
       }
+
       stopScavMic();
-      if (fb) { fb.textContent = `🎙️ Đang nghe bé đọc "${ visionResult.wordEn }"…`; fb.classList.remove('hidden'); }
-      try {
-        const rec = new Ctor();
-        scavRec = rec;
-        rec.lang = 'en-US';
-        rec.onresult = (ev) => {
-          const heard = String(ev.results?.[0]?.[0]?.transcript || '').trim();
-          if (fb) fb.textContent = `🌟 Tuyệt vời! Bé vừa đọc: "${ heard }"!`;
-          if (typeof playSoundEffect === 'function') playSoundEffect('correct');
-        };
-        rec.onerror = () => {
-          if (fb) fb.textContent = '🎙️ Thử bấm lại và đọc rõ từ tiếng Anh nhé!';
-        };
-        rec.onend = () => { if (scavRec === rec) scavRec = null; };
-        rec.start();
-      } catch { scavRec = null; }
+      const targetWord = visionResult.wordEn;
+      const myResultObj = visionResult;
+      const retry = () => $('btn-scav-vis-mic')?.click();
+
+      coach.startSession({
+        id: 'scav-vision',
+        targetText: targetWord,
+        passThreshold: 60,
+        onStateChange(st) {
+          if (!btn) return;
+          const active = st === 'listening';
+          btn.classList.toggle('is-listening', active);
+          btn.textContent = active ? '🔴 Đang nghe... (Bấm chấm)' : '🎙️ Bé đọc thử';
+        },
+        onLevel(lv) {
+          coach.updateMeter(fb, lv);
+        },
+        onInterim(live) {
+          coach.renderFeedback(fb, {
+            mode: 'listening',
+            targetText: targetWord,
+            liveText: live,
+            baseClass: 'scav-mic-feedback'
+          }, { onFinish: () => coach.finishActive() });
+        },
+        onResult(res, media) {
+          let bonus = 0;
+          if (res.passed) {
+            if (!myResultObj.micRewarded) {
+              myResultObj.micRewarded = true;
+              awardScavengerStars(1);
+              bonus = 1;
+            }
+            if (typeof playSoundEffect === 'function') playSoundEffect(res.stars === 3 ? 'star' : 'correct');
+            if (res.stars === 3 && typeof launchConfettiBurst === 'function') launchConfettiBurst();
+          } else if (typeof playSoundEffect === 'function') {
+            playSoundEffect('pop');
+          }
+          coach.renderFeedback(fb, {
+            mode: 'result',
+            targetText: targetWord,
+            result: res,
+            media,
+            bonusStars: bonus,
+            baseClass: 'scav-mic-feedback'
+          }, { onRetry: retry });
+        },
+        onEmpty(info) {
+          coach.renderFeedback(fb, {
+            mode: info && info.fallbackRecordOnly ? 'record_only' : 'empty',
+            targetText: targetWord,
+            baseClass: 'scav-mic-feedback',
+            media: info && info.audioUrl ? { audioUrl: info.audioUrl, audioBlob: info.audioBlob, mimeType: info.mimeType } : null
+          }, { onRetry: retry });
+        },
+        onError(code, msg, media) {
+          coach.renderFeedback(fb, {
+            mode: 'error',
+            code,
+            message: msg,
+            targetText: targetWord,
+            baseClass: 'scav-mic-feedback',
+            media
+          }, { onRetry: retry });
+        }
+      });
+
+      coach.renderFeedback(fb, {
+        mode: 'listening',
+        targetText: targetWord,
+        baseClass: 'scav-mic-feedback',
+        promptVi: `Đang nghe bé đọc "${ targetWord }"…`
+      }, { onFinish: () => coach.finishActive() });
     });
     $('btn-scav-vis-save')?.addEventListener('click', saveCurrentVisionWord);
     bindCollectionEvents(box);

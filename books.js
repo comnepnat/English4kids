@@ -130,6 +130,9 @@
 
   function stopBookMic() {
     isBookMicListening = false;
+    if (window.SpeechCoach && window.SpeechCoach.isActive('book-readback')) {
+      window.SpeechCoach.stopAll();
+    }
     if (readbackRecognition) {
       try {
         readbackRecognition.onresult = null;
@@ -943,8 +946,14 @@
   }
 
   function startBookReadbackMic() {
+    const coach = window.SpeechCoach;
+    // FIX: Clicking active mic button finishes & scores instead of discarding via stopBookMic!
     if (isBookMicListening) {
-      stopBookMic();
+      if (coach && coach.isActive('book-readback')) {
+        coach.finishActive();
+      } else {
+        stopBookMic();
+      }
       return;
     }
     cancelAutoRead();
@@ -952,138 +961,114 @@
 
     const target = getActiveReadbackTarget();
     const resEl = $('book-rb-result');
-    const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-
-    if (!Ctor) {
-      if (resEl) {
-        resEl.className = 'book-rb-result is-info';
-        resEl.innerHTML = `
-          <div>ℹ️ Trình duyệt này chưa hỗ trợ Micro tự động. Bé bấm <strong>🔊 Nghe mẫu</strong> rồi đọc to cùng bố mẹ nhé!</div>
-          <button type="button" class="btn-book-rb-self" id="btn-book-rb-self-ok">✅ Bé đã đọc to câu này! (+1 ⭐)</button>
-        `;
-        $('btn-book-rb-self-ok')?.addEventListener('click', () => {
-          const gained = awardReadbackStars(1, target.keySuffix);
-          if (typeof playSoundEffect === 'function') playSoundEffect('star');
-          if (typeof launchConfettiBurst === 'function') launchConfettiBurst();
-          resEl.className = 'book-rb-result is-great';
-          resEl.innerHTML = `⭐⭐⭐ <strong>Giỏi lắm!</strong> Bé đọc to rất tự tin! ${ gained ? `(+${ gained } ⭐)` : '' }`;
-        });
-      }
-      return;
-    }
+    if (!coach || !target.text) return;
 
     highlightReadbackTargetWords();
-    let finalTranscript = '';
 
-    try {
-      const rec = new Ctor();
-      readbackRecognition = rec;
-      rec.lang = 'en-US';
-      rec.interimResults = true;
-      rec.maxAlternatives = 1;
-      rec.continuous = false;
-
-      isBookMicListening = true;
-      updateReadbackMicButtonUI();
-      if (typeof playSoundEffect === 'function') playSoundEffect('pop');
-
+    const selfConfirm = () => {
+      const gained = awardReadbackStars(1, target.keySuffix);
+      if (typeof playSoundEffect === 'function') playSoundEffect('star');
+      if (typeof launchConfettiBurst === 'function') launchConfettiBurst();
       if (resEl) {
-        resEl.className = 'book-rb-result is-listening';
-        resEl.textContent = '🎙️ Bé hãy đọc to câu được tô nổi phía trên bằng tiếng Anh nhé...';
+        resEl.className = 'book-rb-result sc-coach-box is-great';
+        resEl.innerHTML = `⭐⭐⭐ <strong>Giỏi lắm!</strong> Bé đọc to rất tự tin! ${ gained ? `(+${ gained } ⭐)` : '' }`;
       }
+    };
 
-      rec.onresult = (ev) => {
-        let interim = '';
-        for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
-          const txt = ev.results[i][0]?.transcript || '';
-          if (ev.results[i].isFinal) finalTranscript += `${ txt } `;
-          else interim += txt;
-        }
-        const liveText = (finalTranscript + interim).trim();
-        if (liveText) {
-          evaluateReadbackWords(liveText, false);
-          if (resEl) {
-            resEl.className = 'book-rb-result is-listening';
-            resEl.textContent = `🎙️ Đang nghe bé: “${ liveText }”`;
-          }
-        }
-      };
+    const retry = () => startBookReadbackMic();
 
-      rec.onerror = (ev) => {
-        const err = ev?.error || '';
-        isBookMicListening = false;
-        readbackRecognition = null;
+    coach.startSession({
+      id: 'book-readback',
+      targetText: target.text,
+      passThreshold: 50,
+      maxDurationMs: 18000,
+      onStateChange(st) {
+        isBookMicListening = (st === 'listening');
         updateReadbackMicButtonUI();
-        if (resEl) {
-          resEl.className = 'book-rb-result is-info';
-          resEl.innerHTML = err === 'not-allowed'
-            ? `<div>⚠️ Chưa cấp quyền Micro. Bố mẹ bật quyền Micro hoặc cho bé đọc cùng bố mẹ nhé!</div>
-               <button type="button" class="btn-book-rb-self" id="btn-book-rb-self-ok">✅ Bé đã đọc to câu này! (+1 ⭐)</button>`
-            : '🎙️ Chưa nghe rõ giọng bé — bấm nút Micro để thử đọc lại nhé!';
-          $('btn-book-rb-self-ok')?.addEventListener('click', () => {
-            const gained = awardReadbackStars(1, target.keySuffix);
-            if (typeof playSoundEffect === 'function') playSoundEffect('star');
-            resEl.className = 'book-rb-result is-great';
-            resEl.innerHTML = `⭐⭐⭐ <strong>Tuyệt vời!</strong> ${ gained ? `(+${ gained } ⭐)` : '' }`;
-          });
-        }
-      };
+      },
+      onLevel(lv) {
+        coach.updateMeter(resEl, lv);
+      },
+      onInterim(liveText) {
+        evaluateReadbackWords(liveText, false);
+        coach.renderFeedback(resEl, {
+          mode: 'listening',
+          targetText: target.text,
+          liveText,
+          baseClass: 'book-rb-result'
+        }, { onFinish: () => coach.finishActive() });
+      },
+      onResult(evalRes, media) {
+        // Highlight words in the storybook page using SpeechCoach homophone-aware evaluation
+        const enEl = $('book-text-en');
+        target.wordIndices.forEach((widx, pos) => {
+          const wInfo = evalRes.words && evalRes.words[pos];
+          const el = enEl?.querySelector(`.book-kword[data-widx="${ widx }"]`);
+          if (!el) return;
+          const ok = wInfo ? wInfo.status === 'exact' : false;
+          el.classList.toggle('is-spoken-hit', ok);
+          el.classList.toggle('is-spoken-miss', !ok);
+        });
 
-      rec.onend = () => {
-        const spoken = finalTranscript.trim();
-        isBookMicListening = false;
-        readbackRecognition = null;
-        updateReadbackMicButtonUI();
-
-        if (!spoken) {
-          if (resEl && resEl.classList.contains('is-listening')) {
-            resEl.className = 'book-rb-result is-info';
-            resEl.textContent = '🎙️ Chưa nghe thấy tiếng — bé bấm nút Micro và đọc to hơn chút nhé!';
-          }
-          return;
-        }
-
-        const { hits, total, pct } = evaluateReadbackWords(spoken, true);
-        let starsCount = 1;
-        let cls = 'is-encourage';
         let praise = 'Cố lên bé ơi! Chạm vào từ gạch vàng để nghe lại rồi thử đọc tiếp nhé!';
-        if (pct >= 80) {
-          starsCount = 3;
-          cls = 'is-great';
+        if (evalRes.stars === 3) {
           praise = 'Tuyệt vời! Bé đọc chuẩn và tự nhiên lắm!';
           if (typeof playSoundEffect === 'function') playSoundEffect('star');
           if (typeof launchConfettiBurst === 'function') launchConfettiBurst();
-        } else if (pct >= 50) {
-          starsCount = 2;
-          cls = 'is-good';
+        } else if (evalRes.stars === 2) {
           praise = 'Giỏi lắm! Bé đọc được rất nhiều từ đúng rồi!';
           if (typeof playSoundEffect === 'function') playSoundEffect('correct');
         } else {
           if (typeof playSoundEffect === 'function') playSoundEffect('pop');
         }
 
-        const gained = awardReadbackStars(starsCount, target.keySuffix);
-        const starsIcons = '⭐'.repeat(starsCount);
-        if (resEl) {
-          resEl.className = `book-rb-result ${ cls }`;
-          resEl.innerHTML = `
-            <div class="brb-score-row">
-              <span class="brb-stars">${ starsIcons }</span>
-              <strong>${ pct }% (${ hits }/${ total } từ)</strong>
-              ${ gained ? `<span class="brb-bonus">+${ gained } ⭐</span>` : '' }
-            </div>
-            <div class="brb-praise">${ praise }</div>
-            <div class="brb-heard">💬 Micro nghe thấy: <em>“${ escapeHtml(spoken) }”</em></div>
-          `;
-        }
-      };
+        const gained = awardReadbackStars(evalRes.stars, target.keySuffix);
+        coach.renderFeedback(resEl, {
+          mode: 'result',
+          targetText: target.text,
+          result: evalRes,
+          media,
+          bonusStars: gained,
+          baseClass: 'book-rb-result',
+          praiseOverride: praise
+        }, { onRetry: retry });
+      },
+      onEmpty(info) {
+        coach.renderFeedback(resEl, {
+          mode: info && info.fallbackRecordOnly ? 'record_only' : 'empty',
+          targetText: target.text,
+          baseClass: 'book-rb-result',
+          media: info && info.audioUrl ? { audioUrl: info.audioUrl, audioBlob: info.audioBlob, mimeType: info.mimeType } : null,
+          message: info && info.fallbackRecordOnly
+            ? 'ℹ️ Trình duyệt chưa bật chấm tự động. Bé nghe lại giọng mình hoặc đọc to cùng bố mẹ nhé!'
+            : '🎙️ Chưa nghe thấy tiếng — bé bấm nút Micro và đọc to hơn chút nhé!'
+        }, {
+          onRetry: retry,
+          onSelfConfirm: info && info.fallbackRecordOnly ? selfConfirm : null
+        });
+      },
+      onError(code, msg, media) {
+        coach.renderFeedback(resEl, {
+          mode: 'error',
+          code,
+          message: msg,
+          targetText: target.text,
+          baseClass: 'book-rb-result',
+          media
+        }, {
+          onRetry: retry,
+          onSelfConfirm: (code === 'unsupported' || code === 'not-allowed') ? selfConfirm : null
+        });
+      }
+    });
 
-      rec.start();
-    } catch {
-      isBookMicListening = false;
-      readbackRecognition = null;
-      updateReadbackMicButtonUI();
-    }
+    if (typeof playSoundEffect === 'function') playSoundEffect('pop');
+    coach.renderFeedback(resEl, {
+      mode: 'listening',
+      targetText: target.text,
+      baseClass: 'book-rb-result',
+      promptVi: 'Bé hãy đọc to câu được tô nổi phía trên bằng tiếng Anh nhé...'
+    }, { onFinish: () => coach.finishActive() });
   }
 
   function renderCurrentBookPage(autoSpeak = false) {
