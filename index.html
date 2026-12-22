@@ -101,23 +101,7 @@
           <span class="stat-label">Từ</span>
         </div>
 
-        <button class="btn-icon-action" id="btn-voice-modal" type="button" title="Chọn giọng đọc & tốc độ đọc (Anh-Mỹ / Anh-Anh)">
-          <span>🎙️</span>
-          <span class="btn-text-desktop">Giọng</span>
-          <span class="voice-speed-chip hidden" id="header-speed-chip">1.0×</span>
-        </button>
-
-        <button class="btn-icon-action" id="btn-backup-modal" type="button" title="Sao lưu & Đồng bộ Google Drive">
-          <span>☁️</span>
-          <span class="btn-text-desktop">Sao lưu</span>
-        </button>
-
-        <button class="btn-icon-action" id="btn-roadmap-modal" type="button" title="Lộ trình tính năng sắp tới">
-          <span>🗺️</span>
-          <span class="btn-text-desktop">Lộ trình</span>
-        </button>
-
-        <button class="btn-icon-action" id="btn-parent-modal" type="button" title="Góc Phụ Huynh: Báo cáo 4 kỹ năng, từ bé hay quên &amp; hẹn giờ nghỉ mắt">
+        <button class="btn-icon-action" id="btn-parent-modal" type="button" title="Góc Phụ Huynh: Báo cáo 4 kỹ năng, từ bé hay quên, cài đặt giọng, sao lưu &amp; hẹn giờ nghỉ mắt">
           <span>👨‍👩‍👧</span>
           <span class="btn-text-desktop">Phụ huynh</span>
         </button>
@@ -180,6 +164,18 @@
               <span class="lb-icon" aria-hidden="true">🎈</span>
               <span class="lb-title">Trò Chơi Vui</span>
               <span class="lb-sub">Mức siêu dễ</span>
+            </button>
+
+            <button type="button" class="little-big-btn" id="little-btn-bedtime" style="--lb-bg:#E0E7FF; --lb-border:#818CF8; --lb-shadow:#4338CA; --lb-text:#312E81;">
+              <span class="lb-icon" aria-hidden="true">🎧</span>
+              <span class="lb-title">Nghe Ru Ngủ</span>
+              <span class="lb-sub">Truyện âm thanh</span>
+            </button>
+
+            <button type="button" class="little-big-btn" id="little-btn-scavenger" style="--lb-bg:#FFEDD5; --lb-border:#FB923C; --lb-shadow:#C2410C; --lb-text:#9A3412;">
+              <span class="lb-icon" aria-hidden="true">🎯</span>
+              <span class="lb-title">Săn Đồ Vật</span>
+              <span class="lb-sub">Tìm quanh nhà</span>
             </button>
           </div>
 
@@ -322,94 +318,109 @@
           <div class="section-title-bar compact-bar">
             <h2>🌟 Khám Phá Nội Dung Chính</h2>
           </div>
-          <div class="main-hubs-grid" id="main-hubs-grid">
-            <button class="main-hub-card" id="hub-btn-vocab" type="button" style="--hub-accent:#FF7A00; --hub-border:#FFD24C; --hub-shadow:#D98A00; --hub-soft:#FFF7E0;">
-              <div class="hub-icon-wrap">📚</div>
-              <h3>Kho Từ Vựng</h3>
-              <span class="hub-sub">50 Chủ đề • 2.500 Từ</span>
-              <p>Thẻ 3D đa giác quan, Micro đọc thử &amp; bài học 3 bước Montessori</p>
-              <span class="hub-cta">Mở kho từ ➔</span>
-            </button>
+          <div class="library-hub-groups" id="main-hubs-grid">
+            <div class="hub-group-block">
+              <h3 class="hub-group-title">📚 Học &amp; Ôn Tập (4 Kỹ Năng)</h3>
+              <div class="main-hubs-grid">
+                <button class="main-hub-card" id="hub-btn-vocab" type="button" style="--hub-accent:#FF7A00; --hub-border:#FFD24C; --hub-shadow:#D98A00; --hub-soft:#FFF7E0;">
+                  <div class="hub-icon-wrap">📚</div>
+                  <h3>Kho Từ Vựng</h3>
+                  <span class="hub-sub">50 Chủ đề • 2.500 Từ</span>
+                  <p>Thẻ 3D đa giác quan, Micro đọc thử &amp; bài học 3 bước Montessori</p>
+                  <span class="hub-cta">Mở kho từ ➔</span>
+                </button>
 
-            <button class="main-hub-card" id="hub-btn-writing" type="button" style="--hub-accent:#EA580C; --hub-border:#FDBA74; --hub-shadow:#C2410C; --hub-soft:#FFF7ED;">
-              <div class="hub-icon-wrap">✍️</div>
-              <h3>Luyện Viết &amp; Câu</h3>
-              <span class="hub-sub">50 Mẫu câu • 3 Chế độ</span>
-              <p>Tập tô từ ngắn, Sắp xếp câu ngữ pháp &amp; Nghe viết chính tả</p>
-              <span class="hub-cta">Vào xưởng viết ➔</span>
-            </button>
+                <button class="main-hub-card" id="hub-btn-srs" type="button" style="--hub-accent:#059669; --hub-border:#34D399; --hub-shadow:#047857; --hub-soft:#ECFDF5;">
+                  <div class="hub-icon-wrap">🧠</div>
+                  <h3>Ôn Tập Ghi Nhớ</h3>
+                  <span class="hub-sub" id="hub-srs-sub">🔵 20 mới • 🟢 0 cần ôn</span>
+                  <p>Phương pháp lặp lại ngắt quãng thông minh giúp nhớ lâu vượt trội</p>
+                  <span class="hub-cta">Ôn tập ngay ➔</span>
+                </button>
 
-            <button class="main-hub-card" id="hub-btn-srs" type="button" style="--hub-accent:#059669; --hub-border:#34D399; --hub-shadow:#047857; --hub-soft:#ECFDF5;">
-              <div class="hub-icon-wrap">🧠</div>
-              <h3>Ôn Tập Ghi Nhớ</h3>
-              <span class="hub-sub" id="hub-srs-sub">🔵 20 mới • 🟢 0 cần ôn</span>
-              <p>Phương pháp lặp lại ngắt quãng thông minh giúp nhớ lâu vượt trội</p>
-              <span class="hub-cta">Ôn tập ngay ➔</span>
-            </button>
+                <button class="main-hub-card" id="hub-btn-phonics" type="button" style="--hub-accent:#8B5CF6; --hub-border:#A78BFA; --hub-shadow:#6D28D9; --hub-soft:#F3E8FF;">
+                  <div class="hub-icon-wrap">🔤</div>
+                  <h3>ABC, Tập Tô &amp; Phonics</h3>
+                  <span class="hub-sub">Tập tô A–Z/a–z • 8 Âm ghép</span>
+                  <p>Tập tô cảm ứng có mũi tên dẫn nét, hát A–Z, ghép vần 33 từ &amp; đố vui</p>
+                  <span class="hub-cta">Học &amp; Tập tô ➔</span>
+                </button>
 
-            <button class="main-hub-card" id="hub-btn-milestones" type="button" style="--hub-accent:#4F46E5; --hub-border:#818CF8; --hub-shadow:#3730A3; --hub-soft:#EEF2FF;">
-              <div class="hub-icon-wrap">🏅</div>
-              <h3>Thi Vượt Mốc</h3>
-              <span class="hub-sub" id="hub-milestones-sub">16 Bài thi • Đạt 0/15 mốc</span>
-              <p>Đánh giá 4 kỹ năng &amp; kiểm tra xếp trình độ CEFR tự động</p>
-              <span class="hub-cta">Vào phòng thi ➔</span>
-            </button>
+                <button class="main-hub-card" id="hub-btn-writing" type="button" style="--hub-accent:#EA580C; --hub-border:#FDBA74; --hub-shadow:#C2410C; --hub-soft:#FFF7ED;">
+                  <div class="hub-icon-wrap">✍️</div>
+                  <h3>Luyện Viết &amp; Câu</h3>
+                  <span class="hub-sub">50 Mẫu câu • 3 Chế độ</span>
+                  <p>Tập tô từ ngắn, Sắp xếp câu ngữ pháp &amp; Nghe viết chính tả</p>
+                  <span class="hub-cta">Vào xưởng viết ➔</span>
+                </button>
 
-            <button class="main-hub-card" id="hub-btn-stories" type="button" style="--hub-accent:#EC4899; --hub-border:#F472B6; --hub-shadow:#BE185D; --hub-soft:#FCE7F3;">
-              <div class="hub-icon-wrap">🎬</div>
-              <h3>Phim Tương Tác</h3>
-              <span class="hub-sub">24 Tập • Đa Giác Quan</span>
-              <p>Hoạt hình chạm, đếm số, phân loại Montessori, sắp xếp &amp; hội thoại</p>
-              <span class="hub-cta">Xem phim ➔</span>
-            </button>
+                <button class="main-hub-card" id="hub-btn-milestones" type="button" style="--hub-accent:#4F46E5; --hub-border:#818CF8; --hub-shadow:#3730A3; --hub-soft:#EEF2FF;">
+                  <div class="hub-icon-wrap">🏅</div>
+                  <h3>Thi Vượt Mốc</h3>
+                  <span class="hub-sub" id="hub-milestones-sub">16 Bài thi • Đạt 0/15 mốc</span>
+                  <p>Đánh giá 4 kỹ năng &amp; kiểm tra xếp trình độ CEFR tự động</p>
+                  <span class="hub-cta">Vào phòng thi ➔</span>
+                </button>
+              </div>
+            </div>
 
-            <button class="main-hub-card" id="hub-btn-games" type="button" style="--hub-accent:#22A2F2; --hub-border:#60A5FA; --hub-shadow:#1D4ED8; --hub-soft:#E0F2FE;">
-              <div class="hub-icon-wrap">🎮</div>
-              <h3>Khu Trò Chơi</h3>
-              <span class="hub-sub">8 Trò • Nhiều Mức độ</span>
-              <p>Phân loại giỏ, Chữ cái rời, Lật thẻ, Bắt bóng, Cờ Caro &amp; Cờ Vua!</p>
-              <span class="hub-cta">Chơi ngay ➔</span>
-            </button>
+            <div class="hub-group-block">
+              <h3 class="hub-group-title">🎬 Đắm Chìm &amp; Nghe Nói</h3>
+              <div class="main-hubs-grid">
+                <button class="main-hub-card" id="hub-btn-stories" type="button" style="--hub-accent:#EC4899; --hub-border:#F472B6; --hub-shadow:#BE185D; --hub-soft:#FCE7F3;">
+                  <div class="hub-icon-wrap">🎬</div>
+                  <h3>Phim Tương Tác</h3>
+                  <span class="hub-sub">24 Tập • Đa Giác Quan</span>
+                  <p>Hoạt hình chạm, đếm số, phân loại Montessori, sắp xếp &amp; hội thoại</p>
+                  <span class="hub-cta">Xem phim ➔</span>
+                </button>
 
-            <button class="main-hub-card" id="hub-btn-boardgames" type="button" style="--hub-accent:#D97706; --hub-border:#FBBF24; --hub-shadow:#B45309; --hub-soft:#FEF3C7;">
-              <div class="hub-icon-wrap">♟️</div>
-              <h3>Cờ Caro &amp; Cờ Vua</h3>
-              <span class="hub-sub">1P AI (4 Level) • 2P • Song ngữ</span>
-              <p>Đấu trí Cờ Caro &amp; Cờ Vua với AI 4 cấp độ hoặc chơi 2 người kèm hướng dẫn Anh–Việt!</p>
-              <span class="hub-cta">Chơi cờ ngay ➔</span>
-            </button>
+                <button class="main-hub-card" id="hub-btn-bedtime" type="button" style="--hub-accent:#1D4ED8; --hub-border:#93C5FD; --hub-shadow:#1E40AF; --hub-soft:#EFF6FF;">
+                  <div class="hub-icon-wrap">🎧</div>
+                  <h3>Nghe Rảnh Tay (Ô Tô &amp; Ngủ)</h3>
+                  <span class="hub-sub">Truyện MP3 Studio • Hẹn giờ tắt</span>
+                  <p>Phát liên tiếp không cần nhìn màn hình, nền tối dịu mắt &amp; song ngữ Anh–Việt</p>
+                  <span class="hub-cta">Bật nghe ngay ➔</span>
+                </button>
+              </div>
+            </div>
 
-            <button class="main-hub-card" id="hub-btn-phonics" type="button" style="--hub-accent:#8B5CF6; --hub-border:#A78BFA; --hub-shadow:#6D28D9; --hub-soft:#F3E8FF;">
-              <div class="hub-icon-wrap">🔤</div>
-              <h3>ABC, Tập Tô &amp; Phonics</h3>
-              <span class="hub-sub">Tập tô A–Z/a–z • 8 Âm ghép</span>
-              <p>Tập tô cảm ứng có mũi tên dẫn nét, hát A–Z, ghép vần 33 từ &amp; đố vui</p>
-              <span class="hub-cta">Học &amp; Tập tô ➔</span>
-            </button>
+            <div class="hub-group-block">
+              <h3 class="hub-group-title">🎮 Trò Chơi, Khám Phá &amp; Đổi Quà</h3>
+              <div class="main-hubs-grid">
+                <button class="main-hub-card" id="hub-btn-games" type="button" style="--hub-accent:#22A2F2; --hub-border:#60A5FA; --hub-shadow:#1D4ED8; --hub-soft:#E0F2FE;">
+                  <div class="hub-icon-wrap">🎮</div>
+                  <h3>Khu Trò Chơi</h3>
+                  <span class="hub-sub">8 Trò • Nhiều Mức độ</span>
+                  <p>Phân loại giỏ, Chữ cái rời, Lật thẻ, Bắt bóng, Cờ Caro &amp; Cờ Vua!</p>
+                  <span class="hub-cta">Chơi ngay ➔</span>
+                </button>
 
-            <button class="main-hub-card" id="hub-btn-treehouse" type="button" style="--hub-accent:#16A34A; --hub-border:#86EFAC; --hub-shadow:#15803D; --hub-soft:#F0FDF4;">
-              <div class="hub-icon-wrap">🌳</div>
-              <h3>Nhà Trên Cây &amp; Đổi Sao</h3>
-              <span class="hub-sub" id="hub-treehouse-sub">🛍️ 0 sao đổi quà • 0/24 món</span>
-              <p>Dùng sao học được đổi mũ, kính, đồ trang trí &amp; thú cưng cho Leo!</p>
-              <span class="hub-cta">Vào Nhà Trên Cây ➔</span>
-            </button>
+                <button class="main-hub-card" id="hub-btn-boardgames" type="button" style="--hub-accent:#D97706; --hub-border:#FBBF24; --hub-shadow:#B45309; --hub-soft:#FEF3C7;">
+                  <div class="hub-icon-wrap">♟️</div>
+                  <h3>Cờ Caro &amp; Cờ Vua</h3>
+                  <span class="hub-sub">1P AI (4 Level) • 2P • Song ngữ</span>
+                  <p>Đấu trí Cờ Caro &amp; Cờ Vua với AI 4 cấp độ hoặc chơi 2 người kèm hướng dẫn Anh–Việt!</p>
+                  <span class="hub-cta">Chơi cờ ngay ➔</span>
+                </button>
 
-            <button class="main-hub-card" id="hub-btn-bedtime" type="button" style="--hub-accent:#1D4ED8; --hub-border:#93C5FD; --hub-shadow:#1E40AF; --hub-soft:#EFF6FF;">
-              <div class="hub-icon-wrap">🎧</div>
-              <h3>Nghe Rảnh Tay (Ô Tô &amp; Ngủ)</h3>
-              <span class="hub-sub">16 Truyện MP3 Studio • Hẹn giờ tắt</span>
-              <p>Phát liên tiếp không cần nhìn màn hình, nền tối dịu mắt &amp; song ngữ Anh–Việt</p>
-              <span class="hub-cta">Bật nghe ngay ➔</span>
-            </button>
+                <button class="main-hub-card" id="hub-btn-scavenger" type="button" style="--hub-accent:#D97706; --hub-border:#FCD34D; --hub-shadow:#B45309; --hub-soft:#FFFBEB;">
+                  <div class="hub-icon-wrap">📸</div>
+                  <h3>Săn Đồ Vật &amp; Camera AI</h3>
+                  <span class="hub-sub" id="hub-scavenger-sub">🎯 0/42 nhiệm vụ • 📸 0 từ đã chụp</span>
+                  <p>Tìm đồ vật thật quanh nhà (0đ Offline) &amp; chụp ảnh học từ cùng Gemini Vision</p>
+                  <span class="hub-cta">Đi săn ngay ➔</span>
+                </button>
 
-            <button class="main-hub-card" id="hub-btn-scavenger" type="button" style="--hub-accent:#D97706; --hub-border:#FCD34D; --hub-shadow:#B45309; --hub-soft:#FFFBEB;">
-              <div class="hub-icon-wrap">📸</div>
-              <h3>Săn Đồ Vật &amp; Camera AI</h3>
-              <span class="hub-sub" id="hub-scavenger-sub">🎯 0/42 nhiệm vụ • 📸 0 từ đã chụp</span>
-              <p>Tìm đồ vật thật quanh nhà (0đ Offline) &amp; chụp ảnh học từ cùng Gemini Vision</p>
-              <span class="hub-cta">Đi săn ngay ➔</span>
-            </button>
+                <button class="main-hub-card" id="hub-btn-treehouse" type="button" style="--hub-accent:#16A34A; --hub-border:#86EFAC; --hub-shadow:#15803D; --hub-soft:#F0FDF4;">
+                  <div class="hub-icon-wrap">🌳</div>
+                  <h3>Nhà Trên Cây &amp; Đổi Sao</h3>
+                  <span class="hub-sub" id="hub-treehouse-sub">🛍️ 0 sao đổi quà • 0/24 món</span>
+                  <p>Dùng sao học được đổi mũ, kính, đồ trang trí &amp; thú cưng cho Leo!</p>
+                  <span class="hub-cta">Vào Nhà Trên Cây ➔</span>
+                </button>
+              </div>
+            </div>
           </div>
 
           <!-- Featured Illustrated Read & Listen Storybooks Shelf -->
@@ -417,9 +428,9 @@
             <div class="section-title-bar compact-bar books-shelf-head">
               <div>
                 <h2>📖 Truyện Tranh Đọc Sáng Đèn &amp; Luyện Đọc</h2>
-                <span class="books-shelf-sub" id="home-books-sub">16 truyện tranh • Karaoke sáng đèn từng từ &amp; Micro bé đọc lại</span>
+                <span class="books-shelf-sub" id="home-books-sub">19 truyện tranh • Karaoke sáng đèn từng từ &amp; Micro bé đọc lại</span>
               </div>
-              <button type="button" class="btn-secondary-pill" id="btn-home-open-books">📚 Xem cả 16 truyện ➔</button>
+              <button type="button" class="btn-secondary-pill" id="btn-home-open-books">📚 Xem cả 19 truyện ➔</button>
             </div>
             <div class="home-books-grid" id="home-books-grid">
               <!-- Populated dynamically by books.js -->
@@ -433,7 +444,7 @@
               <div class="htb-copy">
                 <span class="htb-kicker">🎙️ LUYỆN NÓI &amp; GIAO TIẾP TIẾNG ANH</span>
                 <h2>Trò Chuyện Tương Tác Cùng Leo &amp; Bạn Bè</h2>
-                <p id="home-talk-sub">16 tình huống nhập vai miễn phí (Pre-A1–B2) + Micro nói thật &amp; AI Gemini</p>
+                <p id="home-talk-sub">18 tình huống nhập vai miễn phí (Pre-A1–B2) + Micro nói thật &amp; AI Gemini</p>
               </div>
             </div>
             <div class="htb-actions">
@@ -453,7 +464,7 @@
         </div>
       </section>
 
-      <!-- VIEW 1E: ILLUSTRATED READ & LISTEN STORYBOOKS LIBRARY (16 Picture Books: Fairy Tales, Fables & Adventures) -->
+      <!-- VIEW 1E: ILLUSTRATED READ & LISTEN STORYBOOKS LIBRARY (19 Picture Books: Fairy Tales, Fables & Adventures) -->
       <section class="view-section" id="view-books-hub" aria-label="Thư viện truyện tranh đọc và nghe có minh họa">
         <div class="deck-top-bar">
           <button class="btn-back" id="btn-books-hub-back" type="button">
@@ -461,21 +472,21 @@
           </button>
           <div class="topic-badge-header">
             <span>📖</span>
-            <span>Truyện Tranh Đọc Sáng Đèn &amp; Micro (16 Cuốn)</span>
+            <span id="books-hub-heading">Truyện Tranh Đọc Sáng Đèn &amp; Micro (19 Cuốn)</span>
           </div>
         </div>
 
         <div class="cefr-filter-bar" id="books-cefr-filter" role="group" aria-label="Lọc truyện theo thể loại và trình độ">
-          <button class="filter-pill active" data-blevel="all" type="button">🌈 Tất cả (16)</button>
+          <button class="filter-pill active" data-blevel="all" type="button">🌈 Tất cả (19)</button>
           <button class="filter-pill" data-blevel="cat:fairytale" type="button">🏰 Cổ tích (3)</button>
           <button class="filter-pill" data-blevel="cat:fable" type="button">🦊 Ngụ ngôn (3)</button>
-          <button class="filter-pill" data-blevel="cat:original" type="button">🦁 Phiêu lưu (10)</button>
+          <button class="filter-pill" data-blevel="cat:original" type="button">🦁 Phiêu lưu (13)</button>
           <button class="filter-pill age-filter-pill" data-blevel="age" id="btn-books-filter-age" type="button">🌱 Hợp tuổi bé</button>
           <button class="filter-pill" data-blevel="Pre-A1" type="button">🌱 Pre-A1 (4)</button>
           <button class="filter-pill" data-blevel="A1" type="button">🌿 A1 (4)</button>
           <button class="filter-pill" data-blevel="A2" type="button">🌳 A2 (4)</button>
           <button class="filter-pill" data-blevel="B1" type="button">🚀 B1 (3)</button>
-          <button class="filter-pill" data-blevel="B2" type="button">🏆 B2 (1)</button>
+          <button class="filter-pill" data-blevel="B2" type="button">🏆 B2 (4)</button>
         </div>
 
         <div class="books-library-grid" id="books-library-grid">
@@ -600,7 +611,7 @@
         <!-- 2-Mode Switcher + Call Leo Hands-Free Launcher -->
         <div class="talk-mode-tabs is-with-call" id="talk-mode-tabs" role="tablist" aria-label="Chọn chế độ trò chuyện">
           <button type="button" class="talk-mode-tab active" data-talk-tab="roleplay" aria-pressed="true">
-            🎭 Nhập Vai Miễn Phí (16 Chủ Đề • Pre-A1–B2)
+            🎭 Nhập Vai Miễn Phí (18 Chủ Đề • Pre-A1–B2)
           </button>
           <button type="button" class="talk-mode-tab" data-talk-tab="ai" aria-pressed="false">
             ✨ Chat AI Tự Do (Gemini Free Key)
@@ -612,19 +623,19 @@
 
         <!-- PANE 1: FREE ROLEPLAY MODE (No API Key Required) -->
         <div class="talk-pane" id="talk-pane-roleplay">
-          <!-- Hub Grid of 16 Roleplay Missions -->
+          <!-- Hub Grid of 18 Roleplay Missions -->
           <div id="talk-roleplay-hub">
             <p class="talk-intro-note">
               🌟 Bé chọn một tình huống bên dưới để luyện nghe – nói thật cùng <strong>Leo, Mimi, Toby và Lulu</strong>. Hỗ trợ <strong>🎙️ bấm Micro nói trực tiếp</strong>, nghe mẫu trước hoặc chạm thẻ gợi ý!
             </p>
             <div class="cefr-filter-bar" id="talk-cefr-filter" role="group" aria-label="Lọc tình huống hội thoại theo trình độ">
               <button class="filter-pill age-filter-pill active" data-tlevel="age" id="btn-talk-filter-age" type="button">🌱 Hợp tuổi bé</button>
-              <button class="filter-pill" data-tlevel="all" type="button">🌈 Tất cả (16)</button>
+              <button class="filter-pill" data-tlevel="all" type="button">🌈 Tất cả (18)</button>
               <button class="filter-pill" data-tlevel="Pre-A1" type="button">🌱 Pre-A1 (4)</button>
               <button class="filter-pill" data-tlevel="A1" type="button">🌿 A1 (4)</button>
               <button class="filter-pill" data-tlevel="A2" type="button">🌳 A2 (3)</button>
               <button class="filter-pill" data-tlevel="B1" type="button">🚀 B1 (3)</button>
-              <button class="filter-pill" data-tlevel="B2" type="button">🏆 B2 (2)</button>
+              <button class="filter-pill" data-tlevel="B2" type="button">🏆 B2 (4)</button>
             </div>
             <div class="talk-missions-grid" id="talk-missions-grid"></div>
           </div>
@@ -802,6 +813,9 @@
             <button type="button" class="mode-tab" data-wmode="dictation" aria-selected="false">
               🎧✍️ Nghe &amp; Chính Tả
             </button>
+            <button type="button" class="mode-tab" data-wmode="freewrite" aria-selected="false">
+              📝 Viết Câu Tự Do (A2–B2)
+            </button>
           </div>
         </div>
 
@@ -911,6 +925,15 @@
           <div class="pd-forgotten-list" id="pd-forgotten-list"></div>
         </div>
 
+        <!-- 3B. Pronunciation Coach v2 Accuracy & Weak Words -->
+        <div class="pd-card">
+          <div class="pd-card-head">
+            <h2>🎙️ Luyện Phát Âm (Speech Coach) — Cần Rèn Thêm</h2>
+            <span class="pd-card-sub" id="pd-speech-summary">Điểm trung bình &amp; các từ bé cần luyện phát âm thêm</span>
+          </div>
+          <div class="pd-forgotten-list" id="pd-speech-weak-list"></div>
+        </div>
+
         <!-- 4. Eye-Break Screen-Time Guard & 4-Digit PIN Setup -->
         <div class="pd-two-col">
           <div class="pd-card">
@@ -936,6 +959,29 @@
               <button type="button" class="btn-secondary-pill hidden" id="btn-pd-pin-remove">🔓 Tắt PIN</button>
             </div>
             <div class="pd-pin-feedback hidden" id="pd-pin-feedback" role="status"></div>
+          </div>
+        </div>
+
+        <!-- 5. Admin & Settings Tools moved cleanly off the child-facing header -->
+        <div class="pd-card">
+          <div class="pd-card-head">
+            <h2>⚙️ Cài Đặt &amp; Quản Trị Cho Bố Mẹ</h2>
+            <span class="pd-card-sub">Tập trung toàn bộ nút cài đặt nâng cao, sao lưu &amp; đặt lại tiến độ tại đây để màn hình của bé gọn gàng hơn</span>
+          </div>
+          <div class="pd-tools-grid">
+            <button class="pd-tool-btn" id="btn-voice-modal" type="button" title="Chọn giọng đọc &amp; tốc độ đọc (Anh-Mỹ / Anh-Anh)">
+              <span>🎙️</span>
+              <span>Giọng đọc &amp; Tốc độ</span>
+              <span class="voice-speed-chip hidden" id="header-speed-chip">1.0×</span>
+            </button>
+            <button class="pd-tool-btn" id="btn-backup-modal" type="button" title="Sao lưu &amp; Đồng bộ Google Drive">
+              <span>☁️</span>
+              <span>Sao lưu &amp; Google Drive</span>
+            </button>
+            <button class="pd-tool-btn" id="btn-roadmap-modal" type="button" title="Thông tin phiên bản &amp; đặt lại tiến độ học">
+              <span>🗺️</span>
+              <span>Thông tin &amp; Đặt lại tiến độ</span>
+            </button>
           </div>
         </div>
       </section>
@@ -1026,7 +1072,7 @@
             <div class="bt-pl-head">
               <h3>📋 Danh sách phát Truyện Tranh</h3>
               <div class="bt-pill-group" id="bt-book-filter-pills">
-                <button type="button" class="bt-pill active" data-bt-bfilter="all">🌈 Tất cả (16)</button>
+                <button type="button" class="bt-pill active" data-bt-bfilter="all">🌈 Tất cả (19)</button>
                 <button type="button" class="bt-pill" data-bt-bfilter="age">🌱 Hợp tuổi bé</button>
                 <button type="button" class="bt-pill" data-bt-bfilter="fairytale">🏰 Cổ tích</button>
                 <button type="button" class="bt-pill" data-bt-bfilter="fable">🦊 Ngụ ngôn</button>
@@ -1707,6 +1753,7 @@
               <button class="filter-pill active" id="btn-filter-all-letters" type="button">🌈 Tất cả 26 chữ</button>
               <button class="filter-pill" id="btn-filter-vowels" type="button">🌟 5 Nguyên âm</button>
               <button class="filter-pill" id="btn-filter-digraphs" type="button">✨ 8 Âm ghép (sh, ch, th...)</button>
+              <button class="filter-pill" id="btn-filter-sightwords" type="button">⭐ 50 Sight Words</button>
             </div>
             <div class="phonics-toolbar-right">
               <span class="hud-pill" id="phonics-mastered-pill">⭐ Đã thuộc: 0 / 26</span>
@@ -1791,6 +1838,11 @@
 
           <!-- 26-Letter or 8-Digraph Interactive Grid -->
           <div class="alphabet-grid" id="alphabet-grid" aria-label="Bảng chữ cái và âm ghép tiếng Anh">
+            <!-- Populated dynamically by phonics.js -->
+          </div>
+
+          <!-- 50 Sight Words Panel (Dolch / Fry) -->
+          <div class="sightwords-panel hidden" id="sightwords-panel" aria-label="50 từ Sight Words nhìn đọc ngay">
             <!-- Populated dynamically by phonics.js -->
           </div>
         </div>
@@ -2741,6 +2793,7 @@
           <div class="eye-break-actions">
             <button type="button" class="btn-action-mastered" id="btn-eye-break-rest">😊 Vâng ạ, bé đi nghỉ mắt!</button>
             <button type="button" class="btn-secondary-pill" id="btn-eye-break-unlock">🔓 Bố mẹ: Mở thêm +10 phút</button>
+            <button type="button" class="btn-secondary-pill" id="btn-eye-break-dashboard">👨‍👩‍👧 Bố mẹ: Vào Góc Phụ Huynh</button>
           </div>
         </div>
       </div>
@@ -2797,34 +2850,34 @@
     <canvas id="confetti-canvas" aria-hidden="true"></canvas>
   </div>
 
-  <script src="vocab-data.js"></script>
-  <script src="art.js"></script>
-  <script src="profiles.js"></script>
-  <script src="app.js"></script>
-  <script src="voice.js"></script>
-  <script src="speech-coach.js"></script>
-  <script src="games.js"></script>
-  <script src="boardgames-engine.js"></script>
-  <script src="boardgames.js"></script>
-  <script src="phonics.js"></script>
-  <script src="tracing.js"></script>
-  <script src="stories-data.js"></script>
-  <script src="stories.js"></script>
-  <script src="books-data.js"></script>
-  <script src="books.js"></script>
-  <script src="talk-data.js"></script>
-  <script src="talk.js"></script>
-  <script src="srs.js"></script>
-  <script src="milestones.js"></script>
-  <script src="backup.js"></script>
-  <script src="quest.js"></script>
-  <script src="writing.js"></script>
-  <script src="journey.js"></script>
-  <script src="treehouse.js"></script>
-  <script src="parent.js"></script>
-  <script src="bedtime.js"></script>
-  <script src="scavenger.js"></script>
-  <script src="little-mode.js"></script>
-  <script src="pwa.js"></script>
+  <script defer src="vocab-data.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="profiles.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="voice.js"></script>
+  <script defer src="speech-coach.js"></script>
+  <script defer src="games.js"></script>
+  <script defer src="boardgames-engine.js"></script>
+  <script defer src="boardgames.js"></script>
+  <script defer src="phonics.js"></script>
+  <script defer src="tracing.js"></script>
+  <script defer src="stories-data.js"></script>
+  <script defer src="stories.js"></script>
+  <script defer src="books-data.js"></script>
+  <script defer src="books.js"></script>
+  <script defer src="talk-data.js"></script>
+  <script defer src="talk.js"></script>
+  <script defer src="srs.js"></script>
+  <script defer src="milestones.js"></script>
+  <script defer src="backup.js"></script>
+  <script defer src="quest.js"></script>
+  <script defer src="writing.js"></script>
+  <script defer src="journey.js"></script>
+  <script defer src="treehouse.js"></script>
+  <script defer src="parent.js"></script>
+  <script defer src="bedtime.js"></script>
+  <script defer src="scavenger.js"></script>
+  <script defer src="little-mode.js"></script>
+  <script defer src="pwa.js"></script>
 </body>
 </html>

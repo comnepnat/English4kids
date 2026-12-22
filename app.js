@@ -57,9 +57,79 @@ window.getCardStudyTip = function (card) {
   return `🌿 Phương pháp Montessori 3 bước (${ level } • ${ pos }): Quan sát hình ➔ Đọc rõ ${ word } ➔ Tự đặt 1 câu thực tế!`;
 };
 
+let _cachedLowerWordMap = null;
+
+function mapCapturedWordToCard(w) {
+  if (!w || !w.id || !w.wordEn) return null;
+  return {
+    id: w.id,
+    en: w.wordEn,
+    vi: w.wordVi || '',
+    phonetic: w.ipa || '',
+    emoji: w.emoji || '📸',
+    exampleEn: w.exampleEn || '',
+    exampleVi: w.exampleVi || '',
+    topicId: 'scavenger_captured',
+    topicTitleVi: 'Từ Quanh Nhà Của Bé',
+    topicIcon: '📸',
+    level: 'Custom'
+  };
+}
+
+window.getCapturedVocabCards = function () {
+  const list = (typeof state !== 'undefined' && state.scavenger && Array.isArray(state.scavenger.capturedWords))
+    ? state.scavenger.capturedWords
+    : [];
+  return list.map(mapCapturedWordToCard).filter(Boolean);
+};
+
+window.findVocabCardByEnglish = function (word) {
+  const raw = String(word || '').toLowerCase().trim().replace(/^[^a-z]+|[^a-z]+$/g, '');
+  if (!raw) return null;
+  if (!_cachedLowerWordMap) {
+    _cachedLowerWordMap = new Map();
+    window.getAllVocabCards().forEach(c => {
+      const key = String(c.en || '').toLowerCase().trim();
+      if (key && !_cachedLowerWordMap.has(key)) _cachedLowerWordMap.set(key, c);
+    });
+  }
+  const exact = _cachedLowerWordMap.get(raw);
+  if (exact) return exact;
+  if (raw.length > 4 && raw.endsWith('es')) {
+    const m = _cachedLowerWordMap.get(raw.slice(0, -2));
+    if (m) return m;
+  }
+  if (raw.length > 3 && raw.endsWith('s')) {
+    const m = _cachedLowerWordMap.get(raw.slice(0, -1));
+    if (m) return m;
+  }
+  if (raw.length > 4 && raw.endsWith('ed')) {
+    const m = _cachedLowerWordMap.get(raw.slice(0, -2)) || _cachedLowerWordMap.get(raw.slice(0, -1));
+    if (m) return m;
+  }
+  if (raw.length > 5 && raw.endsWith('ing')) {
+    const m = _cachedLowerWordMap.get(raw.slice(0, -3)) || _cachedLowerWordMap.get(`${ raw.slice(0, -3) }e`);
+    if (m) return m;
+  }
+  return null;
+};
+
 window.getVocabCardById = function (cardId) {
   if (!_cachedCardMap) window.getAllVocabCards();
-  return _cachedCardMap.get(cardId) || null;
+  const hit = _cachedCardMap.get(cardId);
+  if (hit) return hit;
+  if (typeof cardId === 'string' && cardId.startsWith('cap_') && typeof state !== 'undefined' && state.scavenger && Array.isArray(state.scavenger.capturedWords)) {
+    const found = state.scavenger.capturedWords.find(w => w && w.id === cardId);
+    return found ? mapCapturedWordToCard(found) : null;
+  }
+  return null;
+};
+
+window.getCardVisualKey = function (card) {
+  if (!card) return '';
+  if (card.colorHex) return `color:${ card.colorHex }`;
+  if (typeof card.numberVal === 'number') return `num:${ card.numberVal }`;
+  return `emoji:${ card.emoji || card.id }`;
 };
 
 const state = {
@@ -117,6 +187,17 @@ const state = {
   scavenger: {
     completedOffline: [],
     capturedWords: []
+  },
+  // Pronunciation Coach v2 accuracy & weak words for Parent Dashboard
+  speechStats: {
+    totalAttempts: 0,
+    totalScore: 0,
+    weakWords: {}
+  },
+  // Hands-Free Car & Bedtime Audio Player listening counters
+  bedtimeStats: {
+    pagesListened: 0,
+    vocabListened: 0
   },
   currentTopicId: 'animals',
   currentCardIndex: 0,
@@ -214,6 +295,8 @@ function resetStateInMemory() {
   };
   state.activityLog = {};
   state.scavenger = { completedOffline: [], capturedWords: [] };
+  state.speechStats = { totalAttempts: 0, totalScore: 0, weakWords: {} };
+  state.bedtimeStats = { pagesListened: 0, vocabListened: 0 };
   _lastLoggedStars = 0;
   _lastLoggedLearned = 0;
 }
@@ -315,6 +398,19 @@ function loadProgress() {
           : []
       };
     }
+    if (parsed.speechStats && typeof parsed.speechStats === 'object') {
+      state.speechStats = {
+        totalAttempts: typeof parsed.speechStats.totalAttempts === 'number' && parsed.speechStats.totalAttempts >= 0 ? parsed.speechStats.totalAttempts : 0,
+        totalScore: typeof parsed.speechStats.totalScore === 'number' && parsed.speechStats.totalScore >= 0 ? parsed.speechStats.totalScore : 0,
+        weakWords: parsed.speechStats.weakWords && typeof parsed.speechStats.weakWords === 'object' ? parsed.speechStats.weakWords : {}
+      };
+    }
+    if (parsed.bedtimeStats && typeof parsed.bedtimeStats === 'object') {
+      state.bedtimeStats = {
+        pagesListened: typeof parsed.bedtimeStats.pagesListened === 'number' && parsed.bedtimeStats.pagesListened >= 0 ? parsed.bedtimeStats.pagesListened : 0,
+        vocabListened: typeof parsed.bedtimeStats.vocabListened === 'number' && parsed.bedtimeStats.vocabListened >= 0 ? parsed.bedtimeStats.vocabListened : 0
+      };
+    }
     _lastLoggedStars = state.stars;
     _lastLoggedLearned = state.learnedIds.size;
   } catch (err) {
@@ -350,13 +446,84 @@ function saveProgress() {
       quest: state.quest,
       treehouse: state.treehouse,
       activityLog: state.activityLog,
-      scavenger: state.scavenger
+      scavenger: state.scavenger,
+      speechStats: state.speechStats,
+      bedtimeStats: state.bedtimeStats
     };
     localStorage.setItem(getProgressStorageKey(), JSON.stringify(payload));
   } catch (err) {
     console.warn('Could not save progress:', err);
   }
 }
+
+window.recordSpeechCoachAttempt = function (targetText, score, missedWords = []) {
+  if (!state.speechStats || typeof state.speechStats !== 'object') {
+    state.speechStats = { totalAttempts: 0, totalScore: 0, weakWords: {} };
+  }
+  const ss = state.speechStats;
+  if (!ss.weakWords || typeof ss.weakWords !== 'object') ss.weakWords = {};
+  const clamped = Math.max(0, Math.min(100, Math.round(Number(score) || 0)));
+  ss.totalAttempts = (ss.totalAttempts || 0) + 1;
+  ss.totalScore = (ss.totalScore || 0) + clamped;
+
+  const cleanTarget = String(targetText || '').trim();
+  const targetKey = cleanTarget.toLowerCase().replace(/[^a-z0-9'\s-]/g, '').trim();
+  const now = Date.now();
+
+  if (clamped >= 90) {
+    if (targetKey && ss.weakWords[targetKey]) delete ss.weakWords[targetKey];
+    if (cleanTarget.length <= 24 && targetKey) {
+      Object.keys(ss.weakWords).forEach(k => {
+        if (k === targetKey) delete ss.weakWords[k];
+      });
+    }
+  } else if (clamped >= 85 && targetKey && ss.weakWords[targetKey]) {
+    ss.weakWords[targetKey].bestScore = Math.max(ss.weakWords[targetKey].bestScore || 0, clamped);
+    ss.weakWords[targetKey].lastScore = clamped;
+    ss.weakWords[targetKey].updatedAt = now;
+  } else if (clamped < 80) {
+    const candidates = [];
+    if (Array.isArray(missedWords) && missedWords.length > 0) {
+      missedWords.forEach(w => {
+        const cleaned = String(w || '').trim().replace(/^[^a-zA-Z]+|[^a-zA-Z'-]+$/g, '');
+        if (cleaned.length >= 3 && candidates.length < 3) candidates.push(cleaned);
+      });
+    } else if (cleanTarget && cleanTarget.length <= 24) {
+      candidates.push(cleanTarget);
+    }
+    candidates.forEach(word => {
+      const k = word.toLowerCase();
+      const prev = ss.weakWords[k];
+      ss.weakWords[k] = {
+        word,
+        lastScore: clamped,
+        bestScore: prev ? Math.max(prev.bestScore || 0, clamped) : clamped,
+        attempts: (prev ? (prev.attempts || 0) : 0) + 1,
+        updatedAt: now
+      };
+    });
+  }
+
+  // Cap weakWords at 30 entries (prune oldest)
+  const keys = Object.keys(ss.weakWords);
+  if (keys.length > 30) {
+    keys
+      .sort((a, b) => (ss.weakWords[a]?.updatedAt || 0) - (ss.weakWords[b]?.updatedAt || 0))
+      .slice(0, keys.length - 30)
+      .forEach(k => delete ss.weakWords[k]);
+  }
+  saveProgress();
+};
+
+window.recordBedtimeProgress = function (kind) {
+  if (!state.bedtimeStats || typeof state.bedtimeStats !== 'object') {
+    state.bedtimeStats = { pagesListened: 0, vocabListened: 0 };
+  }
+  if (kind === 'page') state.bedtimeStats.pagesListened = (state.bedtimeStats.pagesListened || 0) + 1;
+  else if (kind === 'vocab') state.bedtimeStats.vocabListened = (state.bedtimeStats.vocabListened || 0) + 1;
+  recordDailyActivityDelta(0, 1);
+  saveProgress();
+};
 
 window.reloadActiveProfileState = function () {
   loadProgress();
@@ -375,8 +542,8 @@ window.reloadActiveProfileState = function () {
   if (typeof window.refreshTreehouseUI === 'function') window.refreshTreehouseUI();
   if (typeof window.refreshParentDashboardUI === 'function') window.refreshParentDashboardUI();
   if (typeof window.refreshScavengerUI === 'function') window.refreshScavengerUI();
-  if (typeof window.refreshGamesUI === 'function') window.refreshGamesUI(true);
   if (typeof window.refreshLittleModeUI === 'function') window.refreshLittleModeUI();
+  if (typeof window.refreshGamesUI === 'function') window.refreshGamesUI(true);
 };
 
 window.recordActivity = function (activity) {
@@ -650,8 +817,13 @@ function renderCefrRoadmap() {
 }
 
 function openView(viewId) {
+  const prevViewEl = document.querySelector('.view-section.active');
+  const prevViewId = prevViewEl ? prevViewEl.id : null;
   if (typeof stopFlashcardMic === 'function') stopFlashcardMic();
   if (window.SpeechCoach && typeof window.SpeechCoach.stopAll === 'function') window.SpeechCoach.stopAll();
+  if (prevViewId && prevViewId !== viewId && typeof window.stopAllSpeech === 'function') {
+    window.stopAllSpeech();
+  }
   if (viewId !== 'view-bedtime-audio' && typeof window.stopBedtimePlayer === 'function') {
     window.stopBedtimePlayer();
   }
@@ -660,6 +832,24 @@ function openView(viewId) {
   }
   if (viewId !== 'view-boardgames' && typeof window.stopBoardGames === 'function') {
     window.stopBoardGames();
+  }
+  if (viewId !== 'view-book-reader' && typeof window.stopBookReader === 'function') {
+    window.stopBookReader();
+  }
+  if (viewId !== 'view-games' && typeof window.stopMiniGames === 'function') {
+    window.stopMiniGames();
+  }
+  if (viewId !== 'view-stories' && typeof window.stopStories === 'function') {
+    window.stopStories();
+  }
+  if (viewId !== 'view-milestones' && typeof window.stopMilestonesExam === 'function') {
+    window.stopMilestonesExam();
+  }
+  if (viewId !== 'view-scavenger' && typeof window.stopScavenger === 'function') {
+    window.stopScavenger();
+  }
+  if (viewId !== 'view-phonics' && typeof window.stopPhonics === 'function') {
+    window.stopPhonics();
   }
   document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
   const target = document.getElementById(viewId);
@@ -1699,7 +1889,7 @@ function renderQuizQuestion() {
 
   document.getElementById('quiz-feedback-banner').classList.add('hidden');
 
-  // Build 4 options (1 target + 3 distractors from the same topic/CEFR level, never B1/B2 in Pre-A1!)
+  // Build 4 options (1 target + 3 distractors with distinct visual keys from the same topic/CEFR level)
   const curTopic = getCurrentTopic();
   const sameLevelCards = TOPICS_DATA
     .filter(t => !curTopic || t.level === curTopic.level)
@@ -1707,12 +1897,28 @@ function renderQuizQuestion() {
   const preferredPool = (state.quiz.pool && state.quiz.pool.length >= 4)
     ? state.quiz.pool
     : (curTopic && curTopic.cards.length >= 4 ? curTopic.cards : sameLevelCards);
-  let distractors = shuffleArray(preferredPool.filter(c => c.id !== targetCard.id)).slice(0, 3);
-  if (distractors.length < 3) {
-    const usedIds = new Set([targetCard.id, ...distractors.map(c => c.id)]);
-    const extra = shuffleArray(sameLevelCards.filter(c => !usedIds.has(c.id))).slice(0, 3 - distractors.length);
-    distractors = distractors.concat(extra);
-  }
+
+  const usedIds = new Set([targetCard.id]);
+  const usedVisuals = new Set([window.getCardVisualKey(targetCard)]);
+  const distractors = [];
+
+  const pickFrom = (pool, requireUniqueVisual) => {
+    for (const c of shuffleArray(pool)) {
+      if (distractors.length >= 3) break;
+      if (usedIds.has(c.id)) continue;
+      const vKey = window.getCardVisualKey(c);
+      if (requireUniqueVisual && usedVisuals.has(vKey)) continue;
+      usedIds.add(c.id);
+      usedVisuals.add(vKey);
+      distractors.push(c);
+    }
+  };
+
+  pickFrom(preferredPool, true);
+  if (distractors.length < 3) pickFrom(sameLevelCards, true);
+  if (distractors.length < 3) pickFrom(preferredPool, false);
+  if (distractors.length < 3) pickFrom(sameLevelCards, false);
+
   const options = shuffleArray([targetCard, ...distractors]);
 
   const grid = document.getElementById('quiz-options-grid');
@@ -2117,50 +2323,72 @@ function bindEvents() {
   document.getElementById('btn-ok-roadmap').addEventListener('click', closeRoadmap);
 
   document.getElementById('btn-reset-progress').addEventListener('click', () => {
-    state.stars = 0;
-    state.learnedIds.clear();
-    state.learnedLetters.clear();
-    state.tracedLetters.clear();
-    state.spokenIds.clear();
-    state.writingCompleted.clear();
-    state.completedEpisodes.clear();
-    state.completedBooks.clear();
-    state.completedTalkMissions.clear();
-    state.journey = { completedSteps: {}, completedUnits: [], activeLevel: null, selectedUnitId: null };
-    state.lastActivity = null;
-    state.srs = {
-      cards: {},
-      stats: { todayDate: '', reviewedToday: 0, newToday: 0, streakDays: 0, lastStudyDate: null, totalReviews: 0, dailyNewLimit: 20 }
+    const runReset = () => {
+      const prof = typeof window.getActiveProfile === 'function' ? window.getActiveProfile() : null;
+      const profName = (prof && prof.name) ? prof.name : 'bé hiện tại';
+      if (!window.confirm(`Đặt lại toàn bộ sao, từ vựng, ôn tập và nhà trên cây của "${ profName }"?\n\nHành động này không thể hoàn tác.`)) {
+        return;
+      }
+      state.stars = 0;
+      state.learnedIds.clear();
+      state.learnedLetters.clear();
+      state.tracedLetters.clear();
+      state.spokenIds.clear();
+      state.writingCompleted.clear();
+      state.completedEpisodes.clear();
+      state.completedBooks.clear();
+      state.completedTalkMissions.clear();
+      state.journey = { completedSteps: {}, completedUnits: [], activeLevel: null, selectedUnitId: null };
+      state.lastActivity = null;
+      state.srs = {
+        cards: {},
+        stats: { todayDate: '', reviewedToday: 0, newToday: 0, streakDays: 0, lastStudyDate: null, totalReviews: 0, dailyNewLimit: 20 }
+      };
+      state.milestones = { results: {}, placement: null };
+      state.quest = { days: [], stickersSeen: [] };
+      state.treehouse = {
+        starsSpent: 0,
+        ownedItems: [],
+        activeMascot: 'leo',
+        equippedAccessory: null,
+        placedDecor: [],
+        placedPets: []
+      };
+      state.activityLog = {};
+      state.scavenger = { completedOffline: [], capturedWords: [] };
+      state.speechStats = { totalAttempts: 0, totalScore: 0, weakWords: {} };
+      state.bedtimeStats = { pagesListened: 0, vocabListened: 0 };
+      _lastLoggedStars = 0;
+      _lastLoggedLearned = 0;
+      saveProgress();
+      updateHeaderAndMissionUI();
+      renderRecentActivityCard();
+      renderTopicsGrid();
+      if (typeof window.refreshPhonicsUI === 'function') window.refreshPhonicsUI();
+      if (typeof window.refreshBooksUI === 'function') window.refreshBooksUI();
+      if (typeof window.refreshTalkUI === 'function') window.refreshTalkUI();
+      if (typeof window.refreshWritingUI === 'function') window.refreshWritingUI();
+      if (typeof window.refreshJourneyUI === 'function') window.refreshJourneyUI();
+      if (typeof window.refreshSrsUI === 'function') window.refreshSrsUI();
+      if (typeof window.refreshMilestonesUI === 'function') window.refreshMilestonesUI();
+      if (typeof window.refreshStoriesUI === 'function') window.refreshStoriesUI();
+      if (typeof window.refreshQuestUI === 'function') window.refreshQuestUI();
+      if (typeof window.refreshTreehouseUI === 'function') window.refreshTreehouseUI();
+      if (typeof window.refreshParentDashboardUI === 'function') window.refreshParentDashboardUI();
+      if (typeof window.refreshScavengerUI === 'function') window.refreshScavengerUI();
+      if (typeof window.refreshGamesUI === 'function') window.refreshGamesUI(true);
+      if (typeof window.refreshLittleModeUI === 'function') window.refreshLittleModeUI();
+      closeRoadmap();
     };
-    state.milestones = { results: {}, placement: null };
-    state.quest = { days: [], stickersSeen: [] };
-    state.treehouse = {
-      starsSpent: 0,
-      ownedItems: [],
-      activeMascot: 'leo',
-      equippedAccessory: null,
-      placedDecor: [],
-      placedPets: []
-    };
-    state.activityLog = {};
-    state.scavenger = { completedOffline: [], capturedWords: [] };
-    _lastLoggedStars = 0;
-    _lastLoggedLearned = 0;
-    saveProgress();
-    updateHeaderAndMissionUI();
-    renderRecentActivityCard();
-    renderTopicsGrid();
-    if (typeof window.refreshPhonicsUI === 'function') window.refreshPhonicsUI();
-    if (typeof window.refreshBooksUI === 'function') window.refreshBooksUI();
-    if (typeof window.refreshTalkUI === 'function') window.refreshTalkUI();
-    if (typeof window.refreshWritingUI === 'function') window.refreshWritingUI();
-    if (typeof window.refreshJourneyUI === 'function') window.refreshJourneyUI();
-    if (typeof window.refreshSrsUI === 'function') window.refreshSrsUI();
-    if (typeof window.refreshMilestonesUI === 'function') window.refreshMilestonesUI();
-    if (typeof window.refreshStoriesUI === 'function') window.refreshStoriesUI();
-    if (typeof window.refreshTreehouseUI === 'function') window.refreshTreehouseUI();
-    if (typeof window.refreshScavengerUI === 'function') window.refreshScavengerUI();
-    closeRoadmap();
+
+    if (typeof window.requireParentGate === 'function') {
+      window.requireParentGate(runReset, {
+        title: '🔄 Đặt Lại Tiến Độ Học',
+        subtitle: 'Xác nhận Phụ huynh trước khi xóa tiến độ của bé hiện tại.'
+      });
+    } else {
+      runReset();
+    }
   });
 }
 

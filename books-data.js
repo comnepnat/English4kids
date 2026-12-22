@@ -2404,6 +2404,364 @@ const BOOKS_DATA = [
         ]
       }
     ]
+  },
+  {
+    id: 'book_future_cities',
+    num: 17,
+    level: 'B2',
+    category: 'original',
+    hasStudioMp3: false,
+    ageHint: '12–15+ tuổi',
+    titleEn: 'Cities of Tomorrow',
+    titleVi: 'Thành Phố Xanh Tương Lai',
+    subtitle: 'Đô Thị Sinh Thái, Năng Lượng & Đổi Mới',
+    minutes: '4 phút',
+    coverBg: 'assets/art/books/scene_sky.webp',
+    coverChar: 'toby',
+    coverEmoji: '🏙️',
+    accent: '#2563EB',
+    softBg: '#EFF6FF',
+    pages: [
+      {
+        bg: 'assets/art/books/scene_sky.webp',
+        mood: 'morning',
+        pan: 'center',
+        chars: [{ id: 'toby', x: 18, y: 10, scale: 0.9 }],
+        props: [
+          { emoji: '🏙️', label: 'Green Skyline', vi: 'Đường chân trời xanh', x: 56, y: 20, size: 120, role: 'scenery' },
+          { emoji: '☀️', label: 'Solar Panels', vi: 'Tấm pin mặt trời', x: 80, y: 66, size: 78, role: 'object' }
+        ],
+        en: 'Imagine waking up in a city where rooftops glow with solar panels and vertical gardens purify the morning air. Instead of noisy engines, quiet electric trams glide beneath shaded avenues of trees.',
+        vi: 'Hãy tưởng tượng bạn thức dậy tại một thành phố nơi mọi mái nhà lấp lánh pin mặt trời và những khu vườn thẳng đứng lọc sạch không khí buổi sớm. Thay cho tiếng động cơ ồn ào, những chuyến tàu điện êm ái lướt dưới hàng cây rợp bóng.',
+        vocab: [
+          { w: 'purify', ipa: '/ˈpjʊə.rɪ.faɪ/', vi: 'lọc sạch / thanh lọc', emoji: '🍃' },
+          { w: 'solar', ipa: '/ˈsəʊ.lər/', vi: 'thuộc năng lượng mặt trời', emoji: '☀️' }
+        ]
+      },
+      {
+        bg: 'assets/art/books/scene_valley_green.webp',
+        mood: 'sunny',
+        pan: 'left',
+        chars: [{ id: 'toby', x: 22, y: 10, scale: 0.92 }],
+        props: [
+          { emoji: '🚲', label: 'Bike Lane', vi: 'Làn đường xe đạp', x: 56, y: 14, size: 96, role: 'object' },
+          { emoji: '🌳', label: 'Urban Park', vi: 'Công viên đô thị', x: 80, y: 26, size: 112, role: 'scenery' }
+        ],
+        en: 'Urban planners redesign neighborhoods around people rather than traffic. Within a fifteen-minute walk or bike ride, every family can reach a public library, a community clinic, and a leafy park.',
+        vi: 'Các nhà quy hoạch đô thị thiết kế lại khu phố xoay quanh con người thay vì xe cộ. Chỉ trong mười lăm phút đi bộ hoặc đạp xe, mỗi gia đình đều tới được thư viện công cộng, phòng khám cộng đồng và công viên rợp bóng.',
+        vocab: [
+          { w: 'neighborhood', ipa: '/ˈneɪ.bər.hʊd/', vi: 'khu dân cư / khu phố', emoji: '🏘️' },
+          { w: 'sustainable', ipa: '/səˈsteɪ.nə.bəl/', vi: 'bền vững', emoji: '♻️' }
+        ]
+      },
+      {
+        bg: 'assets/art/books/scene_beach.webp',
+        mood: 'sunny',
+        pan: 'right',
+        chars: [{ id: 'mimi', x: 24, y: 10, scale: 0.92 }],
+        props: [
+          { emoji: '💧', label: 'Rainwater System', vi: 'Hệ thống hứng nước mưa', x: 58, y: 22, size: 88, role: 'object' },
+          { emoji: '🌊', label: 'Clean Coastline', vi: 'Bờ biển sạch xanh', x: 82, y: 30, size: 96, role: 'scenery' }
+        ],
+        en: 'When heavy storms arrive, sponge pavements absorb rainwater and channel it into underground reservoirs. Later, that stored water irrigates city orchards during dry summer weeks.',
+        vi: 'Khi mưa bão ập tới, mặt đường thấm nước sẽ hút nước mưa rồi dẫn xuống các bể chứa ngầm. Sau đó, nguồn nước tích trữ ấy được dùng để tưới những vườn cây ăn quả giữa mùa hè khô hạn.',
+        vocab: [
+          { w: 'absorb', ipa: '/əbˈzɔːrb/', vi: 'hấp thụ / thấm hút', emoji: '💧' },
+          { w: 'reservoir', ipa: '/ˈrez.ə.vwɑːr/', vi: 'hồ / bể chứa nước', emoji: '🌊' }
+        ]
+      },
+      {
+        bg: 'assets/art/books/scene_night.webp',
+        mood: 'night',
+        pan: 'center',
+        chars: [{ id: 'toby', x: 20, y: 10, scale: 0.9 }],
+        props: [
+          { emoji: '💡', label: 'Smart Sensors', vi: 'Cảm biến thông minh', x: 54, y: 60, size: 84, role: 'object' },
+          { emoji: '🛰️', label: 'Weather Grid', vi: 'Mạng lưới dự báo', x: 78, y: 70, size: 80, role: 'object' }
+        ],
+        en: 'Smart sensors quietly monitor air quality, energy demand, and street lighting after dusk. Because streetlights dim gently when roads are empty, the city preserves electricity without sacrificing safety.',
+        vi: 'Các cảm biến thông minh âm thầm theo dõi chất lượng không khí, nhu cầu điện năng và đèn đường khi trời tối. Nhờ đèn tự dịu xuống khi đường vắng, thành phố tiết kiệm điện mà vẫn đảm bảo an toàn.',
+        vocab: [
+          { w: 'monitor', ipa: '/ˈmɒn.ɪ.tər/', vi: 'theo dõi / giám sát', emoji: '📡' },
+          { w: 'preserve', ipa: '/prɪˈzɜːrv/', vi: 'bảo tồn / giữ gìn', emoji: '💡' }
+        ]
+      },
+      {
+        bg: 'assets/art/books/scene_sunset.webp',
+        mood: 'sunset',
+        pan: 'center',
+        chars: [{ id: 'toby', x: 30, y: 10, scale: 0.92 }, { id: 'mimi', x: 70, y: 10, scale: 0.9 }],
+        props: [
+          { emoji: '🌱', label: 'Shared Vision', vi: 'Tầm nhìn chung', x: 50, y: 18, size: 96, role: 'badge' }
+        ],
+        en: 'Yet technology alone cannot build a remarkable city. True innovation begins when curious students, engineers, and neighbors collaborate to design fairer, healthier places for future generations.',
+        vi: 'Thế nhưng công nghệ đơn lẻ không thể tạo nên một thành phố đáng sống. Đổi mới thực sự bắt đầu khi học sinh ham học hỏi, kỹ sư và cư dân cùng hợp tác kiến tạo không gian công bằng và khỏe mạnh hơn cho thế hệ mai sau.',
+        vocab: [
+          { w: 'innovation', ipa: '/ˌɪn.əˈveɪ.ʃən/', vi: 'sự đổi mới sáng tạo', emoji: '🚀' },
+          { w: 'collaborate', ipa: '/kəˈlæb.ə.reɪt/', vi: 'hợp tác cùng nhau', emoji: '🤝' }
+        ]
+      }
+    ],
+    moralEn: 'Great cities blend smart technology with human care and respect for nature.',
+    moralVi: 'Thành phố đáng sống kết hợp công nghệ thông minh với sự quan tâm giữa con người và thiên nhiên.',
+    quiz: [
+      {
+        qEn: 'How do sponge pavements help cities during heavy storms?',
+        qVi: 'Mặt đường thấm nước giúp thành phố thế nào khi có mưa lớn?',
+        options: [
+          { text: 'They absorb rainwater and store it underground', emoji: '💧', correct: true },
+          { text: 'They turn streets into ice rinks', emoji: '🧊', correct: false },
+          { text: 'They block all sunlight from parks', emoji: '🌑', correct: false }
+        ]
+      },
+      {
+        qEn: 'What does the author say is needed beyond technology?',
+        qVi: 'Tác giả cho rằng ngoài công nghệ, thành phố còn cần điều gì?',
+        options: [
+          { text: 'People collaborating for future generations', emoji: '🤝', correct: true },
+          { text: 'More noisy traffic highways', emoji: '🚗', correct: false },
+          { text: 'Brighter streetlights on empty roads', emoji: '💡', correct: false }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'book_mind_choices',
+    num: 18,
+    level: 'B2',
+    category: 'original',
+    hasStudioMp3: false,
+    ageHint: '12–15+ tuổi',
+    titleEn: 'The Art of Clear Thinking',
+    titleVi: 'Sức Mạnh Tư Duy Phản Biện',
+    subtitle: 'Tâm Lý, Bằng Chứng & Quyết Định Sáng Suốt',
+    minutes: '4 phút',
+    coverBg: 'assets/art/books/scene_forest.webp',
+    coverChar: 'mimi',
+    coverEmoji: '🧠',
+    accent: '#7C3AED',
+    softBg: '#F5F3FF',
+    pages: [
+      {
+        bg: 'assets/art/books/scene_forest.webp',
+        mood: 'morning',
+        pan: 'left',
+        chars: [{ id: 'mimi', x: 20, y: 10, scale: 0.92 }],
+        props: [
+          { emoji: '🧠', label: 'Curious Mind', vi: 'Trí tò mò sáng suốt', x: 58, y: 26, size: 102, role: 'object' },
+          { emoji: '❓', label: 'Deep Question', vi: 'Câu hỏi sâu sắc', x: 80, y: 60, size: 74, role: 'badge' }
+        ],
+        en: 'Every day, thousands of headlines, videos, and opinions compete for our attention. Critical thinking acts like a compass, helping us pause before reacting and ask whether a claim is truly supported by evidence.',
+        vi: 'Mỗi ngày, hàng nghìn tiêu đề, video và ý kiến tranh giành sự chú ý của chúng ta. Tư duy phản biện giống như chiếc la bàn, giúp ta dừng lại trước khi phản ứng và tự hỏi liệu một nhận định có thực sự dựa trên bằng chứng hay không.',
+        vocab: [
+          { w: 'evidence', ipa: '/ˈev.ɪ.dəns/', vi: 'bằng chứng xác thực', emoji: '🔎' },
+          { w: 'compass', ipa: '/ˈkʌm.pəs/', vi: 'chiếc la bàn định hướng', emoji: '🧭' }
+        ]
+      },
+      {
+        bg: 'assets/art/books/scene_cottage.webp',
+        mood: 'cozy',
+        pan: 'center',
+        chars: [{ id: 'mimi', x: 24, y: 10, scale: 0.9 }, { id: 'lulu', x: 76, y: 10, scale: 0.88 }],
+        props: [
+          { emoji: '⚖️', label: 'Balanced View', vi: 'Góc nhìn cân bằng', x: 50, y: 22, size: 96, role: 'object' }
+        ],
+        en: 'Our brains sometimes prefer shortcuts called cognitive biases. For instance, confirmation bias makes us notice facts that agree with our existing beliefs while ignoring reliable information that challenges them.',
+        vi: 'Bộ não đôi khi thích đi đường tắt gọi là thiên kiến nhận thức. Chẳng hạn, thiên kiến xác nhận khiến ta chỉ chú ý những thông tin ủng hộ niềm tin sẵn có mà bỏ qua dữ liệu đáng tin cậy trái chiều.',
+        vocab: [
+          { w: 'bias', ipa: '/ˈbaɪ.əs/', vi: 'thiên kiến / thành kiến', emoji: '⚖️' },
+          { w: 'reliable', ipa: '/rɪˈlaɪ.ə.bəl/', vi: 'đáng tin cậy', emoji: '✅' }
+        ]
+      },
+      {
+        bg: 'assets/art/books/scene_hills.webp',
+        mood: 'sunny',
+        pan: 'right',
+        chars: [{ id: 'lulu', x: 22, y: 10, scale: 0.9 }],
+        props: [
+          { emoji: '🔍', label: 'Verify Sources', vi: 'Kiểm chứng nguồn tin', x: 56, y: 20, size: 92, role: 'object' },
+          { emoji: '📚', label: 'Research', vi: 'Tra cứu đối chiếu', x: 80, y: 16, size: 90, role: 'object' }
+        ],
+        en: 'To analyze a surprising story, skilled thinkers check three things: who created the message, what objective sources confirm it, and whether important context has been left out to trigger strong emotions.',
+        vi: 'Để phân tích một câu chuyện gây sốc, người tư duy sắc bén sẽ kiểm tra ba điều: ai tạo ra thông điệp, nguồn khách quan nào xác nhận nó, và liệu bối cảnh quan trọng có bị cắt bớt để kích động cảm xúc không.',
+        vocab: [
+          { w: 'analyze', ipa: '/ˈæn.ə.laɪz/', vi: 'phân tích', emoji: '🔬' },
+          { w: 'context', ipa: '/ˈkɒn.tekst/', vi: 'bối cảnh / ngữ cảnh', emoji: '📖' }
+        ]
+      },
+      {
+        bg: 'assets/art/books/scene_autumn.webp',
+        mood: 'cozy',
+        pan: 'center',
+        chars: [{ id: 'mimi', x: 24, y: 10, scale: 0.92 }],
+        props: [
+          { emoji: '💬', label: 'Respectful Debate', vi: 'Tranh luận tôn trọng', x: 58, y: 24, size: 96, role: 'object' },
+          { emoji: '🤝', label: 'Open Mind', vi: 'Tư duy cởi mở', x: 80, y: 58, size: 78, role: 'badge' }
+        ],
+        en: 'Changing your mind when new proof appears is not a weakness; it is a sign of intellectual courage. Honest dialogue invites everyone to evaluate ideas calmly rather than trying to win every argument.',
+        vi: 'Thay đổi quan điểm khi có bằng chứng mới không phải là điểm yếu; đó là dấu hiệu của bản lĩnh trí tuệ. Đối thoại chân thành mời gọi mọi người đánh giá ý tưởng bình tĩnh thay vì cố thắng mọi cuộc tranh cãi.',
+        vocab: [
+          { w: 'evaluate', ipa: '/ɪˈvæl.ju.eɪt/', vi: 'đánh giá khách quan', emoji: '📊' },
+          { w: 'courage', ipa: '/ˈkʌr.ɪdʒ/', vi: 'lòng dũng cảm / bản lĩnh', emoji: '🦁' }
+        ]
+      },
+      {
+        bg: 'assets/art/books/scene_valley_green.webp',
+        mood: 'sunny',
+        pan: 'center',
+        chars: [{ id: 'mimi', x: 30, y: 10, scale: 0.92 }, { id: 'leo', x: 70, y: 10, scale: 0.92 }],
+        props: [
+          { emoji: '🌟', label: 'Clear Decisions', vi: 'Quyết định sáng suốt', x: 50, y: 22, size: 92, role: 'badge' }
+        ],
+        en: 'With practice, curiosity and patience become habits. Clear thinkers stay humble, verify before sharing, and make thoughtful choices that benefit both themselves and the communities around them.',
+        vi: 'Nhờ rèn luyện mỗi ngày, sự tò mò và kiên nhẫn trở thành thói quen. Người tư duy sáng rõ luôn khiêm tốn, kiểm chứng trước khi chia sẻ và đưa ra lựa chọn sâu sắc có ích cho bản thân lẫn cộng đồng.',
+        vocab: [
+          { w: 'verify', ipa: '/ˈver.ɪ.faɪ/', vi: 'kiểm chứng / xác minh', emoji: '✔️' },
+          { w: 'humble', ipa: '/ˈhʌm.bəl/', vi: 'khiêm tốn', emoji: '🌱' }
+        ]
+      }
+    ],
+    moralEn: 'Pause, verify evidence, and stay open-minded when exploring new ideas.',
+    moralVi: 'Hãy chậm lại, kiểm chứng bằng chứng và giữ tâm thế cởi mở khi đón nhận ý tưởng mới.',
+    quiz: [
+      {
+        qEn: 'What does confirmation bias cause people to do?',
+        qVi: 'Thiên kiến xác nhận khiến con người thường làm gì?',
+        options: [
+          { text: 'Notice facts that match existing beliefs', emoji: '⚖️', correct: true },
+          { text: 'Check every source twice', emoji: '🔍', correct: false },
+          { text: 'Forget their own favorite hobbies', emoji: '🎨', correct: false }
+        ]
+      },
+      {
+        qEn: 'According to the story, changing your mind based on new proof is a sign of:',
+        qVi: 'Theo câu chuyện, thay đổi quan điểm dựa trên bằng chứng mới là dấu hiệu của:',
+        options: [
+          { text: 'Intellectual courage', emoji: '🦁', correct: true },
+          { text: 'Extreme impatience', emoji: '⏰', correct: false },
+          { text: 'Weak memory', emoji: '💭', correct: false }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'book_global_voices',
+    num: 19,
+    level: 'B2',
+    category: 'original',
+    hasStudioMp3: false,
+    ageHint: '12–15+ tuổi',
+    titleEn: 'Voices Across Borders',
+    titleVi: 'Tiếng Nói Toàn Cầu',
+    subtitle: 'Cộng Đồng, Kinh Tế Chia Sẻ & Lãnh Đạo',
+    minutes: '4 phút',
+    coverBg: 'assets/art/books/scene_hills_wide.webp',
+    coverChar: 'leo',
+    coverEmoji: '🌍',
+    accent: '#0D9488',
+    softBg: '#F0FDFA',
+    pages: [
+      {
+        bg: 'assets/art/books/scene_hills_wide.webp',
+        mood: 'morning',
+        pan: 'center',
+        chars: [{ id: 'leo', x: 20, y: 10, scale: 0.92 }],
+        props: [
+          { emoji: '🌍', label: 'Connected World', vi: 'Thế giới kết nối', x: 56, y: 24, size: 106, role: 'object' },
+          { emoji: '✉️', label: 'Youth Exchange', vi: 'Giao lưu thanh thiếu niên', x: 80, y: 60, size: 78, role: 'object' }
+        ],
+        en: 'At an international youth summit, students from twelve countries gathered around one table with a shared challenge: how could local communities support fairness, opportunity, and clean trade across borders?',
+        vi: 'Tại hội nghị thanh thiếu niên quốc tế, học sinh từ mười hai quốc gia quây quần bên cùng một bàn với bài toán chung: làm thế nào để các cộng đồng địa phương thúc đẩy sự công bằng, cơ hội và thương mại sạch xuyên biên giới?',
+        vocab: [
+          { w: 'summit', ipa: '/ˈsʌm.ɪt/', vi: 'hội nghị thượng đỉnh', emoji: '🏛️' },
+          { w: 'opportunity', ipa: '/ˌɒp.əˈtjuː.nə.ti/', vi: 'cơ hội phát triển', emoji: '🌟' }
+        ]
+      },
+      {
+        bg: 'assets/art/books/scene_path.webp',
+        mood: 'sunny',
+        pan: 'left',
+        chars: [{ id: 'leo', x: 24, y: 10, scale: 0.9 }, { id: 'toby', x: 76, y: 10, scale: 0.88 }],
+        props: [
+          { emoji: '🤝', label: 'Empathy First', vi: 'Thấu cảm trước tiên', x: 50, y: 22, size: 96, role: 'object' }
+        ],
+        en: 'At first, debates grew tense because each delegate saw economics through a different lens. Then Leo suggested a simple rule: before proposing a solution, everyone had to summarize another speaker’s concern fairly.',
+        vi: 'Ban đầu, cuộc tranh luận khá căng thẳng vì mỗi đại biểu nhìn kinh tế qua một lăng kính khác nhau. Sau đó Leo đề xuất một nguyên tắc giản dị: trước khi đưa ra giải pháp, ai cũng phải tóm tắt công bằng mối bận tâm của người kia.',
+        vocab: [
+          { w: 'delegate', ipa: '/ˈdel.ɪ.ɡət/', vi: 'đại biểu', emoji: '🎤' },
+          { w: 'perspective', ipa: '/pəˈspek.tɪv/', vi: 'góc nhìn / quan điểm', emoji: '👁️' }
+        ]
+      },
+      {
+        bg: 'assets/art/books/scene_cottage.webp',
+        mood: 'cozy',
+        pan: 'right',
+        chars: [{ id: 'mimi', x: 24, y: 10, scale: 0.9 }],
+        props: [
+          { emoji: '📚', label: 'Open Library', vi: 'Thư viện cộng đồng mở', x: 56, y: 18, size: 94, role: 'object' },
+          { emoji: '🛠️', label: 'Skill Sharing', vi: 'Chia sẻ kỹ năng', x: 80, y: 24, size: 84, role: 'object' }
+        ],
+        en: 'Slowly, listening transformed frustration into creativity. The group launched a cooperative platform linking rural artisans with young designers, ensuring fair wages and preserving traditional crafts.',
+        vi: 'Dần dần, việc lắng nghe biến sự bức xúc thành sáng tạo. Cả nhóm xây dựng một nền tảng hợp tác kết nối nghệ nhân vùng quê với nhà thiết kế trẻ, đảm bảo thu nhập công bằng và gìn giữ nghề thủ công truyền thống.',
+        vocab: [
+          { w: 'cooperative', ipa: '/kəʊˈɒp.ər.ə.tɪv/', vi: 'mang tính hợp tác', emoji: '🤝' },
+          { w: 'traditional', ipa: '/trəˈdɪʃ.ən.əl/', vi: 'truyền thống', emoji: '🏺' }
+        ]
+      },
+      {
+        bg: 'assets/art/books/scene_hills.webp',
+        mood: 'sunny',
+        pan: 'center',
+        chars: [{ id: 'lulu', x: 22, y: 10, scale: 0.9 }],
+        props: [
+          { emoji: '⚖️', label: 'Transparent Rules', vi: 'Quy tắc minh bạch', x: 54, y: 20, size: 96, role: 'object' },
+          { emoji: '📊', label: 'Shared Impact', vi: 'Tác động chung', x: 78, y: 22, size: 84, role: 'object' }
+        ],
+        en: 'To build lasting trust, the students drafted transparent rules on how funds would be allocated and published open reports every season. Accountability kept every partner proud of the shared mission.',
+        vi: 'Để gây dựng niềm tin bền vững, các bạn soạn thảo quy tắc minh bạch về cách phân bổ ngân sách và công bố báo cáo mở mỗi mùa. Tinh thần trách nhiệm giải trình khiến mọi đối tác tự hào về sứ mệnh chung.',
+        vocab: [
+          { w: 'transparent', ipa: '/trænˈspær.ənt/', vi: 'minh bạch / rõ ràng', emoji: '🔍' },
+          { w: 'accountability', ipa: '/əˌkaʊn.təˈbɪl.ə.ti/', vi: 'trách nhiệm giải trình', emoji: '⚖️' }
+        ]
+      },
+      {
+        bg: 'assets/art/books/scene_sunset.webp',
+        mood: 'sunset',
+        pan: 'center',
+        chars: [{ id: 'leo', x: 28, y: 10, scale: 0.92 }, { id: 'lulu', x: 72, y: 10, scale: 0.9 }],
+        props: [
+          { emoji: '🏆', label: 'Global Unity', vi: 'Đoàn kết toàn cầu', x: 50, y: 22, size: 94, role: 'badge' }
+        ],
+        en: 'When the summit ended, the students realized that effective leadership is rarely the loudest voice in the room. It is the steady bridge that unites diverse talents toward common progress.',
+        vi: 'Khi hội nghị khép lại, các bạn nhận ra rằng lãnh đạo hiệu quả hiếm khi là giọng nói lớn nhất trong phòng. Đó là nhịp cầu bền bỉ gắn kết những tài năng đa dạng hướng về sự tiến bộ chung.',
+        vocab: [
+          { w: 'diverse', ipa: '/daɪˈvɜːrs/', vi: 'đa dạng', emoji: '🌈' },
+          { w: 'unite', ipa: '/juːˈnaɪt/', vi: 'đoàn kết / gắn kết', emoji: '🌍' }
+        ]
+      }
+    ],
+    moralEn: 'True leadership listens deeply and builds bridges across diverse perspectives.',
+    moralVi: 'Lãnh đạo đích thực là biết lắng nghe sâu sắc và bắc nhịp cầu giữa nhiều góc nhìn đa dạng.',
+    quiz: [
+      {
+        qEn: 'What rule did Leo propose to calm the tense debate?',
+        qVi: 'Leo đề xuất nguyên tắc nào để làm dịu cuộc tranh luận căng thẳng?',
+        options: [
+          { text: 'Summarize another speaker’s concern fairly first', emoji: '🤝', correct: true },
+          { text: 'Only let the loudest person speak', emoji: '📣', correct: false },
+          { text: 'Cancel the summit immediately', emoji: '🚪', correct: false }
+        ]
+      },
+      {
+        qEn: 'How did the students build lasting trust in their cooperative project?',
+        qVi: 'Các học sinh xây dựng niềm tin bền vững cho dự án hợp tác bằng cách nào?',
+        options: [
+          { text: 'Transparent rules and open seasonal reports', emoji: '⚖️', correct: true },
+          { text: 'Keeping all budgets secret', emoji: '🔒', correct: false },
+          { text: 'Ignoring rural artisans’ ideas', emoji: '🙈', correct: false }
+        ]
+      }
+    ]
   }
 ];
 

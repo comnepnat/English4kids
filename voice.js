@@ -1375,22 +1375,33 @@
     const saveCloudBtn = $('btn-save-cloud-tts');
     if (saveCloudBtn) {
       saveCloudBtn.addEventListener('click', () => {
-        prefs.cloudProvider = ($('voice-cloud-provider').value || 'google');
-        prefs.cloudApiKey = ($('voice-cloud-key').value || '').trim();
-        prefs.speechEngine = prefs.cloudApiKey ? 'google' : 'device';
-        cloudFailStreak = 0;
-        cloudVoiceStart.google = 0;
-        cloudVoiceStart.openai = 0;
-        cloudBlobCache.clear();
-        saveVoicePrefs();
-        syncEnginePanelsUI();
-        updateActiveVoiceStatusUI();
-        playSoundEffect('star');
-        const msg = $('voice-cloud-status');
-        if (msg) {
-          msg.textContent = prefs.cloudApiKey
-            ? '✅ Đã lưu API Key! Bấm "Nghe thử cả câu" để kiểm tra giọng Cloud AI.'
-            : 'ℹ️ Bạn chưa nhập API Key — app tạm dùng Giọng máy thiết bị.';
+        const doSave = () => {
+          prefs.cloudProvider = ($('voice-cloud-provider').value || 'google');
+          prefs.cloudApiKey = ($('voice-cloud-key').value || '').trim();
+          prefs.speechEngine = prefs.cloudApiKey ? 'google' : 'device';
+          cloudFailStreak = 0;
+          cloudVoiceStart.google = 0;
+          cloudVoiceStart.openai = 0;
+          cloudBlobCache.clear();
+          saveVoicePrefs();
+          syncEnginePanelsUI();
+          updateActiveVoiceStatusUI();
+          playSoundEffect('star');
+          const msg = $('voice-cloud-status');
+          if (msg) {
+            msg.textContent = prefs.cloudApiKey
+              ? '✅ Đã lưu API Key! Bấm "Nghe thử cả câu" để kiểm tra giọng Cloud AI.'
+              : 'ℹ️ Bạn chưa nhập API Key — app tạm dùng Giọng máy thiết bị.';
+          }
+        };
+
+        if (typeof window.requireParentGate === 'function') {
+          window.requireParentGate(doSave, {
+            title: '☁️ Lưu API Key Giọng Đọc',
+            subtitle: 'Xác nhận Phụ huynh để lưu hoặc đổi Cloud TTS API Key.'
+          });
+        } else {
+          doSave();
         }
       });
     }

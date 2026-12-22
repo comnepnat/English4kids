@@ -6,10 +6,11 @@
  * - Images, fonts and word-audio MP3s: cache first, so each picture or sound is
  *   downloaded once and then appears instantly.
  */
-const VERSION = 'e4k-v20';
+const VERSION = 'e4k-v23';
 const SHELL_CACHE = `${ VERSION }-shell`;
 const MEDIA_CACHE = `${ VERSION }-media`;
 const MAX_MEDIA_ENTRIES = 1500;
+let mediaPutCount = 0;
 
 const SHELL_FILES = [
   './',
@@ -89,7 +90,10 @@ async function cacheFirst(request) {
   const response = await fetch(request);
   // Opaque (cross-origin, no-cors) responses are fine to cache for images and audio.
   if (response && (response.ok || response.type === 'opaque')) {
-    cache.put(request, response.clone()).then(() => trimCache(MEDIA_CACHE, MAX_MEDIA_ENTRIES));
+    cache.put(request, response.clone()).then(() => {
+      mediaPutCount += 1;
+      if (mediaPutCount % 40 === 0) return trimCache(MEDIA_CACHE, MAX_MEDIA_ENTRIES);
+    });
   }
   return response;
 }

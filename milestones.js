@@ -138,12 +138,55 @@
     };
   };
 
+  window.stopMilestonesExam = function () {
+    stopExamTimer();
+    exam.active = false;
+  };
+
   /* ------------------------------------------------------------------
      Question Generator (5 Multi-Skill Exercise Formats)
      ------------------------------------------------------------------ */
+  function getVisualKey(card) {
+    if (typeof window.getCardVisualKey === 'function') return window.getCardVisualKey(card);
+    if (!card) return '';
+    if (card.colorHex) return `color:${ card.colorHex }`;
+    if (typeof card.numberVal === 'number') return `num:${ card.numberVal }`;
+    return `emoji:${ card.emoji || card.id }`;
+  }
+
   function pickDistractors(target, pool, count = 3) {
-    const candidates = pool.filter(c => c.id !== target.id && c.en.toLowerCase() !== target.en.toLowerCase());
-    return shuffleArray(candidates).slice(0, count);
+    const usedIds = new Set([target.id]);
+    const usedEn = new Set([String(target.en || '').trim().toLowerCase()]);
+    const usedVi = new Set([String(target.vi || '').trim().toLowerCase()]);
+    const usedVis = new Set([getVisualKey(target)]);
+    const picked = [];
+    const shuffled = shuffleArray(pool);
+
+    for (const c of shuffled) {
+      if (picked.length >= count) break;
+      const en = String(c.en || '').trim().toLowerCase();
+      const vi = String(c.vi || '').trim().toLowerCase();
+      const vis = getVisualKey(c);
+      if (usedIds.has(c.id) || usedEn.has(en) || usedVi.has(vi) || usedVis.has(vis)) continue;
+      usedIds.add(c.id);
+      usedEn.add(en);
+      usedVi.add(vi);
+      usedVis.add(vis);
+      picked.push(c);
+    }
+
+    if (picked.length < count) {
+      for (const c of shuffled) {
+        if (picked.length >= count) break;
+        const en = String(c.en || '').trim().toLowerCase();
+        if (usedIds.has(c.id) || usedEn.has(en)) continue;
+        usedIds.add(c.id);
+        usedEn.add(en);
+        picked.push(c);
+      }
+    }
+
+    return picked;
   }
 
   function maskWordInSentence(sentence, word) {

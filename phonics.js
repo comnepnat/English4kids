@@ -389,15 +389,18 @@
     }
   ];
 
-  // 32 Blending words grouped into 6 Word Families
+  // 53 Blending words grouped into 9 Word Families (Science of Reading progression)
   const BLEND_FAMILIES = [
-    { id: 'all', label: '🌈 Tất cả (33 từ)' },
+    { id: 'all', label: '🌈 Tất cả (53 từ)' },
     { id: 'at_an', label: '🐱 Nhóm -AT / -AN' },
     { id: 'og_ox', label: '🐶 Nhóm -OG / -OX' },
     { id: 'un_ug', label: '☀️ Nhóm -UN / -UG' },
     { id: 'ig_in', label: '🐷 Nhóm -IG / -IN' },
     { id: 'ed_en', label: '🛏️ Nhóm -ED / -EN' },
-    { id: 'digraphs', label: '✨ Âm ghép SH/CH/TH' }
+    { id: 'digraphs', label: '✨ Âm ghép SH/CH/TH' },
+    { id: 'magic_e', label: '✨ Magic E (a_e / i_e / o_e)' },
+    { id: 'vowel_teams', label: '🌈 Nguyên âm đôi (ee / ea / ai / oa)' },
+    { id: 'r_controlled', label: '🚗 Âm R (ar / or / ir)' }
   ];
 
   const BLEND_WORDS = [
@@ -416,7 +419,7 @@
     { word: 'BOX', family: 'og_ox', familyLabel: 'Nhóm vần -OX', vi: 'Cái Hộp', emoji: '📦', ipa: '/bɒks/', parts: [{ ch: 'B', speak: 'buh', ipa: '/b/' }, { ch: 'O', speak: 'aw', ipa: '/ɒ/' }, { ch: 'X', speak: 'ks', ipa: '/ks/' }] },
     { word: 'FOX', family: 'og_ox', familyLabel: 'Nhóm vần -OX', vi: 'Con Cáo', emoji: '🦊', ipa: '/fɒks/', parts: [{ ch: 'F', speak: 'fff', ipa: '/f/' }, { ch: 'O', speak: 'aw', ipa: '/ɒ/' }, { ch: 'X', speak: 'ks', ipa: '/ks/' }] },
 
-    // -UN / -UG (5)
+    // -UN / -UG (6)
     { word: 'SUN', family: 'un_ug', familyLabel: 'Nhóm vần -UN', vi: 'Mặt Trời', emoji: '☀️', ipa: '/sʌn/', parts: [{ ch: 'S', speak: 'sss', ipa: '/s/' }, { ch: 'U', speak: 'uh', ipa: '/ʌ/' }, { ch: 'N', speak: 'nnn', ipa: '/n/' }] },
     { word: 'RUN', family: 'un_ug', familyLabel: 'Nhóm vần -UN', vi: 'Chạy Nhanh', emoji: '🏃', ipa: '/rʌn/', parts: [{ ch: 'R', speak: 'rrr', ipa: '/r/' }, { ch: 'U', speak: 'uh', ipa: '/ʌ/' }, { ch: 'N', speak: 'nnn', ipa: '/n/' }] },
     { word: 'BUS', family: 'un_ug', familyLabel: 'Nhóm vần -US', vi: 'Xe Buýt', emoji: '🚌', ipa: '/bʌs/', parts: [{ ch: 'B', speak: 'buh', ipa: '/b/' }, { ch: 'U', speak: 'uh', ipa: '/ʌ/' }, { ch: 'S', speak: 'sss', ipa: '/s/' }] },
@@ -444,7 +447,90 @@
     { word: 'SHOP', family: 'digraphs', familyLabel: 'Âm ghép SH', vi: 'Cửa Hàng', emoji: '🏪', ipa: '/ʃɒp/', parts: [{ ch: 'SH', speak: 'shhh', ipa: '/ʃ/' }, { ch: 'O', speak: 'aw', ipa: '/ɒ/' }, { ch: 'P', speak: 'puh', ipa: '/p/' }] },
     { word: 'CHIP', family: 'digraphs', familyLabel: 'Âm ghép CH', vi: 'Khoai Chiên', emoji: '🍟', ipa: '/tʃɪp/', parts: [{ ch: 'CH', speak: 'chuh', ipa: '/tʃ/' }, { ch: 'I', speak: 'ih', ipa: '/ɪ/' }, { ch: 'P', speak: 'puh', ipa: '/p/' }] },
     { word: 'CHIN', family: 'digraphs', familyLabel: 'Âm ghép CH', vi: 'Cái Cằm', emoji: '🧑', ipa: '/tʃɪn/', parts: [{ ch: 'CH', speak: 'chuh', ipa: '/tʃ/' }, { ch: 'I', speak: 'ih', ipa: '/ɪ/' }, { ch: 'N', speak: 'nnn', ipa: '/n/' }] },
-    { word: 'BATH', family: 'digraphs', familyLabel: 'Âm ghép TH', vi: 'Bồn Tắm', emoji: '🛁', ipa: '/bɑːθ/', parts: [{ ch: 'B', speak: 'buh', ipa: '/b/' }, { ch: 'A', speak: 'ah', ipa: '/ɑː/' }, { ch: 'TH', speak: 'thhh', ipa: '/θ/' }] }
+    { word: 'BATH', family: 'digraphs', familyLabel: 'Âm ghép TH', vi: 'Bồn Tắm', emoji: '🛁', ipa: '/bɑːθ/', parts: [{ ch: 'B', speak: 'buh', ipa: '/b/' }, { ch: 'A', speak: 'ah', ipa: '/ɑː/' }, { ch: 'TH', speak: 'thhh', ipa: '/θ/' }] },
+
+    // Magic E: a_e / i_e / o_e / u_e (7)
+    { word: 'CAKE', family: 'magic_e', familyLabel: 'Magic E (a_e)', vi: 'Bánh Kem', emoji: '🎂', ipa: '/keɪk/', parts: [{ ch: 'C', speak: 'kuh', ipa: '/k/' }, { ch: 'A', speak: 'ay', ipa: '/eɪ/' }, { ch: 'K', speak: 'kuh', ipa: '/k/' }, { ch: 'E', speak: '', ipa: '✨câm' }] },
+    { word: 'LAKE', family: 'magic_e', familyLabel: 'Magic E (a_e)', vi: 'Cái Hồ', emoji: '🏞️', ipa: '/leɪk/', parts: [{ ch: 'L', speak: 'lll', ipa: '/l/' }, { ch: 'A', speak: 'ay', ipa: '/eɪ/' }, { ch: 'K', speak: 'kuh', ipa: '/k/' }, { ch: 'E', speak: '', ipa: '✨câm' }] },
+    { word: 'BIKE', family: 'magic_e', familyLabel: 'Magic E (i_e)', vi: 'Xe Đạp', emoji: '🚲', ipa: '/baɪk/', parts: [{ ch: 'B', speak: 'buh', ipa: '/b/' }, { ch: 'I', speak: 'eye', ipa: '/aɪ/' }, { ch: 'K', speak: 'kuh', ipa: '/k/' }, { ch: 'E', speak: '', ipa: '✨câm' }] },
+    { word: 'KITE', family: 'magic_e', familyLabel: 'Magic E (i_e)', vi: 'Con Diều', emoji: '🪁', ipa: '/kaɪt/', parts: [{ ch: 'K', speak: 'kuh', ipa: '/k/' }, { ch: 'I', speak: 'eye', ipa: '/aɪ/' }, { ch: 'T', speak: 'tuh', ipa: '/t/' }, { ch: 'E', speak: '', ipa: '✨câm' }] },
+    { word: 'HOME', family: 'magic_e', familyLabel: 'Magic E (o_e)', vi: 'Ngôi Nhà', emoji: '🏠', ipa: '/hoʊm/', parts: [{ ch: 'H', speak: 'huh', ipa: '/h/' }, { ch: 'O', speak: 'oh', ipa: '/oʊ/' }, { ch: 'M', speak: 'mmm', ipa: '/m/' }, { ch: 'E', speak: '', ipa: '✨câm' }] },
+    { word: 'NOSE', family: 'magic_e', familyLabel: 'Magic E (o_e)', vi: 'Cái Mũi', emoji: '👃', ipa: '/noʊz/', parts: [{ ch: 'N', speak: 'nnn', ipa: '/n/' }, { ch: 'O', speak: 'oh', ipa: '/oʊ/' }, { ch: 'S', speak: 'zzz', ipa: '/z/' }, { ch: 'E', speak: '', ipa: '✨câm' }] },
+    { word: 'CUBE', family: 'magic_e', familyLabel: 'Magic E (u_e)', vi: 'Khối Lập Phương', emoji: '🧊', ipa: '/kjuːb/', parts: [{ ch: 'C', speak: 'kuh', ipa: '/k/' }, { ch: 'U', speak: 'you', ipa: '/juː/' }, { ch: 'B', speak: 'buh', ipa: '/b/' }, { ch: 'E', speak: '', ipa: '✨câm' }] },
+
+    // Vowel Teams: ee / ea / ai / oa (7)
+    { word: 'BEE', family: 'vowel_teams', familyLabel: 'Nguyên âm đôi EE', vi: 'Con Ong', emoji: '🐝', ipa: '/biː/', parts: [{ ch: 'B', speak: 'buh', ipa: '/b/' }, { ch: 'EE', speak: 'eee', ipa: '/iː/' }] },
+    { word: 'TREE', family: 'vowel_teams', familyLabel: 'Nguyên âm đôi EE', vi: 'Cái Cây', emoji: '🌳', ipa: '/triː/', parts: [{ ch: 'TR', speak: 'truh', ipa: '/tr/' }, { ch: 'EE', speak: 'eee', ipa: '/iː/' }] },
+    { word: 'READ', family: 'vowel_teams', familyLabel: 'Nguyên âm đôi EA', vi: 'Đọc Sách', emoji: '📖', ipa: '/riːd/', parts: [{ ch: 'R', speak: 'rrr', ipa: '/r/' }, { ch: 'EA', speak: 'eee', ipa: '/iː/' }, { ch: 'D', speak: 'duh', ipa: '/d/' }] },
+    { word: 'RAIN', family: 'vowel_teams', familyLabel: 'Nguyên âm đôi AI', vi: 'Cơn Mưa', emoji: '🌧️', ipa: '/reɪn/', parts: [{ ch: 'R', speak: 'rrr', ipa: '/r/' }, { ch: 'AI', speak: 'ay', ipa: '/eɪ/' }, { ch: 'N', speak: 'nnn', ipa: '/n/' }] },
+    { word: 'TRAIN', family: 'vowel_teams', familyLabel: 'Nguyên âm đôi AI', vi: 'Tàu Hỏa', emoji: '🚂', ipa: '/treɪn/', parts: [{ ch: 'TR', speak: 'truh', ipa: '/tr/' }, { ch: 'AI', speak: 'ay', ipa: '/eɪ/' }, { ch: 'N', speak: 'nnn', ipa: '/n/' }] },
+    { word: 'BOAT', family: 'vowel_teams', familyLabel: 'Nguyên âm đôi OA', vi: 'Con Thuyền', emoji: '⛵', ipa: '/boʊt/', parts: [{ ch: 'B', speak: 'buh', ipa: '/b/' }, { ch: 'OA', speak: 'oh', ipa: '/oʊ/' }, { ch: 'T', speak: 'tuh', ipa: '/t/' }] },
+    { word: 'GOAT', family: 'vowel_teams', familyLabel: 'Nguyên âm đôi OA', vi: 'Con Dê', emoji: '🐐', ipa: '/ɡoʊt/', parts: [{ ch: 'G', speak: 'guh', ipa: '/ɡ/' }, { ch: 'OA', speak: 'oh', ipa: '/oʊ/' }, { ch: 'T', speak: 'tuh', ipa: '/t/' }] },
+
+    // R-Controlled: ar / or / ir (6)
+    { word: 'CAR', family: 'r_controlled', familyLabel: 'Âm R (AR)', vi: 'Ô Tô', emoji: '🚗', ipa: '/kɑːr/', parts: [{ ch: 'C', speak: 'kuh', ipa: '/k/' }, { ch: 'AR', speak: 'are', ipa: '/ɑːr/' }] },
+    { word: 'STAR', family: 'r_controlled', familyLabel: 'Âm R (AR)', vi: 'Ngôi Sao', emoji: '⭐', ipa: '/stɑːr/', parts: [{ ch: 'ST', speak: 'stuh', ipa: '/st/' }, { ch: 'AR', speak: 'are', ipa: '/ɑːr/' }] },
+    { word: 'PARK', family: 'r_controlled', familyLabel: 'Âm R (AR)', vi: 'Công Viên', emoji: '🏞️', ipa: '/pɑːrk/', parts: [{ ch: 'P', speak: 'puh', ipa: '/p/' }, { ch: 'AR', speak: 'are', ipa: '/ɑːr/' }, { ch: 'K', speak: 'kuh', ipa: '/k/' }] },
+    { word: 'FORK', family: 'r_controlled', familyLabel: 'Âm R (OR)', vi: 'Cái Nĩa', emoji: '🍴', ipa: '/fɔːrk/', parts: [{ ch: 'F', speak: 'fff', ipa: '/f/' }, { ch: 'OR', speak: 'or', ipa: '/ɔːr/' }, { ch: 'K', speak: 'kuh', ipa: '/k/' }] },
+    { word: 'CORN', family: 'r_controlled', familyLabel: 'Âm R (OR)', vi: 'Bắp Ngô', emoji: '🌽', ipa: '/kɔːrn/', parts: [{ ch: 'C', speak: 'kuh', ipa: '/k/' }, { ch: 'OR', speak: 'or', ipa: '/ɔːr/' }, { ch: 'N', speak: 'nnn', ipa: '/n/' }] },
+    { word: 'BIRD', family: 'r_controlled', familyLabel: 'Âm R (IR)', vi: 'Con Chim', emoji: '🐦', ipa: '/bɜːrd/', parts: [{ ch: 'B', speak: 'buh', ipa: '/b/' }, { ch: 'IR', speak: 'er', ipa: '/ɜːr/' }, { ch: 'D', speak: 'duh', ipa: '/d/' }] }
+  ];
+
+  // Keep 'all' label synced dynamically with BLEND_WORDS count
+  BLEND_FAMILIES[0].label = `🌈 Tất cả (${ BLEND_WORDS.length } từ)`;
+
+  // 50 High-Frequency Sight Words (Dolch / Fry) for instant reading fluency
+  const SIGHT_WORDS_DATA = [
+    { word: 'the', ipa: '/ðə/', vi: 'cái, con, người (mạo từ xác định)', emoji: '👉', sentenceEn: 'The cat is sleeping on the sofa.', sentenceVi: 'Con mèo đang ngủ trên ghế sô-pha.' },
+    { word: 'and', ipa: '/ænd/', vi: 'và', emoji: '➕', sentenceEn: 'Leo and Mimi like apples.', sentenceVi: 'Leo và Mimi thích táo.' },
+    { word: 'a', ipa: '/ə/', vi: 'một', emoji: '1️⃣', sentenceEn: 'I see a little red bird.', sentenceVi: 'Mình thấy một chú chim nhỏ màu đỏ.' },
+    { word: 'to', ipa: '/tuː/', vi: 'đến, tới, để', emoji: '➡️', sentenceEn: 'We walk to school together.', sentenceVi: 'Chúng mình cùng đi bộ đến trường.' },
+    { word: 'said', ipa: '/sed/', vi: 'đã nói', emoji: '💬', sentenceEn: 'Mom said it is time for dinner.', sentenceVi: 'Mẹ nói đến giờ ăn tối rồi.' },
+    { word: 'in', ipa: '/ɪn/', vi: 'ở trong', emoji: '📦', sentenceEn: 'The puppy is in the box.', sentenceVi: 'Chú cún đang ở trong hộp.' },
+    { word: 'he', ipa: '/hiː/', vi: 'anh ấy, cậu ấy', emoji: '👦', sentenceEn: 'He can ride a blue bike.', sentenceVi: 'Cậu ấy biết đi xe đạp màu xanh.' },
+    { word: 'I', ipa: '/aɪ/', vi: 'tôi, mình, con', emoji: '🙋', sentenceEn: 'I love reading funny stories.', sentenceVi: 'Mình thích đọc truyện vui nhộn.' },
+    { word: 'of', ipa: '/ɒv/', vi: 'của', emoji: '🔗', sentenceEn: 'I want a cup of warm milk.', sentenceVi: 'Con muốn một cốc sữa ấm.' },
+    { word: 'it', ipa: '/ɪt/', vi: 'nó', emoji: '🎯', sentenceEn: 'It is sunny and warm today.', sentenceVi: 'Hôm nay trời nắng và ấm áp.' },
+    { word: 'was', ipa: '/wɒz/', vi: 'đã từng là, đã ở', emoji: '⏪', sentenceEn: 'She was happy at the park.', sentenceVi: 'Bạn ấy đã rất vui ở công viên.' },
+    { word: 'you', ipa: '/juː/', vi: 'bạn, các bạn', emoji: '🫵', sentenceEn: 'Thank you for helping me!', sentenceVi: 'Cảm ơn bạn đã giúp mình nhé!' },
+    { word: 'they', ipa: '/ðeɪ/', vi: 'họ, chúng', emoji: '🧑‍🤝‍🧑', sentenceEn: 'They are playing with blocks.', sentenceVi: 'Họ đang chơi xếp hình.' },
+    { word: 'on', ipa: '/ɒn/', vi: 'ở trên', emoji: '⬆️', sentenceEn: 'The book is on the desk.', sentenceVi: 'Quyển sách ở trên bàn học.' },
+    { word: 'she', ipa: '/ʃiː/', vi: 'cô ấy, bạn nữ ấy', emoji: '👧', sentenceEn: 'She sings a sweet song.', sentenceVi: 'Bạn ấy hát một bài hát ngọt ngào.' },
+    { word: 'is', ipa: '/ɪz/', vi: 'là, đang, thì', emoji: '✨', sentenceEn: 'This kite is very tall.', sentenceVi: 'Con diều này bay rất cao.' },
+    { word: 'for', ipa: '/fɔːr/', vi: 'cho, dành cho', emoji: '🎁', sentenceEn: 'This gift is for you.', sentenceVi: 'Món quà này dành cho bạn.' },
+    { word: 'at', ipa: '/æt/', vi: 'ở tại, lúc', emoji: '📍', sentenceEn: 'Look at the bright stars!', sentenceVi: 'Nhìn những ngôi sao sáng kìa!' },
+    { word: 'his', ipa: '/hɪz/', vi: 'của cậu ấy', emoji: '🎒', sentenceEn: 'His hat is yellow and green.', sentenceVi: 'Cái mũ của cậu ấy màu vàng và xanh.' },
+    { word: 'but', ipa: '/bʌt/', vi: 'nhưng', emoji: '↔️', sentenceEn: 'It is small but very fast.', sentenceVi: 'Nó nhỏ nhưng chạy rất nhanh.' },
+    { word: 'that', ipa: '/ðæt/', vi: 'kia, đó, rằng', emoji: '👉', sentenceEn: 'Look at that big rainbow.', sentenceVi: 'Hãy nhìn cầu vồng to lớn kia kìa.' },
+    { word: 'with', ipa: '/wɪð/', vi: 'với, cùng với', emoji: '🤝', sentenceEn: 'I paint with my sister.', sentenceVi: 'Mình vẽ tranh cùng chị gái.' },
+    { word: 'all', ipa: '/ɔːl/', vi: 'tất cả', emoji: '🌈', sentenceEn: 'All the ducks swim in a line.', sentenceVi: 'Tất cả những chú vịt bơi thẳng hàng.' },
+    { word: 'we', ipa: '/wiː/', vi: 'chúng ta, chúng mình', emoji: '👨‍👩‍👧', sentenceEn: 'We brush our teeth every night.', sentenceVi: 'Chúng mình đánh răng mỗi tối.' },
+    { word: 'can', ipa: '/kæn/', vi: 'có thể', emoji: '💪', sentenceEn: 'Can you jump like a frog?', sentenceVi: 'Bạn có thể nhảy như ếch không?' },
+    { word: 'are', ipa: '/ɑːr/', vi: 'là, đang (số nhiều)', emoji: '👯', sentenceEn: 'The apples are sweet and crunchy.', sentenceVi: 'Những quả táo ngọt và giòn.' },
+    { word: 'up', ipa: '/ʌp/', vi: 'lên trên', emoji: '🔼', sentenceEn: 'The balloon flies up high.', sentenceVi: 'Quả bóng bay lên thật cao.' },
+    { word: 'had', ipa: '/hæd/', vi: 'đã có', emoji: '🧺', sentenceEn: 'We had a picnic last Sunday.', sentenceVi: 'Chúng mình đã đi dã ngoại Chủ nhật trước.' },
+    { word: 'my', ipa: '/maɪ/', vi: 'của tôi, của con', emoji: '💖', sentenceEn: 'My family loves music.', sentenceVi: 'Gia đình mình yêu âm nhạc.' },
+    { word: 'her', ipa: '/hɜːr/', vi: 'của cô ấy, cô ấy', emoji: '🎀', sentenceEn: 'Her coat is warm and pink.', sentenceVi: 'Áo khoác của bạn ấy ấm và màu hồng.' },
+    { word: 'what', ipa: '/wɒt/', vi: 'cái gì', emoji: '❓', sentenceEn: 'What color is your bag?', sentenceVi: 'Cặp sách của bạn màu gì thế?' },
+    { word: 'there', ipa: '/ðeər/', vi: 'ở đó, có', emoji: '📌', sentenceEn: 'There is a tree near my home.', sentenceVi: 'Có một cái cây gần nhà mình.' },
+    { word: 'out', ipa: '/aʊt/', vi: 'ra ngoài', emoji: '🚪', sentenceEn: 'Let us go out and play!', sentenceVi: 'Chúng mình ra ngoài chơi nhé!' },
+    { word: 'this', ipa: '/ðɪs/', vi: 'này, đây', emoji: '👇', sentenceEn: 'This flower smells so good.', sentenceVi: 'Bông hoa này thơm quá đi.' },
+    { word: 'have', ipa: '/hæv/', vi: 'có', emoji: '🤲', sentenceEn: 'I have two cute stickers.', sentenceVi: 'Mình có hai nhãn dán dễ thương.' },
+    { word: 'went', ipa: '/went/', vi: 'đã đi', emoji: '🚶', sentenceEn: 'Yesterday we went to the zoo.', sentenceVi: 'Hôm qua chúng mình đã đi sở thú.' },
+    { word: 'be', ipa: '/biː/', vi: 'là, trở nên', emoji: '🌟', sentenceEn: 'Always be kind to friends.', sentenceVi: 'Hãy luôn tốt bụng với bạn bè.' },
+    { word: 'like', ipa: '/laɪk/', vi: 'thích, giống như', emoji: '👍', sentenceEn: 'Do you like chocolate cake?', sentenceVi: 'Bạn có thích bánh kem sô-cô-la không?' },
+    { word: 'some', ipa: '/sʌm/', vi: 'một vài, một ít', emoji: '🍇', sentenceEn: 'May I have some cold water?', sentenceVi: 'Cho con xin một ít nước mát nhé?' },
+    { word: 'so', ipa: '/soʊ/', vi: 'rất, vì vậy', emoji: '😊', sentenceEn: 'The puppy is so soft!', sentenceVi: 'Chú cún mềm mại quá!' },
+    { word: 'not', ipa: '/nɒt/', vi: 'không', emoji: '🚫', sentenceEn: 'I am not sleepy yet.', sentenceVi: 'Con vẫn chưa buồn ngủ đâu.' },
+    { word: 'then', ipa: '/ðen/', vi: 'sau đó, rồi thì', emoji: '⏭️', sentenceEn: 'Wash your hands, then eat.', sentenceVi: 'Rửa tay sạch rồi mới ăn nhé.' },
+    { word: 'were', ipa: '/wɜːr/', vi: 'đã từng (số nhiều)', emoji: '🕰️', sentenceEn: 'The stars were bright last night.', sentenceVi: 'Đêm qua những ngôi sao rất sáng.' },
+    { word: 'go', ipa: '/ɡoʊ/', vi: 'đi', emoji: '🏃', sentenceEn: 'Ready, set, go!', sentenceVi: 'Sẵn sàng, bắt đầu, đi nào!' },
+    { word: 'little', ipa: '/ˈlɪtəl/', vi: 'nhỏ bé', emoji: '🐣', sentenceEn: 'A little frog sits on a leaf.', sentenceVi: 'Một chú ếch nhỏ ngồi trên chiếc lá.' },
+    { word: 'as', ipa: '/æz/', vi: 'như là, khi', emoji: '⚖️', sentenceEn: 'She is as fast as the wind.', sentenceVi: 'Bạn ấy chạy nhanh như gió.' },
+    { word: 'no', ipa: '/noʊ/', vi: 'không, không có', emoji: '🙅', sentenceEn: 'There is no rain today.', sentenceVi: 'Hôm nay không có mưa.' },
+    { word: 'one', ipa: '/wʌn/', vi: 'một (số 1)', emoji: '1️⃣', sentenceEn: 'I ate one sweet mango.', sentenceVi: 'Mình đã ăn một quả xoài ngọt.' },
+    { word: 'come', ipa: '/kʌm/', vi: 'đến đây', emoji: '🤗', sentenceEn: 'Come and sit beside me.', sentenceVi: 'Hãy đến ngồi cạnh mình nhé.' },
+    { word: 'look', ipa: '/lʊk/', vi: 'nhìn kìa', emoji: '👀', sentenceEn: 'Look at that tall giraffe!', sentenceVi: 'Nhìn chú hươu cao cổ cao lớn kìa!' }
   ];
 
   // Classic Twinkle-Twinkle / ABC Song note frequencies
@@ -457,8 +543,9 @@
 
   const pState = {
     selectedIndex: 0,
-    filter: 'all', // 'all' | 'vowels' | 'digraphs'
-    activeTab: 'board', // 'board' | 'blend' | 'quiz'
+    sightWordIndex: 0,
+    filter: 'all', // 'all' | 'vowels' | 'digraphs' | 'sightwords'
+    activeTab: 'board', // 'board' | 'trace' | 'blend' | 'quiz'
     songPlaying: false,
     songTimers: [],
     blendFamily: 'all',
@@ -474,6 +561,10 @@
       answered: false
     }
   };
+
+  window.PHONICS_BLEND_FAMILIES = BLEND_FAMILIES;
+  window.PHONICS_BLEND_WORDS = BLEND_WORDS;
+  window.PHONICS_SIGHT_WORDS = SIGHT_WORDS_DATA;
 
   const $ = id => document.getElementById(id);
 
@@ -539,13 +630,25 @@
      ========================================================================== */
   window.PHONICS_ALPHABET_DATA = ALPHABET_DATA;
 
-  function openPhonics(initialTab = 'board', traceLetter = null) {
+  function stopPhonics() {
     stopAbcSong();
     stopBlendTimers();
+    if (window.SpeechCoach && (window.SpeechCoach.isActive('phonics-spot') || window.SpeechCoach.isActive('phonics-blend') || window.SpeechCoach.isActive('phonics-sight'))) {
+      window.SpeechCoach.stopAll();
+    }
     if (typeof window.stopTracingDemo === 'function') window.stopTracingDemo();
-    document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
-    $('view-phonics').classList.add('active');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  window.stopPhonics = stopPhonics;
+
+  function openPhonics(initialTab = 'board', traceLetter = null) {
+    stopPhonics();
+    if (typeof openView === 'function') {
+      openView('view-phonics');
+    } else {
+      document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+      $('view-phonics').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     if (typeof window.recordActivity === 'function') {
       window.recordActivity({
         kind: 'phonics',
@@ -554,7 +657,7 @@
         title: initialTab === 'trace' ? 'Tập Tô Chữ Cái A–Z / a–z' : 'Bảng Chữ Cái ABC & Phonics',
         subtitle: initialTab === 'trace'
           ? 'Tập tô cảm ứng có mũi tên dẫn nét & phát âm âm vị'
-          : '26 chữ cái, tập tô A–Z/a–z, 8 âm ghép đôi & 33 từ ghép vần'
+          : `26 chữ cái, 8 âm ghép, 50 Sight Words & ${ BLEND_WORDS.length } từ ghép vần`
       });
     }
     switchPhonicsTab(initialTab, traceLetter);
@@ -586,8 +689,12 @@
     });
 
     if (tab === 'board') {
-      renderAlphabetGrid();
-      renderLetterSpotlight(false);
+      if (pState.filter === 'sightwords') {
+        renderSightWordsPanel(false);
+      } else {
+        renderAlphabetGrid();
+        renderLetterSpotlight(false);
+      }
     } else if (tab === 'trace') {
       if (typeof window.initOrRefreshTracingView === 'function') {
         window.initOrRefreshTracingView(traceLetter);
@@ -601,12 +708,14 @@
   }
 
   function goHomeFromPhonics() {
-    stopAbcSong();
-    stopBlendTimers();
-    if (typeof window.stopTracingDemo === 'function') window.stopTracingDemo();
+    stopPhonics();
     if (typeof window.stopAllSpeech === 'function') window.stopAllSpeech(); else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
-    $('view-home').classList.add('active');
+    if (typeof openView === 'function') {
+      openView('view-home');
+    } else {
+      document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+      $('view-home').classList.add('active');
+    }
     updatePhonicsProgressUI();
     renderTopicsGrid();
   }
@@ -887,8 +996,10 @@
       tile.id = `blend-tile-${ idx }`;
       const isVowel = ['A', 'E', 'I', 'O', 'U'].includes(part.ch);
       const isDigraph = part.ch.length > 1;
+      const isSilent = !part.speak;
       if (isVowel) tile.classList.add('is-vowel');
       if (isDigraph) tile.classList.add('is-digraph');
+      if (isSilent) tile.classList.add('is-silent-e');
       tile.innerHTML = `
         <span class="blend-ch">${ part.ch }</span>
         <span class="blend-ipa-chip">${ part.ipa }</span>
@@ -897,7 +1008,7 @@
         playSoundEffect('pop');
         tile.classList.add('active-sound');
         setTimeout(() => tile.classList.remove('active-sound'), 450);
-        speakEnglish(part.speak, 0.85);
+        if (part.speak) speakEnglish(part.speak, 0.85);
       });
       row.appendChild(tile);
     });
@@ -927,7 +1038,11 @@
       const tile = $(`blend-tile-${ idx }`);
       document.querySelectorAll('.blend-letter-tile').forEach(el => el.classList.remove('active-sound'));
       if (tile) tile.classList.add('active-sound');
-      await speakEnglish(item.parts[idx].speak, slow ? 0.72 : 0.88);
+      if (item.parts[idx].speak) {
+        await speakEnglish(item.parts[idx].speak, slow ? 0.72 : 0.88);
+      } else {
+        await pause(slow ? 360 : 220);
+      }
       await pause(gap);
     }
 
@@ -1119,19 +1234,147 @@
   /* ==========================================================================
      Event Binding & Initialization
      ========================================================================== */
+  let runPhonicsMic = null;
+
+  function getSightWordKey(word) {
+    return `sight_${ String(word || '').toLowerCase() }`;
+  }
+
+  function countMasteredSightWords() {
+    if (!state.spokenIds) return 0;
+    return SIGHT_WORDS_DATA.filter(x => state.spokenIds.has(getSightWordKey(x.word))).length;
+  }
+
+  function renderSightWordsPanel(autoSpeak = false) {
+    const panel = $('sightwords-panel');
+    if (!panel) return;
+    if (window.SpeechCoach && window.SpeechCoach.isActive('phonics-sight')) {
+      window.SpeechCoach.stopAll();
+    }
+    const idx = Math.max(0, Math.min(SIGHT_WORDS_DATA.length - 1, pState.sightWordIndex || 0));
+    pState.sightWordIndex = idx;
+    const item = SIGHT_WORDS_DATA[idx];
+    const key = getSightWordKey(item.word);
+    const isMastered = Boolean(state.spokenIds && state.spokenIds.has(key));
+    const masteredCount = countMasteredSightWords();
+
+    panel.innerHTML = `
+      <div class="sw-spotlight">
+        <button class="nav-arrow-btn prev-btn" id="btn-sw-prev" type="button" aria-label="Từ Sight Word trước">❮</button>
+        <div class="sw-spotlight-body">
+          <div class="sw-top-meta">
+            <span class="letter-type-badge vowel">⭐ Sight Word ${ idx + 1 } / ${ SIGHT_WORDS_DATA.length }</span>
+            <span class="hud-pill" id="sw-mastered-count">✅ Đã thuộc: ${ masteredCount } / ${ SIGHT_WORDS_DATA.length }</span>
+          </div>
+          <div class="sw-hero-row">
+            <div class="sw-word-display">
+              <span class="sw-emoji" aria-hidden="true">${ item.emoji }</span>
+              <strong class="sw-word-text">${ item.word }</strong>
+              <span class="sw-ipa">${ item.ipa }</span>
+            </div>
+            <div class="sw-info-col">
+              <div class="sw-meaning">Nghĩa tiếng Việt: <strong>${ item.vi }</strong></div>
+              <div class="sw-sentence-box">
+                <div class="sw-sent-en">“${ item.sentenceEn }”</div>
+                <div class="sw-sent-vi">${ item.sentenceVi }</div>
+              </div>
+              <div class="sw-action-row">
+                <button type="button" class="btn-phonics-audio name-btn" id="btn-sw-speak-word">🔊 Nghe từ</button>
+                <button type="button" class="btn-phonics-audio sound-btn" id="btn-sw-speak-sent">💬 Nghe câu mẫu</button>
+                <button type="button" class="btn-speak-mic-card is-compact" id="btn-sw-mic">🎙️ Bé đọc lại</button>
+                <button type="button" class="btn-action-mastered ${ isMastered ? 'is-learned' : '' }" id="btn-sw-master">
+                  ${ isMastered ? '🌟 Đã thuộc từ này!' : '⭐ Đánh dấu đã thuộc' }
+                </button>
+              </div>
+              <div class="card-mic-feedback hidden" id="sw-mic-feedback" role="status"></div>
+            </div>
+          </div>
+        </div>
+        <button class="nav-arrow-btn next-btn" id="btn-sw-next" type="button" aria-label="Từ Sight Word tiếp theo">❯</button>
+      </div>
+      <div class="sw-grid" id="sw-words-grid" aria-label="Danh sách 50 từ Sight Words"></div>
+    `;
+
+    $('btn-sw-prev')?.addEventListener('click', () => {
+      playSoundEffect('pop');
+      pState.sightWordIndex = (idx - 1 + SIGHT_WORDS_DATA.length) % SIGHT_WORDS_DATA.length;
+      renderSightWordsPanel(true);
+    });
+    $('btn-sw-next')?.addEventListener('click', () => {
+      playSoundEffect('pop');
+      pState.sightWordIndex = (idx + 1) % SIGHT_WORDS_DATA.length;
+      renderSightWordsPanel(true);
+    });
+    $('btn-sw-speak-word')?.addEventListener('click', () => speakEnglish(item.word, 0.85));
+    $('btn-sw-speak-sent')?.addEventListener('click', () => speakEnglish(item.sentenceEn, 0.88));
+    $('btn-sw-mic')?.addEventListener('click', () => {
+      if (typeof runPhonicsMic === 'function') {
+        runPhonicsMic('phonics-sight', 'btn-sw-mic', 'sw-mic-feedback', item.word, key, '🎙️ Bé đọc lại');
+      }
+    });
+    $('btn-sw-master')?.addEventListener('click', () => {
+      if (!state.spokenIds) state.spokenIds = new Set();
+      if (state.spokenIds.has(key)) {
+        state.spokenIds.delete(key);
+        playSoundEffect('pop');
+      } else {
+        state.spokenIds.add(key);
+        state.stars = (state.stars || 0) + 1;
+        playSoundEffect('star');
+        if (typeof launchConfettiBurst === 'function') launchConfettiBurst();
+      }
+      if (typeof saveProgress === 'function') saveProgress();
+      if (typeof updateHeaderAndMissionUI === 'function') updateHeaderAndMissionUI();
+      renderSightWordsPanel(false);
+    });
+
+    const grid = $('sw-words-grid');
+    if (grid) {
+      SIGHT_WORDS_DATA.forEach((entry, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sw-tile';
+        if (i === idx) btn.classList.add('selected');
+        if (state.spokenIds && state.spokenIds.has(getSightWordKey(entry.word))) btn.classList.add('learned');
+        btn.innerHTML = `<span class="sw-tile-word">${ entry.word }</span><span class="sw-tile-vi">${ entry.vi.split(',')[0].split('(')[0].trim() }</span>`;
+        btn.addEventListener('click', () => {
+          playSoundEffect('pop');
+          pState.sightWordIndex = i;
+          renderSightWordsPanel(true);
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    if (autoSpeak) {
+      setTimeout(() => speakEnglish(item.word, 0.85), 140);
+    }
+  }
+
   function setBoardFilter(filterName) {
     stopAbcSong();
+    if (window.SpeechCoach && (window.SpeechCoach.isActive('phonics-spot') || window.SpeechCoach.isActive('phonics-sight'))) {
+      window.SpeechCoach.stopAll();
+    }
     playSoundEffect('pop');
     pState.filter = filterName;
-    $('btn-filter-all-letters').classList.toggle('active', filterName === 'all');
-    $('btn-filter-vowels').classList.toggle('active', filterName === 'vowels');
-    $('btn-filter-digraphs').classList.toggle('active', filterName === 'digraphs');
+    $('btn-filter-all-letters')?.classList.toggle('active', filterName === 'all');
+    $('btn-filter-vowels')?.classList.toggle('active', filterName === 'vowels');
+    $('btn-filter-digraphs')?.classList.toggle('active', filterName === 'digraphs');
+    $('btn-filter-sightwords')?.classList.toggle('active', filterName === 'sightwords');
 
-    if (filterName === 'vowels') {
-      pState.selectedIndex = 0; // 'A'
-    } else {
-      pState.selectedIndex = 0;
+    const isSight = filterName === 'sightwords';
+    $('phonics-spotlight-card')?.classList.toggle('hidden', isSight);
+    $('alphabet-grid')?.classList.toggle('hidden', isSight);
+    $('btn-abc-song')?.classList.toggle('hidden', isSight);
+    $('sightwords-panel')?.classList.toggle('hidden', !isSight);
+
+    if (isSight) {
+      renderSightWordsPanel(true);
+      return;
     }
+
+    pState.selectedIndex = 0;
     renderAlphabetGrid();
     renderLetterSpotlight(true);
   }
@@ -1192,6 +1435,7 @@
     $('btn-filter-all-letters').addEventListener('click', () => setBoardFilter('all'));
     $('btn-filter-vowels').addEventListener('click', () => setBoardFilter('vowels'));
     $('btn-filter-digraphs').addEventListener('click', () => setBoardFilter('digraphs'));
+    $('btn-filter-sightwords')?.addEventListener('click', () => setBoardFilter('sightwords'));
 
     $('btn-abc-song').addEventListener('click', toggleAbcSong);
     $('btn-prev-letter').addEventListener('click', () => navigateLetter(-1));
@@ -1296,6 +1540,7 @@
         promptVi: `Bé hãy đọc rõ từ: “${ targetText }”...`
       }, { onFinish: () => coach.finishActive() });
     };
+    runPhonicsMic = startPhonicsMic;
 
     $('btn-phonics-spot-mic')?.addEventListener('click', () => {
       const data = getActiveBoardDataset()[pState.selectedIndex];

@@ -251,7 +251,30 @@
     phonics:    'assets/art/painted_hub_phonics.webp'
   };
 
+  const COMPOSITE_HUB_SCENES = {
+    writing:    { bg: 'assets/art/painted_bg_montessori.webp', main: 'assets/art/word_pencil.webp',  left: 'assets/art/word_book.webp',  right: 'assets/art/hub_sparkles.webp' },
+    boardgames: { bg: 'assets/art/painted_hub_games.webp',     main: 'assets/art/hub_crown.webp',    left: 'assets/art/hub_trophy.webp', right: 'assets/art/hub_star.webp' },
+    treehouse:  { bg: 'assets/art/painted_home_meadow.webp',   main: 'assets/art/painted_leo.webp',  left: 'assets/art/ui_gift.webp',    right: 'assets/art/word_tree.webp' },
+    bedtime:    { bg: 'assets/art/books/scene_night.webp',     main: 'assets/art/word_moon.webp',    left: 'assets/art/hub_music.webp',  right: 'assets/art/hub_star.webp' },
+    scavenger:  { bg: 'assets/art/painted_bg_zoo.webp',        main: 'assets/art/word_compass.webp', left: 'assets/art/hub_target.webp', right: 'assets/art/hub_bulb.webp' }
+  };
+
   window.renderHubIconSvg = function (hubKey) {
+    const comp = COMPOSITE_HUB_SCENES[hubKey];
+    if (comp) {
+      return `
+        <div class="hub-scenic-banner is-game-painted hub-scene-${ hubKey }">
+          <img class="hub-painted-img is-soft-game-bg" src="${ comp.bg }" alt="" loading="lazy" decoding="async" draggable="false" aria-hidden="true" />
+          <div class="hub-3d-cluster" aria-hidden="true">
+            <img class="hub-3d-side is-left" src="${ comp.left }" alt="" loading="lazy" decoding="async" draggable="false" />
+            <img class="hub-3d-main" src="${ comp.main }" alt="" loading="lazy" decoding="async" draggable="false" />
+            <img class="hub-3d-side is-right" src="${ comp.right }" alt="" loading="lazy" decoding="async" draggable="false" />
+            <span class="hub-3d-shadow"></span>
+          </div>
+          <span class="hub-painted-sheen" aria-hidden="true"></span>
+        </div>
+      `;
+    }
     const src = PAINTED_HUB_ART[hubKey] || PAINTED_HUB_ART.vocab;
     return `
       <div class="hub-scenic-banner is-painted-banner hub-scene-${ hubKey }">
@@ -1068,14 +1091,19 @@
       headerMascot.innerHTML = window.renderMascotSvg('leo', 'wave', true);
     }
 
-    // 2. 6 Main Content Hub Cards -> Full-Bleed Scenic 3D Banners
+    // 2. All 11 Main Content Hub Cards -> Full-Bleed Scenic 3D Banners
     const hubMap = [
       ['hub-btn-vocab', 'vocab'],
       ['hub-btn-srs', 'srs'],
       ['hub-btn-milestones', 'milestones'],
       ['hub-btn-stories', 'stories'],
       ['hub-btn-games', 'games'],
-      ['hub-btn-phonics', 'phonics']
+      ['hub-btn-phonics', 'phonics'],
+      ['hub-btn-writing', 'writing'],
+      ['hub-btn-boardgames', 'boardgames'],
+      ['hub-btn-treehouse', 'treehouse'],
+      ['hub-btn-bedtime', 'bedtime'],
+      ['hub-btn-scavenger', 'scavenger']
     ];
     hubMap.forEach(([btnId, key]) => {
       const btn = document.getElementById(btnId);

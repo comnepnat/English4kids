@@ -3695,11 +3695,35 @@ button {
   font-size: 1.25rem;
 }
 
+.library-hub-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.hub-group-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hub-group-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #334155;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .main-hubs-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 14px;
-  margin-bottom: 22px;
+  margin-bottom: 6px;
 }
 
 .main-hub-card {
@@ -10919,6 +10943,29 @@ body[data-age="age_11_15"] {
   margin-left: auto;
 }
 
+.bwt-srs-btn {
+  border: 2px solid #10B981;
+  background: #ECFDF5;
+  color: #047857;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.bwt-srs-btn:hover {
+  background: #D1FAE5;
+  transform: translateY(-1px);
+}
+
+.bwt-srs-btn.is-added {
+  background: #DCFCE7;
+  border-color: #22C55E;
+  color: #166534;
+}
+
 .book-text-vi {
   margin: 0;
   padding: 10px 14px;
@@ -15462,6 +15509,10 @@ body.little-kids-mode #talk-cefr-filter {
 /* ==========================================================================
    PHASE 2 — FEATURE 2: PARENT DASHBOARD, GATE & EYE-BREAK TIMER (parent.js)
    ========================================================================== */
+#parent-gate-modal {
+  z-index: 1500;
+}
+
 .parent-gate-dialog {
   max-width: 420px;
 }
@@ -15858,7 +15909,44 @@ body.little-kids-mode #talk-cefr-filter {
   color: #15803D;
 }
 
+.pd-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.pd-tool-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 2px solid #CBD5E1;
+  background: #F8FAFC;
+  color: #0F172A;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.pd-tool-btn:hover {
+  transform: translateY(-2px);
+  border-color: #38BDF8;
+  background: #EFF6FF;
+}
+
+@media (max-width: 720px) {
+  .pd-tools-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .eye-break-backdrop {
+  z-index: 1400;
   background: rgba(15, 23, 42, 0.82);
   backdrop-filter: blur(6px);
 }
@@ -18679,6 +18767,354 @@ body.little-kids-mode #talk-cefr-filter {
   .bg-switch-btn {
     padding: 6px 12px;
     font-size: 0.86rem;
+  }
+}
+
+/* ==========================================================================
+   Phase 3: SW Update Toast, Magic E Silent Tile, 50 Sight Words & Free Write
+   ========================================================================== */
+.sw-update-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translate(-50%, 140%);
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #1E293B 0%, #334155 100%);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+  max-width: calc(100vw - 24px);
+}
+.sw-update-toast.is-visible {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+.sw-update-text {
+  white-space: nowrap;
+}
+.sw-update-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: #F59E0B;
+  color: #1E293B;
+  font-weight: 800;
+  font-size: 0.84rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sw-update-btn:hover {
+  filter: brightness(1.06);
+}
+.sw-update-dismiss {
+  border: none;
+  background: transparent;
+  color: #CBD5E1;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.blend-letter-tile.is-silent-e {
+  border-style: dashed;
+  opacity: 0.72;
+  background: #F8FAFC;
+}
+.blend-letter-tile.is-silent-e .blend-ipa-chip {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+/* 50 Sight Words Panel */
+.sightwords-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sw-spotlight {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #FFFBEB 0%, #FFFFFF 60%, #EEF2FF 100%);
+  border: 2px solid #FDE68A;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+}
+.sw-spotlight-body {
+  flex: 1;
+  min-width: 0;
+}
+.sw-top-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.sw-hero-row {
+  display: grid;
+  grid-template-columns: minmax(170px, 230px) 1fr;
+  gap: 18px;
+  align-items: center;
+}
+.sw-word-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 12px;
+  border-radius: 20px;
+  background: #FFFFFF;
+  border: 2px solid #FCD34D;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.8), 0 6px 14px rgba(245, 158, 11, 0.14);
+}
+.sw-emoji {
+  font-size: 2rem;
+  line-height: 1.1;
+}
+.sw-word-text {
+  font-size: clamp(2.1rem, 5vw, 3.2rem);
+  font-weight: 900;
+  color: #1E293B;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  margin: 4px 0;
+}
+.sw-ipa {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #6366F1;
+}
+.sw-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.sw-meaning {
+  font-size: 1.05rem;
+  color: #334155;
+}
+.sw-sentence-box {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+}
+.sw-sent-en {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0F172A;
+}
+.sw-sent-vi {
+  font-size: 0.9rem;
+  color: #64748B;
+  margin-top: 2px;
+}
+.sw-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sw-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 8px;
+}
+.sw-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 10px 6px;
+  border-radius: 14px;
+  border: 2px solid #E2E8F0;
+  background: #FFFFFF;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.sw-tile:hover {
+  transform: translateY(-2px);
+  border-color: #6366F1;
+}
+.sw-tile.selected {
+  border-color: #F59E0B;
+  background: #FFFBEB;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.22);
+}
+.sw-tile.learned {
+  border-color: #10B981;
+  background: #ECFDF5;
+}
+.sw-tile-word {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #0F172A;
+}
+.sw-tile-vi {
+  font-size: 0.72rem;
+  color: #64748B;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Writing Studio Mode 4: Free Writing (A2-B2) */
+.fw-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 22px;
+  background: #FFFFFF;
+  border: 2px solid #E0E7FF;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+}
+.fw-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fw-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #EEF2FF;
+  color: #4338CA;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+.fw-prompt {
+  font-size: 1rem;
+  color: #334155;
+  margin: 0;
+}
+.fw-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fw-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 2px solid #C7D2FE;
+  background: #F5F3FF;
+  color: #312E81;
+  font-weight: 800;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.fw-chip:hover {
+  transform: translateY(-1px);
+  border-color: #6366F1;
+}
+.fw-chip small {
+  font-weight: 600;
+  color: #64748B;
+}
+.fw-textarea-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fw-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 16px;
+  border: 2px solid #CBD5E1;
+  padding: 12px 14px;
+  font-size: 1.05rem;
+  font-family: inherit;
+  line-height: 1.5;
+  resize: vertical;
+  color: #0F172A;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.fw-textarea:focus {
+  outline: none;
+  border-color: #6366F1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+}
+.fw-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: #64748B;
+  font-weight: 700;
+}
+.fw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fw-feedback,
+.fw-ai-box {
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+.fw-feedback.is-pass {
+  background: #ECFDF5;
+  border: 2px solid #10B981;
+  color: #065F46;
+}
+.fw-feedback.is-warn {
+  background: #FFFBEB;
+  border: 2px solid #F59E0B;
+  color: #92400E;
+}
+.fw-feedback ul {
+  margin: 6px 0 0 18px;
+  padding: 0;
+}
+.fw-ai-box {
+  background: #EEF2FF;
+  border: 2px solid #818CF8;
+  color: #1E1B4B;
+}
+
+@media (max-width: 720px) {
+  .sw-hero-row {
+    grid-template-columns: 1fr;
+  }
+  .sw-spotlight {
+    padding: 12px;
+  }
+  .sw-grid {
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  }
+  .sw-update-toast {
+    border-radius: 16px;
+    padding: 10px 12px;
+    flex-wrap: wrap;
+    justify-content: center;
   }
 }
 

@@ -1157,14 +1157,20 @@
     }
   }
 
+  function cancelBoardGamePromotion() {
+    bg.pendingPromotion = null;
+    hidePromotionModal();
+  }
+
   function stopBoardGames() {
     cancelAI();
     closeGuideModal();
-    hidePromotionModal();
+    cancelBoardGamePromotion();
   }
 
   window.openBoardGame = openBoardGame;
   window.stopBoardGames = stopBoardGames;
+  window.cancelBoardGamePromotion = cancelBoardGamePromotion;
 
   /* ------------------------------------------------------------------
      Event Binding

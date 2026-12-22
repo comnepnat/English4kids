@@ -201,6 +201,12 @@
     updateHeaderAndMissionUI();
   }
 
+  function flagMistakeCard(card) {
+    if (card && card.id && typeof window.flagWordForSrs === 'function') {
+      window.flagWordForSrs(card.id, { dueNow: true, isMistake: true });
+    }
+  }
+
   function stopAll() {
     clearTimers();
     if (g.balloon) g.balloon.running = false;
@@ -270,9 +276,13 @@
   function openGame(name) {
     if (!GAMES_META[name]) name = 'memory';
     g.current = name;
-    document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
-    $('view-games').classList.add('active');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (typeof openView === 'function') {
+      openView('view-games');
+    } else {
+      document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+      $('view-games').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
     const meta = GAMES_META[name];
     $('game-title-icon').textContent = meta.icon;
@@ -307,6 +317,10 @@
     }
     openGame(gameName || 'balloon');
   };
+  window.stopMiniGames = function () {
+    stopAll();
+    hideResult();
+  };
 
   function startCurrent() {
     stopAll();
@@ -322,8 +336,12 @@
   function goHomeFromGames() {
     stopAll();
     hideResult();
-    document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
-    $('view-games-hub').classList.add('active');
+    if (typeof openView === 'function') {
+      openView('view-games-hub');
+    } else {
+      document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+      $('view-games-hub').classList.add('active');
+    }
   }
 
   /* ------------------------------------------------------------------
@@ -523,6 +541,7 @@
       }
     } else {
       m.mistakes += 1;
+      flagMistakeCard(prev && prev.item && prev.item.card);
       playSoundEffect('wrong');
       [prev.el, el].forEach(node => {
         node.classList.add('wrong');
@@ -658,6 +677,7 @@
       pickBalloonTarget();
     } else {
       b.combo = 0;
+      flagMistakeCard(b.target);
       el.classList.remove('wrong');
       void el.offsetWidth;
       el.classList.add('wrong');
@@ -815,6 +835,7 @@
     } else {
       s.mistakes += 1;
       s.combo = 0;
+      flagMistakeCard(card);
       btn.classList.remove('wrong');
       void btn.offsetWidth;
       btn.classList.add('wrong');
@@ -996,6 +1017,7 @@
       }
     } else {
       wb.mistakes += 1;
+      flagMistakeCard(card);
       playSoundEffect('wrong');
       if (btnEl) {
         btnEl.classList.remove('wrong');
@@ -1135,6 +1157,7 @@
     } else {
       st.mistakes += 1;
       st.combo = 0;
+      flagMistakeCard(target);
       btn.classList.add('wrong');
       btn.disabled = true;
       playSoundEffect('wrong');

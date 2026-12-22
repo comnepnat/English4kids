@@ -8,9 +8,51 @@
   const DISMISS_KEY = 'english4kids_install_dismissed_v1';
   let deferredPrompt = null;
 
+  let swUpdateDismissed = false;
+  function showSwUpdateToast() {
+    if (swUpdateDismissed) return;
+    let toast = document.getElementById('e4k-sw-update-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'e4k-sw-update-toast';
+      toast.className = 'sw-update-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      toast.innerHTML = `
+        <span class="sw-update-text">✨ Có phiên bản English4Kids mới!</span>
+        <button type="button" class="sw-update-btn" id="btn-sw-update-reload">Cập nhật ngay</button>
+        <button type="button" class="sw-update-dismiss" id="btn-sw-update-dismiss" aria-label="Đóng thông báo">✕</button>
+      `;
+      document.body.appendChild(toast);
+      toast.querySelector('#btn-sw-update-reload')?.addEventListener('click', () => {
+        window.location.reload();
+      });
+      toast.querySelector('#btn-sw-update-dismiss')?.addEventListener('click', () => {
+        swUpdateDismissed = true;
+        toast.classList.remove('is-visible');
+      });
+    }
+    toast.classList.add('is-visible');
+  }
+
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    const hadSwController = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadSwController) showSwUpdateToast();
+    });
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
+      navigator.serviceWorker.register('sw.js').then(reg => {
+        if (!reg) return;
+        reg.addEventListener('updatefound', () => {
+          const installing = reg.installing;
+          if (!installing) return;
+          installing.addEventListener('statechange', () => {
+            if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+              showSwUpdateToast();
+            }
+          });
+        });
+      }).catch(() => {});
     });
   }
 
@@ -79,8 +121,57 @@
   }
 
   function handleInAppBack() {
-    // 1. Close an open dialog
-    const modal = [...document.querySelectorAll('.modal-backdrop')].find(m => !m.classList.contains('hidden'));
+    // 1. Topmost parent gate modal
+    const parentGate = document.getElementById('parent-gate-modal');
+    if (parentGate && !parentGate.classList.contains('hidden')) {
+      const gateClose = document.getElementById('btn-close-parent-gate');
+      if (gateClose) gateClose.click();
+      else parentGate.classList.add('hidden');
+      return true;
+    }
+
+    // 2. Eye-break lock screen must NOT be bypassed by system back (double-back exits app)
+    const eyeBreak = document.getElementById('eye-break-modal');
+    if (eyeBreak && !eyeBreak.classList.contains('hidden')) {
+      return false;
+    }
+
+    // 3. Hands-free Call Leo overlay
+    const talkCall = document.getElementById('talk-call-overlay');
+    if (talkCall && !talkCall.classList.contains('hidden')) {
+      if (typeof window.stopTalkCall === 'function') {
+        window.stopTalkCall();
+      } else {
+        const endBtn = document.getElementById('btn-talk-call-end');
+        if (endBtn) endBtn.click();
+        else talkCall.classList.add('hidden');
+      }
+      return true;
+    }
+
+    // 4. Boardgame modals (.bg-modal-backdrop)
+    const guideModal = document.getElementById('boardgame-guide-modal');
+    if (guideModal && !guideModal.classList.contains('hidden')) {
+      const guideClose = document.getElementById('btn-bg-guide-close');
+      if (guideClose) guideClose.click();
+      else guideModal.classList.add('hidden');
+      return true;
+    }
+
+    const promoModal = document.getElementById('bg-promo-modal');
+    if (promoModal && !promoModal.classList.contains('hidden')) {
+      if (typeof window.cancelBoardGamePromotion === 'function') {
+        window.cancelBoardGamePromotion();
+      } else {
+        promoModal.classList.add('hidden');
+      }
+      return true;
+    }
+
+    // 5. Close any other open dialog (excluding #eye-break-modal handled above)
+    const modal = [...document.querySelectorAll('.modal-backdrop')].find(
+      m => m.id !== 'eye-break-modal' && !m.classList.contains('hidden')
+    );
     if (modal) {
       const closeBtn = modal.querySelector('.btn-close-modal') || modal.querySelector('#btn-result-home');
       if (closeBtn) closeBtn.click();

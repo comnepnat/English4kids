@@ -150,14 +150,6 @@
         return;
       }
 
-      const audio = new Audio();
-      audioEl = audio;
-      audio.preload = 'auto';
-      const spd = typeof window.getSpeechSpeed === 'function' ? window.getSpeechSpeed() : 1.0;
-      audio.playbackRate = Math.max(0.65, Math.min(1.4, spd));
-      if ('preservesPitch' in audio) audio.preservesPitch = true;
-      audio.src = url;
-
       let settled = false;
       const done = (ok) => {
         if (settled) return;
@@ -182,6 +174,19 @@
           setTimeout(() => done(true), 2000);
         }
       };
+
+      if (!url) {
+        fallbackToTts();
+        return;
+      }
+
+      const audio = new Audio();
+      audioEl = audio;
+      audio.preload = 'auto';
+      const spd = typeof window.getSpeechSpeed === 'function' ? window.getSpeechSpeed() : 1.0;
+      audio.playbackRate = Math.max(0.65, Math.min(1.4, spd));
+      if ('preservesPitch' in audio) audio.preservesPitch = true;
+      audio.src = url;
 
       audio.onended = () => done(true);
       audio.onerror = () => fallbackToTts();
@@ -294,7 +299,7 @@
           continue;
         }
         const page = pages[pageIdx];
-        const mp3Url = `assets/audio/books/${ book.id }_p${ pageIdx + 1 }.mp3`;
+        const mp3Url = book.hasStudioMp3 === false ? '' : `assets/audio/books/${ book.id }_p${ pageIdx + 1 }.mp3`;
         renderNowPlaying();
         updateMediaSession(
           `${ book.titleEn } (Trang ${ pageIdx + 1 }/${ pages.length })`,
@@ -304,6 +309,7 @@
 
         const okEn = await playStudioMp3(mp3Url, page.en, token);
         if (!okEn) return;
+        if (typeof window.recordBedtimeProgress === 'function') window.recordBedtimeProgress('page');
 
         if (prefs.bilingual && page.vi) {
           const okGap = await waitMs(500, token);
@@ -353,6 +359,8 @@
           const okVi = await speakVietnameseAsync(card.vi, token);
           if (!okVi) return;
         }
+
+        if (typeof window.recordBedtimeProgress === 'function') window.recordBedtimeProgress('vocab');
 
         const okPause3 = await waitMs(1200, token);
         if (!okPause3) return;
@@ -756,6 +764,9 @@
     });
 
     document.querySelectorAll('#bt-book-filter-pills [data-bt-bfilter]').forEach(btn => {
+      if (btn.dataset.btBfilter === 'all' && typeof BOOKS_DATA !== 'undefined' && Array.isArray(BOOKS_DATA)) {
+        btn.textContent = `🌈 Tất cả (${ BOOKS_DATA.length })`;
+      }
       btn.addEventListener('click', () => {
         prefs.bookFilter = btn.dataset.btBfilter;
         bookIdx = 0;

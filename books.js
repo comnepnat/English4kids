@@ -274,11 +274,28 @@
     if (!grid || typeof BOOKS_DATA === 'undefined') return;
     grid.innerHTML = '';
 
+    const heading = $('books-hub-heading');
+    if (heading) heading.textContent = `Truyện Tranh Đọc Sáng Đèn & Micro (${ BOOKS_DATA.length } Cuốn)`;
+    const homeOpenBtn = $('btn-home-open-books');
+    if (homeOpenBtn) homeOpenBtn.textContent = `📚 Xem cả ${ BOOKS_DATA.length } truyện ➔`;
+
     const ag = typeof window.getActiveAgeGroup === 'function' ? window.getActiveAgeGroup() : null;
     const ageBtn = $('btn-books-filter-age');
     if (ageBtn && ag) {
       ageBtn.textContent = `${ ag.icon || ag.emoji || '🌱' } Hợp tuổi bé (${ ag.levels.join('–') })`;
     }
+
+    const filterLabels = {
+      all: `🌈 Tất cả (${ BOOKS_DATA.length })`,
+      'cat:fairytale': `🏰 Cổ tích (${ BOOKS_DATA.filter(b => getBookCategory(b) === 'fairytale').length })`,
+      'cat:fable': `🦊 Ngụ ngôn (${ BOOKS_DATA.filter(b => getBookCategory(b) === 'fable').length })`,
+      'cat:original': `🦁 Phiêu lưu (${ BOOKS_DATA.filter(b => getBookCategory(b) === 'original').length })`,
+      'Pre-A1': `🌱 Pre-A1 (${ BOOKS_DATA.filter(b => b.level === 'Pre-A1').length })`,
+      A1: `🌿 A1 (${ BOOKS_DATA.filter(b => b.level === 'A1').length })`,
+      A2: `🌳 A2 (${ BOOKS_DATA.filter(b => b.level === 'A2').length })`,
+      B1: `🚀 B1 (${ BOOKS_DATA.filter(b => b.level === 'B1').length })`,
+      B2: `🏆 B2 (${ BOOKS_DATA.filter(b => b.level === 'B2').length })`
+    };
 
     let list = BOOKS_DATA;
     if (activeBookFilter === 'age' && ag && Array.isArray(ag.levels)) {
@@ -291,7 +308,9 @@
     }
 
     document.querySelectorAll('#books-cefr-filter [data-blevel]').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.blevel === activeBookFilter);
+      const key = btn.dataset.blevel;
+      if (filterLabels[key]) btn.textContent = filterLabels[key];
+      btn.classList.toggle('active', key === activeBookFilter);
     });
 
     list.forEach(book => grid.appendChild(buildBookCoverCard(book, false)));
@@ -426,9 +445,21 @@
   function lookupWordMeta(word, page) {
     const clean = String(word || '').trim();
     const lower = clean.toLowerCase();
+    const matchedCard = typeof window.findVocabCardByEnglish === 'function'
+      ? window.findVocabCardByEnglish(clean)
+      : null;
     if (page && Array.isArray(page.vocab)) {
       const found = page.vocab.find(v => String(v.w || '').toLowerCase() === lower);
-      if (found) return found;
+      if (found) return { ...found, cardId: found.cardId || (matchedCard && matchedCard.id) || null };
+    }
+    if (matchedCard) {
+      return {
+        w: clean,
+        ipa: matchedCard.phonetic || '',
+        vi: matchedCard.vi || '',
+        emoji: matchedCard.emoji || '🔊',
+        cardId: matchedCard.id
+      };
     }
     const dMap = getBookDictMap();
     if (dMap) {
@@ -436,26 +467,49 @@
       const baseIng = lower.endsWith('ing') && lower.length > 5 ? lower.slice(0, -3) : lower;
       const card = dMap.get(lower) || dMap.get(singular) || dMap.get(baseIng);
       if (card) {
-        return { w: clean, ipa: card.phonetic || '', vi: card.vi || '', emoji: card.emoji || '🔊' };
+        return { w: clean, ipa: card.phonetic || '', vi: card.vi || '', emoji: card.emoji || '🔊', cardId: card.id };
       }
     }
-    return { w: clean, ipa: '', vi: 'Đang phát âm', emoji: '🔊' };
+    return { w: clean, ipa: '', vi: 'Đang phát âm', emoji: '🔊', cardId: null };
   }
 
   function showWordTooltip(v) {
     const tip = $('book-word-tooltip');
     if (!tip || !v) return;
+    const cardId = v.cardId || (typeof window.findVocabCardByEnglish === 'function' ? (window.findVocabCardByEnglish(v.w) || {}).id : null);
+    const alreadyInSrs = Boolean(cardId && typeof window.getSrsRecord === 'function' && window.getSrsRecord(cardId));
+    const srsBtnHtml = cardId && typeof window.flagWordForSrs === 'function'
+      ? `<button type="button" class="bwt-srs-btn ${ alreadyInSrs ? 'is-added' : '' }" id="btn-bwt-add-srs">${ alreadyInSrs ? '✅ Đã trong SRS' : '🧠 + Ôn SRS' }</button>`
+      : '';
+
     tip.innerHTML = `
       <span class="bwt-emoji">${ v.emoji || '✨' }</span>
       <strong>${ escapeHtml(v.w) }</strong>
       ${ v.ipa ? `<span class="bwt-ipa">${ escapeHtml(v.ipa) }</span>` : '' }
       <span class="bwt-vi">${ escapeHtml(v.vi || '') }</span>
+      ${ srsBtnHtml }
     `;
+
+    const srsBtn = $('btn-bwt-add-srs');
+    if (srsBtn && cardId) {
+      srsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof window.flagWordForSrs === 'function') {
+          window.flagWordForSrs(cardId, { dueNow: true, isMistake: false });
+        }
+        srsBtn.textContent = '✅ Đã đưa vào Ôn SRS!';
+        srsBtn.classList.add('is-added');
+        if (typeof playSoundEffect === 'function') playSoundEffect('star');
+        clearTimeout(tip._hideTimer);
+        tip._hideTimer = setTimeout(() => tip.classList.add('hidden'), 4200);
+      });
+    }
+
     tip.classList.remove('hidden', 'is-pop');
     void tip.offsetWidth;
     tip.classList.add('is-pop');
     clearTimeout(tip._hideTimer);
-    tip._hideTimer = setTimeout(() => tip.classList.add('hidden'), 3600);
+    tip._hideTimer = setTimeout(() => tip.classList.add('hidden'), 4500);
   }
 
   function renderIllustrationScene(page) {
@@ -1227,8 +1281,9 @@
     }
 
     // Preload current page studio MP3 & prefetch page vocab words immediately for 0ms tap response
-    if (typeof window.preloadAudioUrl === 'function') {
-      window.preloadAudioUrl(getBookPageAudioUrl(currentBook.id, currentPageIndex));
+    const curAudioUrl = getBookPageAudioUrl(currentBook.id, currentPageIndex);
+    if (curAudioUrl && typeof window.preloadAudioUrl === 'function') {
+      window.preloadAudioUrl(curAudioUrl);
     }
     if (typeof window.prefetchWordAudio === 'function') {
       (page.vocab || []).forEach(v => { if (v && v.w) window.prefetchWordAudio(v.w); });
@@ -1242,7 +1297,7 @@
     const nextPage = currentBook.pages[currentPageIndex + 1];
     if (nextPage && nextPage.en) {
       const nextAudioUrl = getBookPageAudioUrl(currentBook.id, currentPageIndex + 1);
-      if (typeof window.preloadAudioUrl === 'function') {
+      if (nextAudioUrl && typeof window.preloadAudioUrl === 'function') {
         window.preloadAudioUrl(nextAudioUrl);
       }
       if (typeof window.prefetchSentenceAudio === 'function') {
@@ -1252,6 +1307,10 @@
   }
 
   function getBookPageAudioUrl(bookId, pageIdx) {
+    const book = (typeof BOOKS_DATA !== 'undefined' && Array.isArray(BOOKS_DATA))
+      ? BOOKS_DATA.find(b => b.id === bookId)
+      : null;
+    if (book && book.hasStudioMp3 === false) return '';
     return `assets/audio/books/${ bookId }_p${ pageIdx + 1 }.mp3`;
   }
 
@@ -1483,6 +1542,13 @@
 
   window.openBooksHub = openBooksHub;
   window.openBookReader = openBookReader;
+  window.stopBookReader = function () {
+    cancelAutoRead();
+    stopBookMic();
+    stopKaraoke();
+    readbackOpen = false;
+    if (typeof window.stopAllSpeech === 'function') window.stopAllSpeech();
+  };
   window.refreshBooksUI = function () {
     renderHomeBooksShelf();
     renderBooksHub();

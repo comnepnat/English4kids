@@ -37,6 +37,8 @@
       treehouse: state.treehouse || { starsSpent: 0, ownedItems: [], activeMascot: 'leo', equippedAccessory: null, placedDecor: [], placedPets: [] },
       activityLog: state.activityLog || {},
       scavenger: state.scavenger || { completedOffline: [], capturedWords: [] },
+      speechStats: state.speechStats || { totalAttempts: 0, totalScore: 0, weakWords: {} },
+      bedtimeStats: state.bedtimeStats || { pagesListened: 0, vocabListened: 0 },
       familyProfiles: typeof window.getAllProfilesBundle === 'function'
         ? window.getAllProfilesBundle()
         : null
@@ -112,6 +114,21 @@
       state.scavenger = {
         completedOffline: Array.isArray(data.scavenger.completedOffline) ? data.scavenger.completedOffline.filter(i => typeof i === 'string') : [],
         capturedWords: Array.isArray(data.scavenger.capturedWords) ? data.scavenger.capturedWords.filter(w => w && typeof w === 'object' && typeof w.wordEn === 'string') : []
+      };
+    }
+
+    if (data.speechStats && typeof data.speechStats === 'object') {
+      state.speechStats = {
+        totalAttempts: typeof data.speechStats.totalAttempts === 'number' && data.speechStats.totalAttempts >= 0 ? data.speechStats.totalAttempts : 0,
+        totalScore: typeof data.speechStats.totalScore === 'number' && data.speechStats.totalScore >= 0 ? data.speechStats.totalScore : 0,
+        weakWords: data.speechStats.weakWords && typeof data.speechStats.weakWords === 'object' ? data.speechStats.weakWords : {}
+      };
+    }
+
+    if (data.bedtimeStats && typeof data.bedtimeStats === 'object') {
+      state.bedtimeStats = {
+        pagesListened: typeof data.bedtimeStats.pagesListened === 'number' && data.bedtimeStats.pagesListened >= 0 ? data.bedtimeStats.pagesListened : 0,
+        vocabListened: typeof data.bedtimeStats.vocabListened === 'number' && data.bedtimeStats.vocabListened >= 0 ? data.bedtimeStats.vocabListened : 0
       };
     }
 
@@ -391,8 +408,19 @@
     }
 
     $('btn-backup-modal').addEventListener('click', () => {
-      playSoundEffect('pop');
-      modal.classList.remove('hidden');
+      const openModal = () => {
+        playSoundEffect('pop');
+        modal.classList.remove('hidden');
+      };
+      const inParentDash = Boolean($('view-parent-dashboard')?.classList.contains('active'));
+      if (!inParentDash && typeof window.requireParentGate === 'function') {
+        window.requireParentGate(openModal, {
+          title: '☁️ Sao Lưu & Đồng Bộ',
+          subtitle: 'Chỉ dành cho bố mẹ để xuất/khôi phục dữ liệu và đồng bộ Google Drive.'
+        });
+      } else {
+        openModal();
+      }
     });
 
     $('btn-close-backup').addEventListener('click', () => {

@@ -933,6 +933,118 @@ const TALK_MISSIONS = [
         fallbackReplyVi: 'Bài thuyết trình ấn tượng! Bạn đã sẵn sàng dẫn dắt các cuộc đối thoại quốc tế bằng tiếng Anh!'
       }
     ]
+  },
+  {
+    id: 'talk_startup_pitch',
+    level: 'B2',
+    ageHint: '11–15+ tuổi',
+    mascot: 'mimi',
+    mascotName: 'Chuyên gia Đổi mới Mimi',
+    bg: 'assets/art/books/scene_valley_green.webp',
+    icon: '🚀',
+    accent: '#059669',
+    softBg: '#ECFDF5',
+    titleVi: 'Thuyết Trình Khởi Nghiệp Xanh',
+    titleEn: 'Green Innovation Pitch',
+    descVi: 'Luyện trình bày giải pháp sáng tạo B2: nêu vấn đề môi trường, mô hình giải pháp, tính khả thi và tác động.',
+    turns: [
+      {
+        botEn: 'Welcome to the Green Innovation Lab! What environmental problem does your startup idea aim to solve?',
+        botVi: 'Chào mừng tới Phòng Thí Nghiệm Đổi Mới Xanh! Ý tưởng khởi nghiệp của bạn hướng tới giải quyết vấn đề môi trường nào?',
+        options: [
+          { en: 'Reducing single-use plastic bottles by placing smart refill stations at schools.', vi: 'Giảm chai nhựa dùng một lần bằng cách đặt trạm nước uống thông minh ở trường học.', icon: '💧', keywords: ['plastic', 'bottle', 'refill', 'school', 'water', 'waste'], replyEn: 'Practical and high-impact! Schools are ideal places to spark lifelong green habits.', replyVi: 'Thiết thực và tác động lớn! Trường học là nơi lý tưởng để hình thành thói quen xanh suốt đời.' },
+          { en: 'Turning leftover cafeteria food into organic compost for community gardens.', vi: 'Chuyển thức ăn thừa ở căn-tin thành phân hữu cơ cho các khu vườn cộng đồng.', icon: '🌱', keywords: ['food', 'compost', 'organic', 'garden', 'waste', 'green'], replyEn: 'Circular thinking at its finest! Converting waste into value solves two challenges at once.', replyVi: 'Tư duy kinh tế tuần hoàn tuyệt vời! Biến rác thành giá trị giải quyết cùng lúc hai bài toán.' }
+        ],
+        fallbackReplyEn: 'Strong mission statement! Identifying a real local problem is step one.',
+        fallbackReplyVi: 'Tuyên bố sứ mệnh rất rõ nét! Xác định đúng vấn đề thực tế là bước đầu tiên.'
+      },
+      {
+        botEn: 'Impressive! How would you test whether your solution is realistic and affordable before expanding?',
+        botVi: 'Ấn tượng đấy! Bạn sẽ thử nghiệm thế nào để chứng minh giải pháp khả thi và vừa túi tiền trước khi nhân rộng?',
+        options: [
+          { en: 'We would run a small one-month pilot in two classrooms and gather feedback.', vi: 'Chúng tớ sẽ chạy thử nghiệm nhỏ 1 tháng ở hai lớp học và thu thập phản hồi.', icon: '🧪', keywords: ['pilot', 'test', 'small', 'feedback', 'month', 'classroom'], replyEn: 'Smart prototyping! Measuring real adoption early saves budget and sharpens the design.', replyVi: 'Thử nghiệm rất bài bản! Đo lường sớm giúp tiết kiệm ngân sách và tinh chỉnh thiết kế.' },
+          { en: 'We would partner with local eco-brands to share maintenance costs fairly.', vi: 'Chúng tớ sẽ hợp tác với thương hiệu xanh địa phương để chia sẻ chi phí bảo trì.', icon: '🤝', keywords: ['partner', 'brand', 'cost', 'share', 'sponsor', 'support'], replyEn: 'Strategic thinking! Cross-sector partnerships make green projects financially resilient.', replyVi: 'Tư duy chiến lược! Hợp tác đa bên giúp dự án xanh bền vững về tài chính.' }
+        ],
+        fallbackReplyEn: 'Thoughtful feasibility plan! Investors love realistic milestones.',
+        fallbackReplyVi: 'Kế hoạch khả thi rất chặt chẽ! Nhà đầu tư luôn đánh giá cao các cột mốc thực tế.'
+      },
+      {
+        botEn: 'How would you measure whether your project is truly succeeding after six months?',
+        botVi: 'Sau sáu tháng, bạn sẽ đo lường thế nào để biết dự án có thực sự thành công hay không?',
+        options: [
+          { en: 'By tracking how many kilograms of waste or plastic we prevented every week.', vi: 'Bằng cách theo dõi số kg rác hoặc chai nhựa đã giảm được mỗi tuần.', icon: '📊', keywords: ['track', 'kilogram', 'measure', 'data', 'plastic', 'waste', 'week'], replyEn: 'Clear, transparent metrics! Quantifiable impact builds real credibility.', replyVi: 'Chỉ số rõ ràng và minh bạch! Tác động đo được tạo nên uy tín vững chắc.' },
+          { en: 'By surveying how many students adopt the habit voluntarily at home too.', vi: 'Bằng cách khảo sát xem có bao nhiêu học sinh tự giác duy trì thói quen ở nhà.', icon: '🏡', keywords: ['survey', 'habit', 'home', 'student', 'adopt', 'behavior'], replyEn: 'Long-term behavior change is the gold standard of sustainable innovation!', replyVi: 'Thay đổi thói quen dài hạn chính là chuẩn vàng của đổi mới bền vững!' }
+        ],
+        fallbackReplyEn: 'Evidence-based evaluation! You think like a true changemaker.',
+        fallbackReplyVi: 'Đánh giá dựa trên dữ liệu! Bạn tư duy như một người tạo thay đổi thực thụ.'
+      },
+      {
+        botEn: 'Last pitch question: In one sentence, why should our community back your idea today?',
+        botVi: 'Câu hỏi chốt: Chỉ trong một câu, vì sao cộng đồng nên ủng hộ ý tưởng của bạn ngay hôm nay?',
+        options: [
+          { en: 'Small daily choices compound into a cleaner, healthier planet for every child.', vi: 'Những lựa chọn nhỏ mỗi ngày sẽ cộng hưởng thành một hành tinh xanh và khỏe mạnh hơn cho mọi trẻ em.', icon: '🌍', keywords: ['small', 'daily', 'clean', 'planet', 'future', 'child', 'together'], replyEn: 'Bravo! That pitch earned full backing and +15 Stars!', replyVi: 'Xuất sắc! Bài thuyết trình giành trọn ủng hộ và +15 Sao vàng!' },
+          { en: 'Because investing in sustainable habits today costs far less than repairing damage tomorrow.', vi: 'Vì đầu tư cho thói quen bền vững hôm nay tiết kiệm hơn nhiều so với khắc phục hậu quả ngày mai.', icon: '🏆', keywords: ['invest', 'sustainable', 'today', 'tomorrow', 'cost', 'protect'], replyEn: 'Persuasive, visionary, and memorable! Green Pitch Champion! +15 Stars!', replyVi: 'Thuyết phục, có tầm nhìn và đáng nhớ! Quán quân Khởi nghiệp Xanh! +15 Sao!' }
+        ],
+        fallbackReplyEn: 'Compelling closing pitch! You communicated your vision with confidence!',
+        fallbackReplyVi: 'Lời kết đầy sức thuyết phục! Bạn truyền tải tầm nhìn cực kỳ tự tin!'
+      }
+    ]
+  },
+  {
+    id: 'talk_media_literacy',
+    level: 'B2',
+    ageHint: '11–15+ tuổi',
+    mascot: 'lulu',
+    mascotName: 'Biên tập viên Lulu',
+    bg: 'assets/art/books/scene_sunset.webp',
+    icon: '🔍',
+    accent: '#7C3AED',
+    softBg: '#F5F3FF',
+    titleVi: 'Kiểm Chứng Tin Tức & Tư Duy Phản Biện',
+    titleEn: 'Fact-Checking & Media Literacy',
+    descVi: 'Phân tích nguồn tin, nhận diện thiên kiến nhận thức và kiểm chứng thông tin đáng tin cậy ở trình độ B2.',
+    turns: [
+      {
+        botEn: 'Imagine a shocking headline goes viral overnight claiming a miracle food cures every illness. What is your first reaction?',
+        botVi: 'Giả sử một tiêu đề gây sốc lan truyền chỉ sau một đêm nói rằng có món ăn thần kỳ chữa bách bệnh. Phản ứng đầu tiên của bạn là gì?',
+        options: [
+          { en: 'I pause, stay skeptical, and avoid sharing it before verifying reliable sources.', vi: 'Tớ dừng lại, giữ sự hoài nghi lành mạnh và không chia sẻ trước khi kiểm chứng nguồn uy tín.', icon: '🛑', keywords: ['pause', 'skeptical', 'verify', 'reliable', 'source', 'share'], replyEn: 'Wise instinct! Healthy skepticism stops misinformation from spreading further.', replyVi: 'Phản xạ cực kỳ khôn ngoan! Sự hoài nghi lành mạnh giúp ngăn tin giả lan rộng.' },
+          { en: 'I check whether peer-reviewed research or respected medical organizations confirm it.', vi: 'Tớ kiểm tra xem nghiên cứu khoa học hay tổ chức y tế uy tín có xác nhận hay không.', icon: '🔬', keywords: ['research', 'science', 'medical', 'confirm', 'study', 'expert'], replyEn: 'Excellent scientific literacy! Extraordinary claims always require credible evidence.', replyVi: 'Tư duy khoa học tuyệt vời! Tuyên bố phi thường luôn cần bằng chứng đáng tin cậy.' }
+        ],
+        fallbackReplyEn: 'Thoughtful pause! Never letting viral headlines rush your judgment is key.',
+        fallbackReplyVi: 'Biết dừng lại suy nghĩ là tuyệt nhất! Đừng để tiêu đề gây sốc dẫn dắt vội vàng.'
+      },
+      {
+        botEn: 'How can you tell whether an article is sharing balanced facts versus trying to trigger strong emotions?',
+        botVi: 'Làm sao bạn nhận ra một bài viết đưa sự thật cân bằng hay đang cố kích động cảm xúc mạnh?',
+        options: [
+          { en: 'Emotional articles often use exaggerated words, omit context, and show only one side.', vi: 'Bài viết kích động thường dùng từ phóng đại, cắt bỏ bối cảnh và chỉ đưa một chiều.', icon: '⚖️', keywords: ['emotion', 'exaggerate', 'context', 'one', 'side', 'bias', 'balance'], replyEn: 'Sharp observation! Spotting loaded language and missing context reveals hidden bias.', replyVi: 'Quan sát sắc bén! Nhận ra từ ngữ mang tính dẫn dắt và thiếu bối cảnh sẽ lộ rõ thiên kiến.' },
+          { en: 'Balanced articles cite verifiable data, name experts clearly, and acknowledge counter-arguments.', vi: 'Bài viết cân bằng trích dẫn số liệu kiểm chứng được, nêu rõ chuyên gia và thừa nhận góc nhìn phản biện.', icon: '📚', keywords: ['data', 'cite', 'expert', 'counter', 'fact', 'transparent'], replyEn: 'Spot on! Transparency and multiple perspectives are the hallmarks of quality journalism.', replyVi: 'Chuẩn xác! Sự minh bạch và đa góc nhìn là dấu ấn của báo chí chất lượng.' }
+        ],
+        fallbackReplyEn: 'Brilliant analysis! Reading tone and evidence carefully is a B2 superpower.',
+        fallbackReplyVi: 'Phân tích xuất sắc! Đọc kỹ giọng điệu và dẫn chứng là kỹ năng đỉnh cao ở B2.'
+      },
+      {
+        botEn: 'Have you noticed how confirmation bias affects smart people too? How do we guard against it?',
+        botVi: 'Bạn có thấy thiên kiến xác nhận cũng ảnh hưởng cả người thông minh không? Ta phòng tránh thế nào?',
+        options: [
+          { en: 'By intentionally reading credible viewpoints that respectfully challenge our own beliefs.', vi: 'Bằng cách chủ động đọc những góc nhìn đáng tin cậy phản biện lại niềm tin sẵn có của mình.', icon: '🧭', keywords: ['challenge', 'viewpoint', 'other', 'read', 'belief', 'different', 'open'], replyEn: 'Remarkable humility! Seeking disconfirming evidence strengthens clear judgment.', replyVi: 'Sự khiêm tốn đáng nể! Chủ động tìm góc nhìn ngược lại giúp tư duy sáng rõ hơn.' },
+          { en: 'By discussing ideas openly with friends who ask tough, fair questions.', vi: 'Bằng cách thảo luận cởi mở với những người bạn biết đặt câu hỏi sâu và công bằng.', icon: '💬', keywords: ['discuss', 'friend', 'question', 'listen', 'dialogue', 'fair'], replyEn: 'Collaborative thinking catches blind spots we could never notice alone!', replyVi: 'Tư duy hợp tác giúp phát hiện những điểm mù mà một mình ta khó nhận ra!' }
+        ],
+        fallbackReplyEn: 'Self-awareness is the foundation of lifelong critical thinking!',
+        fallbackReplyVi: 'Tự nhận thức chính là nền tảng của tư duy phản biện suốt đời!'
+      },
+      {
+        botEn: 'Before we wrap up our editorial review, what golden advice would you give younger readers online?',
+        botVi: 'Trước khi kết thúc buổi biên tập, bạn muốn gửi lời khuyên vàng nào tới các bạn nhỏ khi dùng Internet?',
+        options: [
+          { en: 'Always check the source, think twice, and share only what you know is true and kind.', vi: 'Luôn kiểm tra nguồn tin, suy nghĩ hai lần và chỉ chia sẻ điều bạn biết là đúng và tử tế.', icon: '🌟', keywords: ['check', 'source', 'think', 'share', 'true', 'kind'], replyEn: 'A golden rule worth framing! Certified Fact-Checker! +15 Stars!', replyVi: 'Nguyên tắc vàng đáng đóng khung! Chuyên gia Kiểm chứng nhí! +15 Sao!' },
+          { en: 'Stay curious, ask why, and never be afraid to say "let me double-check that first."', vi: 'Luôn tò mò, đặt câu hỏi vì sao và đừng ngại nói "để tớ kiểm tra lại trước nhé."', icon: '🏆', keywords: ['curious', 'why', 'check', 'double', 'ask', 'verify'], replyEn: 'Brilliant closing line! You mastered B2 media literacy! +15 Stars!', replyVi: 'Câu kết tuyệt vời! Bạn đã làm chủ kỹ năng kiểm chứng thông tin B2! +15 Sao!' }
+        ],
+        fallbackReplyEn: 'Inspiring advice! You are a responsible, sharp digital citizen!',
+        fallbackReplyVi: 'Lời khuyên truyền cảm hứng! Bạn là một công dân số tỉnh táo và có trách nhiệm!'
+      }
+    ]
   }
 ];
 

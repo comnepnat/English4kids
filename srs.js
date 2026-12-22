@@ -182,7 +182,15 @@
      ------------------------------------------------------------------ */
   function getCardsForDeck(deckKey) {
     const all = window.getAllVocabCards();
-    if (!deckKey || deckKey === 'all') return all;
+    const captured = typeof window.getCapturedVocabCards === 'function' ? window.getCapturedVocabCards() : [];
+    if (!deckKey || deckKey === 'all') {
+      const trackedIds = (state.srs && state.srs.cards) || {};
+      const trackedCaptured = captured.filter(c => c && trackedIds[c.id]);
+      return trackedCaptured.length ? [...all, ...trackedCaptured] : all;
+    }
+    if (deckKey === 'captured') {
+      return captured;
+    }
     if (deckKey === 'age') {
       const isLittle = typeof window.isLittleKidsMode === 'function' && window.isLittleKidsMode();
       if (isLittle) return all.filter(c => c.level === 'Pre-A1');
@@ -372,6 +380,41 @@
     return count;
   };
 
+  window.flagWordForSrs = function (cardId, opts = {}) {
+    if (!cardId || typeof window.getVocabCardById !== 'function' || !window.getVocabCardById(cardId)) return false;
+    const { dueNow = true, isMistake = true } = opts;
+    const srs = ensureSrsState();
+    const now = Date.now();
+    const existing = srs.cards[cardId];
+
+    if (!existing) {
+      srs.cards[cardId] = {
+        state: 'learning',
+        reps: 0,
+        lapses: isMistake ? 1 : 0,
+        interval: 1 / 1440,
+        ease: 2.35,
+        due: dueNow ? now : now + DAY_MS,
+        lastReview: now
+      };
+    } else if (dueNow) {
+      const canBumpLapse = isMistake && (now - (existing.lastReview || 0)) > 10 * MIN_MS;
+      srs.cards[cardId] = {
+        ...existing,
+        state: 'learning',
+        lapses: (existing.lapses || 0) + (canBumpLapse ? 1 : 0),
+        due: now,
+        lastReview: now
+      };
+    } else {
+      return true;
+    }
+
+    if (typeof saveProgress === 'function') saveProgress();
+    if (typeof updateHeaderAndMissionUI === 'function') updateHeaderAndMissionUI();
+    return true;
+  };
+
   /* ------------------------------------------------------------------
      UI Rendering: Spaced Repetition Deck Overview
      ------------------------------------------------------------------ */
@@ -413,8 +456,10 @@
 
     const ag = typeof window.getActiveAgeGroup === 'function' ? window.getActiveAgeGroup() : null;
     const ageLevelsLabel = ag ? ag.levels.join('–') : 'Pre-A1–A1';
+    const capturedDeckCount = getCardsForDeck('captured').length;
     const deckDefs = [
       { key: 'age', icon: ag ? (ag.icon || '🌱') : '🌱', title: `Bộ Thẻ Hợp Tuổi Bé (${ ageLevelsLabel })`, sub: 'Gợi ý chuẩn theo lứa tuổi • Không trộn từ quá khó', color: '#10B981' },
+      ...(capturedDeckCount > 0 ? [{ key: 'captured', icon: '📸', title: 'Từ Chụp Camera AI Của Bé', sub: `Bộ thẻ tự chụp quanh nhà (${ capturedDeckCount } từ) • Ôn lặp lại thông minh`, color: '#D97706' }] : []),
       ...CEFR_LEVELS.map(lvl => ({
         key: lvl.id,
         icon: lvl.icon,

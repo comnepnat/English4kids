@@ -352,18 +352,32 @@
         delBtn.addEventListener('click', e => {
           e.stopPropagation();
           if (store.profiles.length <= 1) return;
-          if (!window.confirm(`Xóa hồ sơ "${ prof.name }" và tiến trình của bé này?`)) return;
-          playSoundEffect('pop');
-          const wasActive = prof.id === store.activeId;
-          store.profiles = store.profiles.filter(p => p.id !== prof.id);
-          try { localStorage.removeItem(progressKeyFor(prof.id)); } catch (err) { /* ignore */ }
-          if (wasActive) {
-            store.activeId = store.profiles[0].id;
-            saveProfilesIndex();
-            switchToProfile(store.activeId);
+          const runDelete = () => {
+            if (!window.confirm(`Xóa hồ sơ "${ prof.name }" và tiến trình của bé này?`)) return;
+            playSoundEffect('pop');
+            const wasActive = prof.id === store.activeId;
+            store.profiles = store.profiles.filter(p => p.id !== prof.id);
+            try { localStorage.removeItem(progressKeyFor(prof.id)); } catch (err) { /* ignore */ }
+            if (typeof window.clearLittleModeForProfile === 'function') {
+              window.clearLittleModeForProfile(prof.id);
+            }
+            if (wasActive) {
+              store.activeId = store.profiles[0].id;
+              saveProfilesIndex();
+              switchToProfile(store.activeId);
+            } else {
+              saveProfilesIndex();
+              renderProfileCardsGrid();
+            }
+          };
+
+          if (typeof window.requireParentGate === 'function') {
+            window.requireParentGate(runDelete, {
+              title: '🗑️ Xóa Hồ Sơ Bé',
+              subtitle: 'Xác nhận Phụ huynh trước khi xóa hồ sơ và tiến trình học.'
+            });
           } else {
-            saveProfilesIndex();
-            renderProfileCardsGrid();
+            runDelete();
           }
         });
       }

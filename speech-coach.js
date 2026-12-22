@@ -23,10 +23,12 @@
   const VOICE_PREFS_KEY = 'english4kids_voice_prefs_v1';
   const TALK_PREFS_KEY = 'e4k_talk_prefs_v1';
   const DEFAULT_GEMINI_MODELS = [
-    'gemini-2.5-flash',
     'gemini-3.5-flash-lite',
     'gemini-3.6-flash',
-    'gemini-3.1-flash-lite'
+    'gemini-3.8-flash',
+    'gemini-3.1-flash-lite',
+    'gemini-2.5-flash-lite',
+    'gemini-2.5-flash'
   ];
 
   const NUM_WORD_ALIASES = {
@@ -726,6 +728,12 @@
     const result = evaluatePronunciation(sess.opts.targetText, candidates, {
       passThreshold: sess.opts.passThreshold
     });
+    if (typeof window !== 'undefined' && typeof window.recordSpeechCoachAttempt === 'function') {
+      const missedWords = Array.isArray(result.words)
+        ? result.words.filter(w => w && w.status !== 'exact' && w.word).map(w => w.word)
+        : [];
+      window.recordSpeechCoachAttempt(sess.opts.targetText, result.pct, missedWords);
+    }
     if (typeof sess.opts.onResult === 'function') {
       sess.opts.onResult(result, media || null);
     }

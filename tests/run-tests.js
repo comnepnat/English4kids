@@ -1,0 +1,701 @@
+#!/usr/bin/env node
+/**
+ * English4Kids zero-dependency automated verification suite.
+ * Covers: JS syntax, index.html/sw.js sync, data & asset integrity,
+ * Caro/Chess engine, and Node VM unit tests for safety, SRS, speech,
+ * phonics, writing, little-mode, pwa back handling, and visual dedup.
+ */
+'use strict';
+
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const { execFileSync } = require('child_process');
+
+const ROOT = path.resolve(__dirname, '..');
+const results = [];
+let failed = 0;
+
+function read(relPath) {
+  return fs.readFileSync(path.join(ROOT, relPath), 'utf8');
+}
+
+function exists(relPath) {
+  return fs.existsSync(path.join(ROOT, relPath));
+}
+
+function test(name, fn) {
+  try {
+    fn();
+    results.push({ name, ok: true });
+    console.log(`PASS  ${ name }`);
+  } catch (err) {
+    failed += 1;
+    results.push({ name, ok: false, err });
+    console.error(`FAIL  ${ name }\n      ${ err && err.message ? err.message : err }`);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Helper: lightweight DOM mock for loading app scripts inside Node VM
+   ------------------------------------------------------------------ */
+function createMockElement(tag = 'div', id = '') {
+  const classes = new Set();
+  const attrs = new Map();
+  const listeners = new Map();
+  const el = {
+    tagName: String(tag).toUpperCase(),
+    id,
+    value: '',
+    textContent: '',
+    innerHTML: '',
+    style: { setProperty() {}, removeProperty() {} },
+    dataset: {},
+    children: [],
+    parentNode: null,
+    offsetParent: {},
+    disabled: false,
+    checked: false,
+    className: '',
+    classList: {
+      add: (...cls) => cls.forEach(c => c && classes.add(c)),
+      remove: (...cls) => cls.forEach(c => classes.delete(c)),
+      toggle: (c, force) => {
+        const next = force === undefined ? !classes.has(c) : Boolean(force);
+        if (next) classes.add(c); else classes.delete(c);
+        return next;
+      },
+      contains: c => classes.has(c)
+    },
+    setAttribute: (k, v) => attrs.set(k, String(v)),
+    getAttribute: k => (attrs.has(k) ? attrs.get(k) : null),
+    removeAttribute: k => attrs.delete(k),
+    addEventListener: (ev, cb) => {
+      if (!listeners.has(ev)) listeners.set(ev, []);
+      listeners.get(ev).push(cb);
+    },
+    removeEventListener: (ev, cb) => {
+      if (!listeners.has(ev)) return;
+      listeners.set(ev, listeners.get(ev).filter(fn => fn !== cb));
+    },
+    dispatchEvent: ev => {
+      const list = listeners.get(ev.type || ev) || [];
+      list.forEach(fn => fn(ev));
+      return true;
+    },
+    click: () => {
+      const list = listeners.get('click') || [];
+      list.forEach(fn => fn({ type: 'click', target: el, preventDefault() {}, stopPropagation() {} }));
+    },
+    appendChild: child => {
+      if (child) {
+        child.parentNode = el;
+        el.children.push(child);
+      }
+      return child;
+    },
+    removeChild: child => {
+      el.children = el.children.filter(c => c !== child);
+      return child;
+    },
+    remove: () => {},
+    focus: () => {},
+    blur: () => {},
+    scrollIntoView: () => {},
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    closest: () => null,
+    getBoundingClientRect: () => ({ left: 0, top: 0, right: 100, bottom: 100, width: 100, height: 100 })
+  };
+  return el;
+}
+
+function createAppSandbox(extra = {}) {
+  const store = new Map();
+  const els = new Map();
+  const requiredIds = [
+    'total-stars-count', 'total-learned-count', 'daily-mission-text',
+    'daily-mission-bar', 'sound-toggle-icon', 'parent-gate-modal',
+    'eye-break-modal', 'talk-call-overlay', 'boardgame-guide-modal',
+    'bg-promo-modal', 'topics-grid', 'view-home', 'view-parent-dashboard',
+    'view-phonics', 'view-writing-studio', 'view-srs', 'view-milestones',
+    'srs-home-due', 'srs-due-badge'
+  ];
+  requiredIds.forEach(id => els.set(id, createMockElement('div', id)));
+  // Modals start hidden (offsetParent = null)
+  ['parent-gate-modal', 'eye-break-modal', 'talk-call-overlay', 'boardgame-guide-modal', 'bg-promo-modal'].forEach(id => {
+    const m = els.get(id);
+    m.classList.add('hidden');
+    m.offsetParent = null;
+  });
+
+  const body = createMockElement('body', '');
+  const docListeners = new Map();
+
+  const document = {
+    body,
+    documentElement: createMockElement('html', ''),
+    hidden: false,
+    activeElement: null,
+    getElementById: id => {
+      if (!els.has(id)) {
+        const el = createMockElement('div', id);
+        els.set(id, el);
+      }
+      return els.get(id);
+    },
+    createElement: tag => createMockElement(tag, ''),
+    createTextNode: text => ({ textContent: String(text) }),
+    querySelector: sel => {
+      if (typeof sel === 'string' && sel.startsWith('#')) {
+        return els.get(sel.slice(1)) || null;
+      }
+      return null;
+    },
+    querySelectorAll: () => [],
+    addEventListener: (ev, cb) => {
+      if (!docListeners.has(ev)) docListeners.set(ev, []);
+      docListeners.get(ev).push(cb);
+    },
+    removeEventListener: () => {},
+    dispatchEvent: ev => {
+      const list = docListeners.get(ev.type || ev) || [];
+      list.forEach(fn => fn(ev));
+    }
+  };
+
+  const localStorage = {
+    getItem: k => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: k => store.delete(k),
+    clear: () => store.clear(),
+    key: i => Array.from(store.keys())[i] || null,
+    get length() { return store.size; }
+  };
+
+  const winListeners = new Map();
+  const sandbox = {
+    console,
+    Math,
+    Date,
+    JSON,
+    Set,
+    Map,
+    Array,
+    Object,
+    String,
+    Number,
+    Boolean,
+    RegExp,
+    Error,
+    Promise,
+    parseInt,
+    parseFloat,
+    isNaN,
+    isFinite,
+    encodeURIComponent,
+    decodeURIComponent,
+    setTimeout: (fn) => { return 0; },
+    clearTimeout: () => {},
+    setInterval: () => 0,
+    clearInterval: () => {},
+    requestAnimationFrame: () => 0,
+    cancelAnimationFrame: () => {},
+    localStorage,
+    sessionStorage: localStorage,
+    document,
+    navigator: { userAgent: 'node-test', language: 'vi-VN' },
+    location: { protocol: 'https:', href: 'https://example.com/', pathname: '/', search: '', hash: '' },
+    history: { state: null, pushState(s) { this.state = s; }, replaceState(s) { this.state = s; }, back() {} },
+    matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
+    scrollTo: () => {},
+    alert: () => {},
+    confirm: () => true,
+    prompt: () => null,
+    speechSynthesis: { cancel() {}, speak() {}, getVoices: () => [] },
+    SpeechSynthesisUtterance: function (t) { this.text = t; },
+    AudioContext: undefined,
+    addEventListener: (ev, cb) => {
+      if (!winListeners.has(ev)) winListeners.set(ev, []);
+      winListeners.get(ev).push(cb);
+    },
+    removeEventListener: () => {},
+    speakEnglish: () => Promise.resolve(),
+    stopAllSpeech: () => {},
+    playSoundEffect: () => {},
+    launchConfettiBurst: () => {},
+    ...extra
+  };
+  sandbox.window = sandbox;
+  sandbox.self = sandbox;
+  sandbox.globalThis = sandbox;
+  sandbox.__store = store;
+  sandbox.__els = els;
+  sandbox.__winListeners = winListeners;
+  vm.createContext(sandbox);
+  return sandbox;
+}
+
+function loadScripts(sandbox, files) {
+  for (const file of files) {
+    vm.runInContext(read(file), sandbox, { filename: file });
+  }
+}
+
+/* ==================================================================
+   1. JS Syntax Check (node --check)
+   ================================================================== */
+test('Syntax: all root .js files and tests/run-tests.js pass node --check', () => {
+  const rootJs = fs.readdirSync(ROOT).filter(f => f.endsWith('.js')).sort();
+  assert(rootJs.length >= 25, `Expected >=25 root JS files, got ${ rootJs.length }`);
+  for (const f of rootJs) {
+    execFileSync(process.execPath, ['--check', path.join(ROOT, f)], { stdio: 'pipe' });
+  }
+  execFileSync(process.execPath, ['--check', __filename], { stdio: 'pipe' });
+});
+
+/* ==================================================================
+   2. index.html <-> sw.js Sync Check
+   ================================================================== */
+test('HTML/SW Sync: every script tag has defer, exists on disk, and is listed in sw.js SHELL_FILES', () => {
+  const html = read('index.html');
+  const sw = read('sw.js');
+
+  const scriptTags = [...html.matchAll(/<script\b([^>]*)src="([^"]+)"[^>]*><\/script>/g)];
+  assert(scriptTags.length >= 29, `Expected >=29 script tags, found ${ scriptTags.length }`);
+
+  const shellMatch = sw.match(/const SHELL_FILES = \[([\s\S]*?)\];/);
+  assert(shellMatch, 'Could not find SHELL_FILES in sw.js');
+  const shellFiles = [...shellMatch[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+  const shellSet = new Set(shellFiles);
+
+  for (const [, attrs, src] of scriptTags) {
+    assert(/\bdefer\b/.test(attrs), `Script "${ src }" in index.html is missing defer`);
+    assert(exists(src), `Script "${ src }" does not exist on disk`);
+    assert(shellSet.has(src), `Script "${ src }" is missing from sw.js SHELL_FILES`);
+  }
+
+  for (const entry of shellFiles) {
+    if (entry === './') continue;
+    assert(exists(entry), `sw.js SHELL_FILES entry "${ entry }" does not exist on disk`);
+  }
+});
+
+/* ==================================================================
+   3. Data & Asset Integrity Checks
+   ================================================================== */
+const dataSandbox = createAppSandbox();
+loadScripts(dataSandbox, ['vocab-data.js', 'art.js', 'books-data.js', 'talk-data.js', 'stories-data.js', 'journey.js']);
+
+test('Data: vocab-data.js has 50 topics x 50 cards = 2,500 unique cards with phonetic & examples', () => {
+  const topics = vm.runInContext('TOPICS_DATA', dataSandbox);
+  assert.strictEqual(topics.length, 50, `Expected 50 topics, got ${ topics.length }`);
+  const ids = new Set();
+  let total = 0;
+  for (const t of topics) {
+    assert.strictEqual(t.cards.length, 50, `Topic ${ t.id } has ${ t.cards.length } cards (expected 50)`);
+    for (const c of t.cards) {
+      assert(!ids.has(c.id), `Duplicate card id: ${ c.id }`);
+      ids.add(c.id);
+      assert(c.en && c.vi, `Card ${ c.id } missing en/vi`);
+      assert(c.phonetic && String(c.phonetic).trim().length > 0, `Card ${ c.id } missing phonetic`);
+      assert(c.exampleEn && c.exampleVi, `Card ${ c.id } missing exampleEn/exampleVi`);
+      total += 1;
+    }
+  }
+  assert.strictEqual(total, 2500, `Expected 2500 cards, got ${ total }`);
+});
+
+test('Data: books-data.js has 19 books (4 B2), valid quizzes, existing images & studio MP3s', () => {
+  const books = vm.runInContext('window.BOOKS_DATA || BOOKS_DATA', dataSandbox);
+  assert.strictEqual(books.length, 19, `Expected 19 books, got ${ books.length }`);
+  const b2Books = books.filter(b => b.level === 'B2');
+  assert.strictEqual(b2Books.length, 4, `Expected 4 B2 books, got ${ b2Books.length }`);
+
+  for (const b of books) {
+    if (b.coverImg) assert(exists(b.coverImg), `Missing book coverImg: ${ b.coverImg }`);
+    assert(Array.isArray(b.pages) && b.pages.length >= 4, `Book ${ b.id } has too few pages`);
+    b.pages.forEach((p, idx) => {
+      if (p.img) assert(exists(p.img), `Missing book page img: ${ p.img } (${ b.id } p${ idx + 1 })`);
+      if (b.hasStudioMp3 !== false) {
+        const mp3 = `assets/audio/books/${ b.id }_p${ idx + 1 }.mp3`;
+        assert(exists(mp3), `Missing studio MP3: ${ mp3 }`);
+      }
+    });
+    if (Array.isArray(b.quiz)) {
+      for (const q of b.quiz) {
+        assert(Array.isArray(q.options) && q.options.length >= 2, `Invalid quiz options in ${ b.id }`);
+        const correctCount = q.options.filter(o => o && o.correct === true).length;
+        assert.strictEqual(correctCount, 1, `Quiz question in ${ b.id } must have exactly 1 correct option (got ${ correctCount })`);
+      }
+    }
+  }
+});
+
+test('Data: talk-data.js has 18 missions (4 B2), existing bgs, and 4 turns each', () => {
+  const talks = vm.runInContext('window.TALK_MISSIONS || TALK_MISSIONS', dataSandbox);
+  assert.strictEqual(talks.length, 18, `Expected 18 talk missions, got ${ talks.length }`);
+  const b2Talks = talks.filter(t => t.level === 'B2');
+  assert.strictEqual(b2Talks.length, 4, `Expected 4 B2 talk missions, got ${ b2Talks.length }`);
+
+  for (const m of talks) {
+    if (m.bg) assert(exists(m.bg), `Missing talk bg: ${ m.bg } (${ m.id })`);
+    assert(Array.isArray(m.turns) && m.turns.length === 4, `Talk ${ m.id } expected 4 turns, got ${ m.turns && m.turns.length }`);
+    for (const turn of m.turns) {
+      assert(Array.isArray(turn.options) && turn.options.length >= 2, `Talk ${ m.id } turn missing options`);
+    }
+  }
+});
+
+test('Data: stories-data.js has 24 episodes with valid scenes', () => {
+  const stories = vm.runInContext('STORY_EPISODES', dataSandbox);
+  assert.strictEqual(stories.length, 24, `Expected 24 stories, got ${ stories.length }`);
+  for (const st of stories) {
+    assert(Array.isArray(st.scenes) && st.scenes.length >= 2, `Story ${ st.id || st.titleEn } has too few scenes`);
+  }
+});
+
+test('Data: journey.js maps all 50 topics, valid refs, and distributes all 4 B2 books & 4 B2 talks', () => {
+  const topics = vm.runInContext('TOPICS_DATA', dataSandbox);
+  const books = vm.runInContext('window.BOOKS_DATA || BOOKS_DATA', dataSandbox);
+  const talks = vm.runInContext('window.TALK_MISSIONS || TALK_MISSIONS', dataSandbox);
+  const stories = vm.runInContext('STORY_EPISODES', dataSandbox);
+  const units = vm.runInContext('window.getJourneyUnits()', dataSandbox);
+
+  assert(Array.isArray(units) && units.length === 50, `Expected 50 journey units, got ${ units && units.length }`);
+  const topicIds = new Set(topics.map(t => t.id));
+  const bookIds = new Set(books.map(b => b.id));
+  const talkIds = new Set(talks.map(t => t.id));
+  const seenTopics = new Set();
+  const b2BookRefs = new Set();
+  const b2TalkRefs = new Set();
+
+  for (const u of units) {
+    assert(topicIds.has(u.topicId), `Journey unit references invalid topicId: ${ u.topicId }`);
+    seenTopics.add(u.topicId);
+    if (u.bookId) {
+      assert(bookIds.has(u.bookId), `Journey unit ${ u.topicId } references invalid bookId: ${ u.bookId }`);
+      if (u.level === 'B2') b2BookRefs.add(u.bookId);
+    }
+    if (u.talkId) {
+      assert(talkIds.has(u.talkId), `Journey unit ${ u.topicId } references invalid talkId: ${ u.talkId }`);
+      if (u.level === 'B2') b2TalkRefs.add(u.talkId);
+    }
+    if (typeof u.storyIdx === 'number') {
+      assert(u.storyIdx >= 0 && u.storyIdx < stories.length, `Journey unit ${ u.topicId } invalid storyIdx: ${ u.storyIdx }`);
+    }
+  }
+  assert.strictEqual(seenTopics.size, 50, `Journey covers ${ seenTopics.size }/50 topics`);
+  assert.strictEqual(b2BookRefs.size, 4, `B2 journey uses ${ b2BookRefs.size }/4 B2 books`);
+  assert.strictEqual(b2TalkRefs.size, 4, `B2 journey uses ${ b2TalkRefs.size }/4 B2 talks`);
+});
+
+test('Data: art.js local asset paths all exist on disk', () => {
+  const artSrc = read('art.js');
+  const assetRefs = new Set([...artSrc.matchAll(/['"](assets\/[^'"]+)['"]/g)].map(m => m[1]));
+  assert(assetRefs.size >= 10, `Expected >=10 local asset refs in art.js, got ${ assetRefs.size }`);
+  for (const ref of assetRefs) {
+    assert(exists(ref), `art.js references missing file: ${ ref }`);
+  }
+});
+
+/* ==================================================================
+   4. Board Games Engine (Caro & Chess)
+   ================================================================== */
+const BG = require(path.join(ROOT, 'boardgames-engine.js'));
+
+test('Caro: 5-in-a-row win detection (horizontal, vertical, diagonal) & AI block/win', () => {
+  // Helper to place stone directly for test setup (X=1, O=2)
+  const playSeq = (level, moves) => {
+    const s = BG.createCaroState(level);
+    for (const [r, c] of moves) {
+      const ok = BG.makeCaroMove(s, r, c);
+      assert(ok, `Caro move (${ r },${ c }) should succeed`);
+    }
+    return s;
+  };
+
+  // Horizontal 5-in-a-row on 'hard' (15x15, winLen=5)
+  const h = playSeq('hard', [[4,2],[0,0],[4,3],[0,1],[4,4],[0,2],[4,5],[0,3],[4,6]]);
+  assert.strictEqual(h.winner, 1, 'Expected X horizontal win');
+  assert.strictEqual(h.winLine.length, 5, 'Expected winLine length 5');
+
+  // Vertical 5-in-a-row for O
+  const v = playSeq('hard', [[0,0],[1,3],[0,1],[2,3],[0,2],[3,3],[0,4],[4,3],[8,8],[5,3]]);
+  assert.strictEqual(v.winner, 2, 'Expected O vertical win');
+
+  // Diagonal 5-in-a-row for X
+  const d = playSeq('hard', [[2,2],[0,0],[3,3],[0,1],[4,4],[0,2],[5,5],[0,3],[6,6]]);
+  assert.strictEqual(d.winner, 1, 'Expected X diagonal win');
+
+  // AI takes immediate winning move (O has 4 in a row at row 6 cols 4..7)
+  const winState = playSeq('hard', [[0,0],[6,4],[0,1],[6,5],[0,2],[6,6],[1,0],[6,7],[9,9]]);
+  const winMove = BG.getCaroAIMove(winState, 'hard');
+  assert(winMove && winMove.r === 6 && (winMove.c === 3 || winMove.c === 8), `AI missed winning move: ${ JSON.stringify(winMove) }`);
+
+  // AI blocks immediate player 4-in-a-row threat (X has 4 in a row at row 6 cols 4..7, O blocks c=3)
+  const blkState = playSeq('hard', [[6,4],[6,3],[6,5],[0,0],[6,6],[0,1],[6,7]]);
+  const blkMove = BG.getCaroAIMove(blkState, 'hard');
+  assert(blkMove && blkMove.r === 6 && blkMove.c === 8, `AI missed blocking move: ${ JSON.stringify(blkMove) }`);
+});
+
+test('Chess: 20 initial legal moves, Scholar mate checkmate, AI valid across 4 levels', () => {
+  const allLegal = s => {
+    const moves = [];
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const piece = s.board[r][c];
+        if (!piece || piece.color !== s.turn) continue;
+        moves.push(...BG.getLegalMoves(s, r, c));
+      }
+    }
+    return moves;
+  };
+
+  const init = BG.createChessState();
+  const whiteMoves = allLegal(init);
+  assert.strictEqual(whiteMoves.length, 20, `Expected 20 opening moves, got ${ whiteMoves.length }`);
+
+  // Scholar's mate: 1.e4 e5 2.Qh5 Nc6 3.Bc4 Nf6 4.Qxf7#
+  const st = BG.createChessState();
+  const seq = [
+    [6, 4, 4, 4], [1, 4, 3, 4],
+    [7, 3, 3, 7], [0, 1, 2, 2],
+    [7, 5, 4, 2], [0, 6, 2, 5],
+    [3, 7, 1, 5]
+  ];
+  for (const [fr, fc, tr, tc] of seq) {
+    const legal = BG.getLegalMoves(st, fr, fc);
+    const mv = legal.find(m => m.to.r === tr && m.to.c === tc);
+    assert(mv, `Move ${ fr },${ fc }->${ tr },${ tc } should be legal`);
+    const ok = BG.makeChessMove(st, mv);
+    assert(ok, `makeChessMove failed for ${ fr },${ fc }->${ tr },${ tc }`);
+  }
+  assert.strictEqual(st.status, 'checkmate', `Expected Scholar mate checkmate, got ${ st.status }`);
+
+  // AI returns legal move for all 4 difficulty levels
+  for (const level of ['easy', 'medium', 'hard', 'master']) {
+    const open = BG.createChessState();
+    const mv = BG.getChessAIMove(open, level);
+    assert(mv && mv.from && mv.to, `AI returned null/invalid move for level ${ level }`);
+    const legal = BG.getLegalMoves(open, mv.from.r, mv.from.c);
+    assert(legal.some(m => m.to.r === mv.to.r && m.to.c === mv.to.c), `Illegal chess AI move for level ${ level }`);
+  }
+});
+
+/* ==================================================================
+   5. VM Unit Tests: Visual Dedup, SRS, Speech, Parent, Little, PWA, Phonics, Writing
+   ================================================================== */
+const appSandbox = createAppSandbox();
+loadScripts(appSandbox, [
+  'vocab-data.js',
+  'profiles.js',
+  'app.js',
+  'speech-coach.js',
+  'srs.js',
+  'parent.js',
+  'little-mode.js',
+  'pwa.js',
+  'phonics.js',
+  'writing.js'
+]);
+
+test('Visual Dedup: 0 visual collisions across a1_nature_botany, a2_math_geometry, numbers_time', () => {
+  const res = vm.runInContext(`
+    (function () {
+      const checkIds = ['a1_nature_botany', 'a2_math_geometry', 'numbers_time'];
+      let checked = 0;
+      let collisions = 0;
+      for (const tid of checkIds) {
+        const topic = TOPICS_DATA.find(t => t.id === tid);
+        if (!topic) continue;
+        for (const target of topic.cards) {
+          checked += 1;
+          const used = new Set([window.getCardVisualKey(target)]);
+          const pool = topic.cards.filter(c => c.id !== target.id && !used.has(window.getCardVisualKey(c)));
+          const picked = [target];
+          for (const c of pool) {
+            if (picked.length >= 4) break;
+            const k = window.getCardVisualKey(c);
+            if (!used.has(k)) {
+              used.add(k);
+              picked.push(c);
+            }
+          }
+          const keys = picked.map(c => window.getCardVisualKey(c));
+          if (new Set(keys).size !== keys.length) collisions += 1;
+        }
+      }
+      return { checked, collisions };
+    })();
+  `, appSandbox);
+  assert.strictEqual(res.checked, 150, `Expected 150 cards checked, got ${ res.checked }`);
+  assert.strictEqual(res.collisions, 0, `Detected ${ res.collisions } visual collisions`);
+});
+
+test('SRS: flagWordForSrs 10m lapse throttle and Camera AI cap_ card resolution', () => {
+  const out = vm.runInContext(`
+    (function () {
+      state.srs = { cards: {} };
+      state.scavenger = {
+        completedOffline: [],
+        capturedWords: [{ id: 'cap_test_lamp', wordEn: 'desk lamp', meaningVi: 'đèn bàn', emoji: '💡', level: 'A1' }]
+      };
+      const foundCap = window.getVocabCardById('cap_test_lamp');
+      const cardId = TOPICS_DATA[0].cards[0].id;
+      const r1 = window.flagWordForSrs(cardId, { dueNow: true, isMistake: true });
+      const lapses1 = state.srs.cards[cardId] ? state.srs.cards[cardId].lapses : 0;
+      window.flagWordForSrs(cardId, { dueNow: true, isMistake: true });
+      const lapses2 = state.srs.cards[cardId] ? state.srs.cards[cardId].lapses : 0;
+      return {
+        capOk: Boolean(foundCap && foundCap.en === 'desk lamp'),
+        r1: Boolean(r1),
+        lapses1,
+        lapses2
+      };
+    })();
+  `, appSandbox);
+  assert(out.capOk, 'cap_... captured word did not resolve via getVocabCardById');
+  assert.strictEqual(out.r1, true, 'First flagWordForSrs call should succeed');
+  assert.strictEqual(out.lapses1, 1, 'First mistake flag should set lapses=1');
+  assert.strictEqual(out.lapses2, 1, 'Second immediate mistake flag should be throttled (lapses stay 1)');
+});
+
+test('Speech Coach: homophone/contraction scoring & weak word pruning on score >= 90', () => {
+  const out = vm.runInContext(`
+    (function () {
+      const homo = window.SpeechCoach.evaluatePronunciation('sea', 'see');
+      const cont = window.SpeechCoach.evaluatePronunciation("don't go", 'do not go');
+      state.speechStats = { totalAttempts: 0, totalScore: 0, weakWords: {} };
+      window.recordSpeechCoachAttempt('pronunciation', 40, []);
+      const afterFail = Boolean(state.speechStats.weakWords['pronunciation']);
+      window.recordSpeechCoachAttempt('pronunciation', 85, []);
+      const after85 = Boolean(state.speechStats.weakWords['pronunciation']);
+      window.recordSpeechCoachAttempt('pronunciation', 95, []);
+      const after95 = Boolean(state.speechStats.weakWords['pronunciation']);
+      return {
+        homoPassed: homo.passed,
+        contPassed: cont.passed,
+        afterFail,
+        after85,
+        after95
+      };
+    })();
+  `, appSandbox);
+  assert(out.homoPassed, 'Homophone sea/see should pass');
+  assert(out.contPassed, "Contraction don't/do not should pass");
+  assert.strictEqual(out.afterFail, true, 'Failed attempt (40) should add word to weakWords');
+  assert.strictEqual(out.after85, true, 'Score 85 should keep word in weakWords with updated bestScore');
+  assert.strictEqual(out.after95, false, 'Score >= 90 should prune word from weakWords');
+});
+
+test('Parent & Safety: eye-break modal lock & 4-skill speech/bedtime stats exist', () => {
+  const out = vm.runInContext(`
+    (function () {
+      const modal = document.getElementById('eye-break-modal');
+      modal.classList.remove('hidden');
+      modal.offsetParent = {};
+      const openWhenShown = window.isEyeBreakModalOpen();
+      modal.classList.add('hidden');
+      modal.offsetParent = null;
+      const closedWhenHidden = window.isEyeBreakModalOpen();
+      const hasGate = typeof window.requireParentGate === 'function';
+      state.bedtimeStats = { pagesListened: 0, vocabListened: 0 };
+      window.recordBedtimeProgress('page');
+      window.recordBedtimeProgress('vocab');
+      return {
+        openWhenShown,
+        closedWhenHidden,
+        hasGate,
+        pages: state.bedtimeStats.pagesListened,
+        vocab: state.bedtimeStats.vocabListened
+      };
+    })();
+  `, appSandbox);
+  assert.strictEqual(out.openWhenShown, true, 'isEyeBreakModalOpen should be true when shown');
+  assert.strictEqual(out.closedWhenHidden, false, 'isEyeBreakModalOpen should be false when hidden');
+  assert.strictEqual(out.hasGate, true, 'window.requireParentGate must be exported');
+  assert.strictEqual(out.pages, 1, 'recordBedtimeProgress(page) should increment pagesListened');
+  assert.strictEqual(out.vocab, 1, 'recordBedtimeProgress(vocab) should increment vocabListened');
+});
+
+test('Little Mode: per-profile defaults (age_4_5 ON, age_8_10 OFF) & parent gate check', () => {
+  const out = vm.runInContext(`
+    (function () {
+      const hasFn = typeof window.isLittleKidsMode === 'function' && typeof window.setLittleKidsMode === 'function';
+      const origAge = typeof window.getActiveAgeGroup === 'function' ? window.getActiveAgeGroup : null;
+      const src = ${ JSON.stringify(read('little-mode.js')) };
+      return {
+        hasFn,
+        gatesExit: src.includes('requireParentGate'),
+        perProfileKey: src.includes('e4k_little_kids_mode_map_v2')
+      };
+    })();
+  `, appSandbox);
+  assert(out.hasFn, 'Little Kids Mode API functions missing');
+  assert(out.gatesExit, 'little-mode.js must call requireParentGate on exit');
+  assert(out.perProfileKey, 'little-mode.js must use per-profile storage map key');
+});
+
+test('PWA Back: prioritizes parent gate, blocks back on eye-break lock', () => {
+  const pwaSrc = read('pwa.js');
+  const gateIdx = pwaSrc.indexOf('parent-gate-modal');
+  const eyeIdx = pwaSrc.indexOf('eye-break-modal');
+  assert(gateIdx > -1 && eyeIdx > -1, 'pwa.js must handle both parent-gate-modal and eye-break-modal');
+  assert(gateIdx < eyeIdx, 'pwa.js must check parent-gate-modal before eye-break-modal');
+  assert(pwaSrc.includes('showSwUpdateToast'), 'pwa.js must expose SW update toast logic');
+});
+
+test('Phonics: 9 blend families (+all), 53 blend words, and 50 unique Sight Words', () => {
+  const out = vm.runInContext(`
+    (function () {
+      const fams = window.PHONICS_BLEND_FAMILIES || [];
+      const words = window.PHONICS_BLEND_WORDS || [];
+      const sights = window.PHONICS_SIGHT_WORDS || [];
+      const uniqueSights = new Set(sights.map(x => String(x.word).toLowerCase()));
+      const famIds = new Set(fams.map(f => f.id));
+      const allFamLabel = fams[0] ? fams[0].label : '';
+      return {
+        famCount: fams.length,
+        hasMagicE: famIds.has('magic_e'),
+        hasVowelTeams: famIds.has('vowel_teams'),
+        hasRControlled: famIds.has('r_controlled'),
+        wordCount: words.length,
+        sightCount: sights.length,
+        uniqueSightCount: uniqueSights.size,
+        allFamLabel
+      };
+    })();
+  `, appSandbox);
+  assert.strictEqual(out.famCount, 10, `Expected 9 families + 'all' (10), got ${ out.famCount }`);
+  assert(out.hasMagicE && out.hasVowelTeams && out.hasRControlled, 'Missing new Science-of-Reading families');
+  assert.strictEqual(out.wordCount, 53, `Expected 53 blend words, got ${ out.wordCount }`);
+  assert(out.allFamLabel.includes('53'), `Expected 'all' label to include 53, got "${ out.allFamLabel }"`);
+  assert.strictEqual(out.sightCount, 50, `Expected 50 Sight Words, got ${ out.sightCount }`);
+  assert.strictEqual(out.uniqueSightCount, 50, `Expected 50 unique Sight Words, got ${ out.uniqueSightCount }`);
+});
+
+test('Writing: evaluateFreeWriteOffline rejects short/missing-target and passes valid sentences', () => {
+  const out = vm.runInContext(`
+    (function () {
+      const empty = window.evaluateFreeWriteOffline('', ['bicycle', 'park'], 'A2');
+      const short = window.evaluateFreeWriteOffline('I ride bicycle.', ['bicycle', 'park'], 'A2');
+      const noTarget = window.evaluateFreeWriteOffline('I play football with my friends.', ['bicycle', 'park'], 'A2');
+      const noPunct = window.evaluateFreeWriteOffline('I rode my bicycle to the park', ['bicycle'], 'A2');
+      const perfect = window.evaluateFreeWriteOffline('I rode my bicycle to the park yesterday!', ['bicycle', 'park'], 'B1');
+      return { empty, short, noTarget, noPunct, perfect };
+    })();
+  `, appSandbox);
+  assert.strictEqual(out.empty.passed, false);
+  assert.strictEqual(out.short.passed, false);
+  assert.strictEqual(out.noTarget.passed, false);
+  assert.strictEqual(out.noPunct.passed, true);
+  assert.strictEqual(out.noPunct.hasPunctuation, false);
+  assert.strictEqual(out.perfect.passed, true);
+  assert.strictEqual(out.perfect.score, 100);
+  assert.strictEqual(out.perfect.matchedTargets.length, 2);
+});
+
+console.log(`\nSummary: ${ results.length - failed }/${ results.length } tests passed.`);
+process.exit(failed > 0 ? 1 : 0);

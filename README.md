@@ -1,58 +1,69 @@
-# 🦁 English4Kids - Ứng Dụng Học Tiếng Anh Đa Giác Quan & Montessori (Pre-A1 ➔ B1, B2)
+# 🦁 English4Kids — Ứng Dụng Học Tiếng Anh Đa Giác Quan & Montessori (Pre-A1 ➔ B2)
 
-Ứng dụng Web tương tác tối ưu cho máy tính bảng & máy tính với **2.500 từ vựng CEFR (50 chủ đề)**, **Phương pháp Bài Học 3 Bước Montessori (3-Period Lesson) & TPR**, **Ôn tập lặp lại ngắt quãng thông minh (SM-2)**, **16 bài kiểm tra vượt mốc CEFR 4 kỹ năng**, **24 Tập Phim Hoạt Hình Tương Tác Đa Giác Quan**, **6 Trò Chơi Tương Tác & Montessori**, **ABC & Phonics**, **Đa hồ sơ gia đình theo độ tuổi** và **Sao lưu Google Drive**.
-
-## 📚 Ngân Hàng 2.500 Từ Vựng Chuẩn CEFR & Montessori (50 Chủ Đề × 50 Từ)
-
-- **Phân tầng cân đối 5 cấp độ (500 từ / trình độ • 10 chủ đề / trình độ)**:
-  - 🌱 **Pre-A1 (500 từ)**: Động vật, Màu sắc & Hình khối, Gia đình, Số đếm, Trái cây, Cơ thể, Trường học, Chào hỏi, **Giác quan & Chất liệu Montessori**, **Thực hành cuộc sống tự lập**.
-  - 🌿 **A1 (500 từ)**: Đồ ăn, Quần áo, Ngôi nhà, Đồ chơi, Xe cộ, Hành động hàng ngày, Thiên nhiên, Thể thao & Âm nhạc, **Thực vật học & Vòng đời cây**, **Thủ công & Sáng tạo**.
-  - 🌳 **A2 (500 từ)**: Biển cả & Côn trùng, Địa điểm, Hành động học & chơi, Cảm xúc, Tính từ trái nghĩa, Vũ trụ & Cổ tích, Mua sắm & Bếp núc, Nghề nghiệp & Phố thị, **Địa lý & Châu lục Montessori**, **Toán học & Hình học trực quan**.
-  - 🚀 **B1 (500 từ)**: Khoa học & Công nghệ, Môi trường, Du lịch & Lối sống, Giao tiếp, Sức khỏe & Y học, Truyền thông & Nghệ thuật, Công việc & Tài chính, Lịch sử & Văn hóa, **Sinh thái học & Chuỗi thức ăn**, **Phát minh & Kỹ thuật cơ khí**.
-  - 🏆 **B2 (500 từ)**: Tư duy & Phân tích, Xã hội & Cộng đồng, Tương lai & Đổi mới, Học thuật & Tranh luận, Tâm lý & Phát triển bản thân, Kinh tế & Luật pháp, Trái Đất & Vũ trụ, Động từ học thuật nâng cao, **Văn học & Nghệ thuật Hùng biện**, **Lãnh đạo & Ngoại giao toàn cầu**.
-- **🌿 Chế độ Bài Học 3 Bước Montessori (3-Period Lesson)** ngay trong kho thẻ từ:
-  1. **Bước 1 — Giới thiệu đa giác quan (*Naming — "This is..."*)**: Chạm cảm nhận từng thẻ trong nhóm 3 từ.
-  2. **Bước 2 — Nhận diện & Thao tác (*Recognition — "Show me..."*)**: Nghe yêu cầu và chạm chọn đúng thẻ trên thảm Montessori.
-  3. **Bước 3 — Phản xạ & Gọi tên (*Recall — "What is this?"*)**: Nhìn hình chủ động gọi tên từ tiếng Anh.
-
-## 🧠 Ôn Tập Ghi Nhớ Lặp Lại Ngắt Quãng (SM-2 Spaced Repetition)
-
-- **Thuật toán lặp lại ngắt quãng SM-2**: Tự động tính thời điểm ôn tập tối ưu dựa trên 4 mức phản hồi (**1. Học lại** `< 1 phút`, **2. Khó**, **3. Tốt**, **4. Dễ**) kèm hiển thị khoảng thời gian ôn lại trên từng nút.
-- **Hàng đợi học nhanh trong phiên (20 phút)**, bộ đếm 3 trạng thái (**🔵 Mới • 🔴 Đang học • 🟢 Đến hạn ôn**), nút **↩️ Hoàn tác**, chuỗi ngày học (Streak), chọn chiều thẻ (**Anh ➔ Việt**, **Việt ➔ Anh**, **🎧 Chỉ Nghe**) và bộ lọc theo từng cấp độ CEFR hoặc 50 chủ đề.
-
-## 🏅 Đấu Trường Vượt Mốc CEFR (16 Bài Thi Đa Kỹ Năng)
-
-- **🧭 Kiểm Tra Xếp Trình Độ (Placement Test)**: 15 câu phân tầng từ Pre-A1 đến B2 giúp xác định ngay trình độ phù hợp.
-- **15 Mốc Kiểm Tra (3 mốc / trình độ CEFR)**: Mốc Chặng 1 (250 từ đầu), Mốc Chặng 2 (250 từ sau) và **👑 Thi Vượt Mốc Trình Độ** (500 từ).
-- **5 Dạng Bài Tương Tác**: 🎧 Nghe chọn hình, 📖 Đọc hiểu chọn từ, 🧩 Điền từ vào câu, 🔤 Ghép mảnh chữ chính tả và ⚡ Đúng/Sai tốc độ — kèm **5 Tim ❤️**, **Combo 🔥**, đồng hồ bấm giờ, phân tích 4 kỹ năng và nút **1 chạm đẩy từ sai vào Ôn tập ghi nhớ**.
-
-## 🎬 Phim Hoạt Hình Tương Tác Đa Giác Quan (24 Tập • Pre-A1 ➔ B2)
-
-- **24 tập phim hoạt hình tương tác** cùng 4 nhân vật dẫn chuyện (**🦁 Leo**, **🐼 Mimi**, **🦊 Toby**, **🐰 Lulu**), bong bóng lời thoại, phụ đề song ngữ và **Thanh Từ Vựng Trong Cảnh (`📚 Từ vựng trong cảnh`)** chạm nghe phát âm tức thì.
-- **5 cơ chế tương tác trực tiếp trên màn hình**:
-  - ⭐ **Chạm tìm đồ vật** (*Tap to Find*)
-  - 🔢 **Tập đếm trực tiếp** (*Interactive Counting* 1–5)
-  - 🧺 **Phân loại giỏ Montessori** (*Montessori Classification*: phân loại đồ vật mềm/cứng, dụng cụ dọn dẹp, bộ phận cây xanh, thủy vực địa lý, năng lượng tái tạo, phẩm chất khoa học)
-  - 🧩 **Sắp xếp quy trình & vòng đời** (*Sequence Builder*)
-  - 💬 **Hội thoại phản xạ & tư duy** (*Dialogue Choices*)
-
-## 🎮 6 Trò Chơi Tương Tác & Giáo Cụ Montessori (3 Mức Độ)
-
-1. 🧺 **Phân Loại Giỏ Montessori (*Montessori Category Baskets*)**: Phân loại thẻ từ vựng vào 2 hoặc 3 giỏ chủ đề Montessori.
-2. 🔤 **Bảng Chữ Cái Rời Montessori (*Montessori Moveable Alphabet*)**: Ghép từ tiếng Anh bằng bộ thẻ chữ cái rời chuẩn màu Montessori (**Nguyên âm màu Xanh dương • Phụ âm màu Đỏ hồng**).
-3. 💬 **Ghép Câu Giao Tiếp (*Context Sentence Builder*)**: Nghe câu ví dụ giao tiếp và chọn từ vựng đúng hoàn thành câu.
-4. 🃏 **Lật Thẻ Nhớ (*Memory Match*)**: Lật tìm 4, 6 hoặc 8 cặp Hình – Chữ.
-5. 🔗 **Nối Hình Với Chữ (*Picture Match*)**: Nối nhanh hình minh họa và từ tiếng Anh qua nhiều vòng.
-6. 🎈 **Bắt Bóng Từ Vựng (*Balloon Catch*)**: Nghe từ bắt bóng bay và săn Bóng Vàng x2 Sao.
-
-## 👨‍👩‍👧‍👦 Đa Hồ Sơ Gia ĐìnhTheo Độ Tuổi & ☁️ Sao Lưu Google Drive
-
-- **Tạo nhiều hồ sơ cho các bé** trên cùng thiết bị với tiến trình tách biệt hoàn toàn và gợi ý tự động theo 4 nhóm tuổi: **4–5 tuổi (`Pre-A1`)**, **6–7 tuổi (`Pre-A1 – A1`)**, **8–10 tuổi (`A1 – A2`)**, **11–15+ tuổi (`B1 – B2`)**.
-- **Sao lưu File JSON & Đồng bộ 1 chạm Google Drive** bảo toàn toàn bộ hồ sơ gia đình.
+Ứng dụng Web tĩnh (Zero-build PWA) tối ưu cho máy tính bảng, điện thoại và máy tính với **2.500 từ vựng CEFR (50 chủ đề × 50 từ)**, **Lộ trình Phiêu Lưu 50 chặng**, **Chế độ Bé Nhỏ (3–5 tuổi)**, **19 Truyện Tranh Karaoke & Thu âm**, **18 Nhiệm vụ Nhập vai & Gọi Điện Leo**, **Xưởng Luyện Viết 4 chế độ**, **24 Tập Phim Hoạt Hình Tương Tác**, **6 Trò Chơi + Cờ Caro/Cờ Vua AI song ngữ**, **ABC/Tập tô/Phonics (Magic E, Nguyên âm đôi, Âm R & 50 Sight Words)**, **SM-2 SRS + Camera AI**, **Góc Phụ Huynh & Khóa Nghỉ Mắt An Toàn**, và **Sao lưu Google Drive**.
 
 ## 🌐 Dùng thử trực tiếp
 https://comnepnat.github.io/English4kids/
 
+## 📚 Tính năng nổi bật
+
+### 1. Kho 2.500 Từ Vựng CEFR & Montessori (50 Chủ Đề × 50 Từ)
+- Phân tầng cân đối **5 cấp độ** (500 từ / cấp • 10 chủ đề / cấp):
+  - 🌱 **Pre-A1 (500 từ)** — Động vật, Màu sắc & Hình khối, Gia đình, Số đếm, Trái cây, Cơ thể, Trường học, Chào hỏi, Giác quan & Chất liệu Montessori, Thực hành cuộc sống tự lập.
+  - 🌿 **A1 (500 từ)** — Đồ ăn, Quần áo, Ngôi nhà, Đồ chơi, Xe cộ, Hành động hàng ngày, Thiên nhiên, Thể thao & Âm nhạc, Thực vật học, Thủ công & Sáng tạo.
+  - 🌳 **A2 (500 từ)** — Biển cả & Côn trùng, Địa điểm, Hành động học & chơi, Cảm xúc, Tính từ trái nghĩa, Vũ trụ & Cổ tích, Mua sắm & Bếp núc, Nghề nghiệp & Phố thị, Địa lý & Châu lục, Toán học & Hình học trực quan.
+  - 🚀 **B1 (500 từ)** — Khoa học & Công nghệ, Môi trường, Du lịch & Lối sống, Giao tiếp, Sức khỏe & Y học, Truyền thông & Nghệ thuật, Công việc & Tài chính, Lịch sử & Văn hóa, Sinh thái học, Phát minh & Kỹ thuật.
+  - 🏆 **B2 (500 từ)** — Tư duy & Phân tích, Xã hội & Cộng đồng, Tương lai & Đổi mới, Học thuật & Tranh luận, Tâm lý & Phát triển bản thân, Kinh tế & Luật pháp, Trái Đất & Vũ trụ, Động từ học thuật nâng cao, Văn học & Hùng biện, Lãnh đạo & Ngoại giao toàn cầu.
+- Tích hợp **Bài Học 3 Bước Montessori (3-Period Lesson)** và chống trùng lặp hình ảnh (visual distractor deduplication) trong bài tập trắc nghiệm.
+
+### 2. Lộ Trình 50 Chặng & Chế Độ Bé Nhỏ (3–5 tuổi)
+- **Bản đồ Phiêu Lưu 50 chặng** kết nối trực tiếp cả 50 chủ đề từ vựng, 19 truyện tranh, 18 bài nhập vai, 24 phim tương tác và xưởng viết.
+- **🐣 Chế độ Bé Nhỏ (3–5 tuổi)**: Lưu riêng theo từng hồ sơ bé (mặc định bật cho nhóm 4–5 tuổi), giao diện 8 nút lớn trực quan (gồm cả Nghe Rảnh Tay & Săn Đồ Vật), khóa cổng Phụ Huynh khi thoát.
+
+### 3. Đắm Chìm Nghe – Nói – Đọc – Viết
+- **📚 19 Truyện Tranh Minh Họa Karaoke & Micro** (Pre-A1 ➔ B2, gồm 4 truyện B2 phân bổ đều trong lộ trình): chạm từng từ để xem nghĩa và nút **`🧠 + Ôn SRS`**.
+- **☎️ 18 Nhiệm Vụ Nhập Vai & Gọi Điện Thoại Với Leo** (Pre-A1 ➔ B2, gồm 4 nhiệm vụ B2): hoạt động 100% offline và hỗ trợ **Gemini AI** tùy chọn (tự động fallback qua chuỗi model mới, khóa API trong Cổng Phụ Huynh).
+- **🎬 24 Tập Phim Hoạt Hình Tương Tác** cùng Leo 🦁, Mimi 🐼, Toby 🦊, Lulu 🐰 (tìm đồ vật, đếm số, phân loại giỏ Montessori, sắp xếp quy trình, hội thoại phản xạ).
+- **✍️ Xưởng Luyện Viết & Ngữ Pháp (4 chế độ)**:
+  1. ✏️ Tập tô từ ngắn (Pre-A1/A1)
+  2. 🧩 Sắp xếp câu ngữ pháp
+  3. 🎧✍️ Nghe & chính tả
+  4. 📝 **Viết câu tự do (A2–B2)** với 3 từ gợi ý chạm chèn nhanh, **chấm câu offline 0đ** (kiểm tra độ dài, từ mục tiêu, viết hoa, dấu câu) và tùy chọn **Leo góp ý ngữ pháp AI**.
+- **🌙 Nghe Rảnh Tay / Giờ Đi Ngủ** (tự động thống kê thời gian nghe về Góc Phụ Huynh).
+
+### 4. ABC, Tập Tô & Phonics (Science of Reading)
+- **26 chữ cái A–Z & 8 âm ghép đôi** (`sh, ch, th, wh, ph, ck, ng, oo`) kèm hát A–Z và bài tập đọc.
+- **✏️ Tập tô cảm ứng** chữ Hoa (`A–Z`) & chữ Thường (`a–z`) có mũi tên dẫn nét.
+- **🧩 9 nhóm ghép vần (53 từ)**: `-AT/-AN`, `-OG/-OX`, `-UN/-UG`, `-IG/-IN`, `-ED/-EN`, `SH/CH/TH`, **`Magic E (a_e / i_e / o_e / u_e)`** (có đánh dấu âm E câm), **`Nguyên âm đôi (ee / ea / ai / oa)`** và **`Âm R (ar / or / ir)`**.
+- **⭐ 50 Sight Words (Dolch/Fry)** nhìn đọc ngay, kèm câu mẫu, chấm phát âm **SpeechCoach** và đánh dấu thuộc (+1 ⭐).
+
+### 5. Ghi Nhớ Thông Minh (SM-2 SRS) & Đấu Trường CEFR
+- **SM-2 Spaced Repetition**: hàng đợi 20 phút, hoàn tác, chuỗi ngày học, tự động thêm từ yếu từ **Trò chơi**, **Xưởng Viết**, **Săn Đồ Vật**, **Truyện tranh** (có chống lặp lại quá dày) và bộ thẻ riêng **Camera AI**.
+- **16 Bài Thi Vượt Mốc CEFR** (1 Placement Test + 15 mốc Pre-A1 ➔ B2) với 5 dạng bài, 5 tim, combo và phân tích kỹ năng.
+- **Pronunciation Coach v2**: chấm phát âm thông minh (xử lý đồng âm, viết tắt), tự theo dõi từ yếu (< 80%) và xóa khỏi danh sách khi đọc đạt ≥ 90%.
+
+### 6. Trò Chơi, Khám Phá & Đổi Quà
+- **6 Mini-games Montessori & Phản xạ**: Phân loại giỏ, Bảng chữ cái rời, Ghép câu giao tiếp, Lật thẻ nhớ, Nối hình với chữ, Bắt bóng từ vựng.
+- **♟️ Cờ Caro & Cờ Vua Song Ngữ (4 mức AI)**: kèm giải thích nước đi, nhập thành, chiếu hết và kiểm thử tự động.
+- **📸 Săn Đồ Vật Quanh Nhà & Camera AI** (chế độ offline & nhận diện tùy chọn qua Gemini).
+- **🌳 Nhà Trên Cây & Cửa Hàng Đổi Sao**: đổi đồ trang trí & bạn đồng hành (Mimi 🐼, Toby 🦊, Lulu 🐰).
+
+### 7. An Toàn Cho Trẻ, Góc Phụ Huynh & Đồng Bộ
+- **Khóa Cổng Phụ Huynh (`requireParentGate`)** bảo vệ toàn bộ thao tác nhạy cảm: xóa tiến trình, xóa hồ sơ, Sao lưu, cài đặt API Key AI/TTS và thoát Chế độ Bé Nhỏ.
+- **Giờ nghỉ mắt nghiêm ngặt**: khi đến giờ nghỉ mắt, nút quay lại (Android/PWA) bị khóa và luôn giữ màn hình nghỉ ngơi cho tới khi phụ huynh mở khóa.
+- **Báo cáo 4 kỹ năng** tích hợp thống kê **Pronunciation Coach** (từ phát âm yếu) và **Nghe Rảnh Tay**.
+- **Đa hồ sơ theo độ tuổi** + **Sao lưu JSON / Đồng bộ Google Drive**.
+- **PWA tối ưu**: `<script defer>`, Service Worker cache-first media (throttled `trimCache`) + thông báo cập nhật phiên bản mới không làm gián đoạn bé.
+
+## 🧪 Kiểm thử tự động (CI)
+Chạy toàn bộ bộ kiểm thử không phụ thuộc npm package:
+```bash
+node tests/run-tests.js
+```
+Bao gồm: kiểm tra cú pháp `node --check`, đồng bộ `index.html` ↔ `sw.js`, toàn vẹn dữ liệu & tài nguyên (2.500 từ, 19 sách, 18 talk, 24 truyện, 50 chặng lộ trình, `art.js`), engine **Caro/Cờ Vua AI**, và unit test VM cho **visual dedup, SM-2 SRS, Pronunciation Coach, Khóa nghỉ mắt, Little Kids Mode, Android Back, Phonics & Free Writing**.
+
+GitHub Actions tự động chạy `node tests/run-tests.js` mỗi khi `push` hoặc mở `pull_request` vào nhánh `main`.
+
 ## 🙏 Ghi công
-- Hình minh họa 3D: [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) © Microsoft Corporation, dùng theo giấy phép [MIT](https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE).
-- Hình minh họa dự phòng vector: [Twemoji](https://github.com/jdecked/twemoji) © Twitter, Inc. và các cộng tác viên, dùng theo giấy phép [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Hình minh họa 3D: [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) © Microsoft Corporation ([MIT](https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE)).
+- Hình minh họa dự phòng vector: [Twemoji](https://github.com/jdecked/twemoji) © Twitter, Inc. ([CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/)).

@@ -155,9 +155,13 @@
     sState.waitingForTap = false;
     sState.solvedInEp = new Set();
 
-    document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
-    $('view-stories').classList.add('active');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (typeof openView === 'function') {
+      openView('view-stories');
+    } else {
+      document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+      $('view-stories').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
     const ep = EPISODES[epIdx];
     const host = HOSTS[ep.host] || HOSTS.leo;
@@ -641,6 +645,7 @@
     sState.waitingForTap = false;
     stopAudioCleanly();
   }
+  window.stopStories = stopStories;
 
   function bindStoryEvents() {
     // CEFR Filter pills inside #view-stories-hub
@@ -669,8 +674,12 @@
     $('btn-stories-back').addEventListener('click', () => {
       stopStories();
       playSoundEffect('pop');
-      document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
-      $('view-stories-hub').classList.add('active');
+      if (typeof openView === 'function') {
+        openView('view-stories-hub');
+      } else {
+        document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+        $('view-stories-hub').classList.add('active');
+      }
       renderEpisodesGrid();
     });
 

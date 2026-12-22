@@ -71,6 +71,7 @@
     'gemini-3.6-flash',
     'gemini-3.8-flash',
     'gemini-3.1-flash-lite',
+    'gemini-2.5-flash-lite',
     'gemini-2.5-flash'
   ];
 
@@ -194,6 +195,10 @@
     const sc = ensureScavengerState();
     if (!sc.completedOffline.includes(m.id)) {
       sc.completedOffline.push(m.id);
+    }
+    if (typeof window.findVocabCardByEnglish === 'function' && typeof window.enrollCardInSrs === 'function') {
+      const matched = window.findVocabCardByEnglish(m.word);
+      if (matched && matched.id) window.enrollCardInSrs(matched.id);
     }
     awardScavengerStars(3);
     if (typeof playSoundEffect === 'function') playSoundEffect('star');
@@ -587,10 +592,13 @@
     if (sc.capturedWords.length > 60) sc.capturedWords = sc.capturedWords.slice(0, 60);
     visionResult.saved = true;
 
+    if (typeof window.flagWordForSrs === 'function') {
+      window.flagWordForSrs(entry.id, { dueNow: true, isMistake: false });
+    }
     awardScavengerStars(3);
     if (typeof playSoundEffect === 'function') playSoundEffect('star');
     if (typeof launchConfettiBurst === 'function') launchConfettiBurst();
-    renderCameraPane('🎉 Đã lưu vào Bộ Sưu Tập Đồ Vật Của Bé (+3 ⭐)!');
+    renderCameraPane('🎉 Đã lưu vào Bộ Sưu Tập & thêm vào Ôn SRS (+3 ⭐)!');
     refreshScavengerHubBadges();
   }
 
@@ -615,10 +623,10 @@
       `;
 
       $('btn-scav-open-key')?.addEventListener('click', () => {
-        if (typeof window.openTalkStudio === 'function') {
+        if (typeof window.openTalkAiKeyConfig === 'function') {
+          window.openTalkAiKeyConfig();
+        } else if (typeof window.openTalkStudio === 'function') {
           window.openTalkStudio('ai');
-          const det = $('talk-ai-config-details');
-          if (det) det.open = true;
         }
       });
       $('btn-scav-go-offline')?.addEventListener('click', () => switchScavengerTab('offline'));
@@ -895,6 +903,10 @@
 
   window.SCAVENGER_MISSIONS_DATA = SCAVENGER_MISSIONS;
   window.openScavengerView = openScavengerView;
+  window.stopScavenger = function () {
+    stopScavMic();
+    stopRoundTimer();
+  };
   window.refreshScavengerUI = function () {
     ensureScavengerState();
     refreshScavengerHubBadges();

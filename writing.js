@@ -466,6 +466,121 @@
   /* ==========================================================================
      3. BUILD ROUND QUEUE & DISPATCH BY MODE
      ========================================================================== */
+  function escapeRegex(s) {
+    return String(s || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function evaluateFreeWriteOffline(text, targetWords = [], level = 'A2') {
+    const raw = String(text || '').trim();
+    const minWords = (level === 'B1' || level === 'B2') ? 5 : 4;
+    if (!raw) {
+      return {
+        passed: false,
+        score: 0,
+        wordCount: 0,
+        minWords,
+        matchedTargets: [],
+        hasCapital: false,
+        hasPunctuation: false,
+        headlineVi: 'Bé hãy viết một câu tiếng Anh vào ô bên trên trước nhé!',
+        tips: [`Thử dùng ít nhất 1 từ gợi ý và viết tối thiểu ${ minWords } từ.`]
+      };
+    }
+
+    const words = raw.match(/[a-zA-Z]+(?:'[a-zA-Z]+)?/g) || [];
+    const wordCount = words.length;
+    const lowerRaw = raw.toLowerCase();
+
+    const matchedTargets = [];
+    (targetWords || []).forEach(tw => {
+      const cleanTw = String(tw || '').trim().toLowerCase();
+      if (!cleanTw) return;
+      if (cleanTw.includes(' ')) {
+        if (lowerRaw.includes(cleanTw)) matchedTargets.push(tw);
+      } else {
+        const re = new RegExp(`\\b${ escapeRegex(cleanTw) }(?:s|es|ed|ing|d)?\\b`, 'i');
+        if (re.test(raw)) matchedTargets.push(tw);
+      }
+    });
+
+    const hasCapital = /^[A-Z]/.test(raw);
+    const hasPunctuation = /[.!?]$/.test(raw);
+    const longEnough = wordCount >= minWords;
+    const usedTarget = matchedTargets.length >= 1;
+
+    let score = 0;
+    if (longEnough) score += 40;
+    else score += Math.round((wordCount / minWords) * 30);
+    if (usedTarget) score += 40;
+    if (hasCapital) score += 10;
+    if (hasPunctuation) score += 10;
+
+    const tips = [];
+    if (!longEnough) tips.push(`Câu hơi ngắn (${ wordCount }/${ minWords } từ). Bé thêm ý nhé!`);
+    if (!usedTarget) tips.push('Bé chưa dùng từ vựng gợi ý nào ở trên — chạm vào chip từ để chèn nhanh nhé.');
+    if (!hasCapital) tips.push('Nhớ viết HOA chữ cái đầu câu nhé!');
+    if (!hasPunctuation) tips.push('Nhớ đặt dấu chấm (.), dấu chấm than (!) hoặc dấu hỏi (?) ở cuối câu nhé!');
+
+    const passed = longEnough && usedTarget;
+    let headlineVi = '';
+    if (passed && score === 100) {
+      headlineVi = '🏆 Tuyệt vời! Câu đầy đủ, đúng chuẩn viết hoa & dấu câu!';
+    } else if (passed) {
+      headlineVi = '🎉 Giỏi lắm! Bé đã đặt câu có từ vựng mục tiêu!';
+    } else {
+      headlineVi = '💡 Cố thêm chút nữa là đạt chuẩn rồi!';
+    }
+
+    return {
+      passed,
+      score,
+      wordCount,
+      minWords,
+      matchedTargets,
+      hasCapital,
+      hasPunctuation,
+      headlineVi,
+      tips
+    };
+  }
+  window.evaluateFreeWriteOffline = evaluateFreeWriteOffline;
+
+  function buildFreeWriteQueue() {
+    if (typeof TOPICS_DATA === 'undefined') return [];
+    let topicPool = [];
+    if (wState.topicId && wState.topicId !== 'age') {
+      const t = TOPICS_DATA.find(x => x.id === wState.topicId);
+      if (t) topicPool = [t];
+    } else {
+      const ageMatched = getAgeMatchedTopics();
+      const advanced = ageMatched.filter(t => ['A2', 'B1', 'B2'].includes(t.level));
+      topicPool = advanced.length ? advanced : ageMatched;
+    }
+    if (!topicPool.length) topicPool = TOPICS_DATA;
+
+    const rounds = [];
+    for (let i = 0; i < 5; i++) {
+      const t = topicPool[i % topicPool.length];
+      const pat = window.getTopicSentencePattern(t.id);
+      const picks = shuffle(t.cards).slice(0, 3).map(c => ({
+        ...c,
+        topicId: t.id,
+        topicTitleVi: t.titleVi,
+        level: t.level
+      }));
+      rounds.push({
+        isFreeWrite: true,
+        topicId: t.id,
+        topicTitleVi: t.titleVi,
+        topicIcon: t.icon || '📝',
+        level: t.level,
+        pattern: pat,
+        targetCards: picks
+      });
+    }
+    return rounds;
+  }
+
   function startWritingMode(mode = null) {
     if (mode) wState.mode = mode;
 
@@ -476,6 +591,13 @@
     });
 
     renderWritingPatternBanner();
+
+    if (wState.mode === 'freewrite') {
+      wState.queue = buildFreeWriteQueue();
+      wState.roundIndex = 0;
+      setupCurrentWritingRound();
+      return;
+    }
 
     const pool = getActiveWritingCards();
     if (wState.mode === 'wordtrace') {
@@ -515,6 +637,8 @@
       setupWordTraceRound(card);
     } else if (wState.mode === 'scramble') {
       setupScrambleRound(card);
+    } else if (wState.mode === 'freewrite') {
+      setupFreeWriteRound(card);
     } else {
       setupDictationRound(card);
     }
@@ -1037,6 +1161,9 @@
         setTimeout(() => window.speakEnglish(`${ target }${ wState.scPunctuation }`, 0.92), 180);
       }
     } else {
+      if (card && card.id && typeof window.flagWordForSrs === 'function') {
+        window.flagWordForSrs(card.id, { dueNow: true, isMistake: true });
+      }
       if (typeof playSoundEffect === 'function') playSoundEffect('wrong');
       renderScrambleUI(card);
       const fb = $('sc-feedback');
@@ -1236,6 +1363,9 @@
         setTimeout(() => window.speakEnglish(`${ card.en }! ${ card.exampleEn || '' }`, 0.9), 180);
       }
     } else {
+      if (card && card.id && typeof window.flagWordForSrs === 'function') {
+        window.flagWordForSrs(card.id, { dueNow: true, isMistake: true });
+      }
       if (typeof playSoundEffect === 'function') playSoundEffect('wrong');
       renderDictationUI(card);
       const fb = $('dc-feedback');
@@ -1244,6 +1374,200 @@
         fb.textContent = '💡 Chưa khớp chính tả rồi — nghe chậm lại (🐢) hoặc bấm "Gợi ý 1 chữ" nhé!';
       }
     }
+  }
+
+  /* ==========================================================================
+     6B. MODE 4 — FREE WRITING (A2–B2) WITH OFFLINE CHECK + OPTIONAL GEMINI AI
+     ========================================================================== */
+  const FW_GEMINI_MODELS = [
+    'gemini-3.5-flash-lite',
+    'gemini-3.6-flash',
+    'gemini-3.8-flash',
+    'gemini-3.1-flash-lite',
+    'gemini-2.5-flash-lite',
+    'gemini-2.5-flash'
+  ];
+
+  async function requestFreeWriteGeminiFeedback(sentence, targetWords, level, apiKey) {
+    const prompt = [
+      `Bạn là sư tử Leo, gia sư tiếng Anh thân thiện cho học sinh Việt Nam (trình độ ${ level }).`,
+      `Học sinh vừa tự đặt câu: "${ sentence }"`,
+      `Từ vựng gợi ý: ${ targetWords.join(', ') }.`,
+      'Hãy trả lời ngắn gọn (tối đa 4 dòng) bằng tiếng Việt dễ thương, khích lệ:',
+      '1) Nhận xét ngữ pháp & chính tả ngắn gọn.',
+      '2) 1 phiên bản câu tự nhiên hơn bằng tiếng Anh (nếu câu đã đúng, khen ngợi và gợi ý cách mở rộng hay hơn).',
+      'Không dùng markdown phức tạp.'
+    ].join('\n');
+
+    let lastErr = null;
+    for (const model of FW_GEMINI_MODELS) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${ model }:generateContent?key=${ encodeURIComponent(apiKey) }`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.5, maxOutputTokens: 220 }
+          })
+        });
+        if (!res.ok) {
+          lastErr = new Error(`HTTP ${ res.status }`);
+          continue;
+        }
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (text) return text.trim();
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    throw lastErr || new Error('Gemini unavailable');
+  }
+
+  function setupFreeWriteRound(round) {
+    const stage = $('writing-stage-box');
+    if (!stage) return;
+
+    const targetCards = round.targetCards || [];
+    const targetWords = targetCards.map(c => c.en);
+    const minWords = (round.level === 'B1' || round.level === 'B2') ? 5 : 4;
+    let rewardedThisRound = false;
+
+    const chipsHtml = targetCards.map(c => `
+      <button type="button" class="fw-chip" data-fw-word="${ escapeHtml(c.en) }">
+        <span>${ c.emoji || '💬' }</span>
+        <strong>${ escapeHtml(c.en) }</strong>
+        <small>${ escapeHtml(c.vi || '') }</small>
+      </button>
+    `).join('');
+
+    stage.innerHTML = `
+      <div class="fw-card">
+        <div class="fw-head">
+          <span class="fw-badge">${ round.topicIcon } ${ escapeHtml(round.topicTitleVi) } • ${ escapeHtml(round.level) }</span>
+          <span class="fw-badge">🎯 Dùng ít nhất 1 từ • Tối thiểu ${ minWords } từ</span>
+        </div>
+        <p class="fw-prompt">
+          Hãy tự viết 1 câu tiếng Anh theo mẫu <strong>${ escapeHtml(round.pattern?.formula || '') }</strong> có chứa ít nhất một trong 3 từ gợi ý dưới đây (chạm vào từ để nghe &amp; chèn nhanh):
+        </p>
+        <div class="fw-chips">${ chipsHtml }</div>
+        <div class="fw-textarea-wrap">
+          <textarea id="fw-textarea" class="fw-textarea" rows="3" placeholder="Ví dụ: ${ escapeHtml(round.pattern?.en || 'I like reading English stories every day.') }" aria-label="Ô viết câu tiếng Anh tự do"></textarea>
+          <div class="fw-meta-row">
+            <span id="fw-word-count">Số từ: 0 / ${ minWords }+</span>
+            <span>Mẹo: Viết HOA đầu câu &amp; kết thúc bằng dấu . ! ?</span>
+          </div>
+        </div>
+        <div class="fw-actions">
+          <button type="button" class="btn-action-mastered" id="btn-fw-check">✅ Chấm câu (Offline 0đ)</button>
+          <button type="button" class="btn-speak-primary" id="btn-fw-speak">🔊 Nghe câu bé viết</button>
+          <button type="button" class="btn-action-flip" id="btn-fw-ai">✨ Nhờ Leo góp ý (AI)</button>
+          <button type="button" class="btn-action-flip hidden" id="btn-fw-next">Câu tiếp theo ➔</button>
+        </div>
+        <div class="fw-feedback hidden" id="fw-feedback" role="status"></div>
+        <div class="fw-ai-box hidden" id="fw-ai-box" role="status"></div>
+      </div>
+    `;
+
+    const textarea = $('fw-textarea');
+    const countEl = $('fw-word-count');
+    const fbEl = $('fw-feedback');
+    const aiEl = $('fw-ai-box');
+    const nextBtn = $('btn-fw-next');
+
+    const updateCount = () => {
+      const words = (textarea?.value || '').match(/[a-zA-Z]+(?:'[a-zA-Z]+)?/g) || [];
+      if (countEl) countEl.textContent = `Số từ: ${ words.length } / ${ minWords }+`;
+    };
+    textarea?.addEventListener('input', updateCount);
+
+    stage.querySelectorAll('[data-fw-word]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const w = chip.dataset.fwWord || '';
+        if (typeof window.speakEnglish === 'function') window.speakEnglish(w, 0.88);
+        if (textarea) {
+          const val = textarea.value;
+          const start = typeof textarea.selectionStart === 'number' ? textarea.selectionStart : val.length;
+          const end = typeof textarea.selectionEnd === 'number' ? textarea.selectionEnd : val.length;
+          const prefix = start > 0 && !/\s$/.test(val.slice(0, start)) ? ' ' : '';
+          const suffix = end < val.length && !/^\s/.test(val.slice(end)) ? ' ' : '';
+          textarea.value = val.slice(0, start) + prefix + w + suffix + val.slice(end);
+          textarea.focus();
+          updateCount();
+        }
+      });
+    });
+
+    $('btn-fw-speak')?.addEventListener('click', () => {
+      const txt = (textarea?.value || '').trim();
+      if (!txt) return;
+      if (typeof window.speakEnglish === 'function') window.speakEnglish(txt, 0.88);
+    });
+
+    $('btn-fw-check')?.addEventListener('click', () => {
+      const txt = (textarea?.value || '').trim();
+      const res = evaluateFreeWriteOffline(txt, targetWords, round.level);
+      if (fbEl) {
+        fbEl.classList.remove('hidden', 'is-pass', 'is-warn');
+        fbEl.classList.add(res.passed ? 'is-pass' : 'is-warn');
+        const usedHtml = res.matchedTargets.length
+          ? `<div>✅ Đã dùng từ gợi ý: <strong>${ res.matchedTargets.map(escapeHtml).join(', ') }</strong></div>`
+          : '';
+        const tipsHtml = res.tips.length
+          ? `<ul>${ res.tips.map(t => `<li>${ escapeHtml(t) }</li>`).join('') }</ul>`
+          : '';
+        fbEl.innerHTML = `<strong>${ escapeHtml(res.headlineVi) }</strong> (${ res.score }/100 điểm)${ usedHtml }${ tipsHtml }`;
+      }
+      if (res.passed) {
+        if (typeof window.speakEnglish === 'function') window.speakEnglish(txt, 0.9);
+        if (!rewardedThisRound) {
+          rewardedThisRound = true;
+          const refCard = targetCards[0] || { topicId: round.topicId };
+          recordWritingDone(refCard);
+          // Award +1 extra star (recordWritingDone gives +2 -> total +3 for free writing!)
+          if (typeof state !== 'undefined') {
+            state.stars = (state.stars || 0) + 1;
+            if (typeof saveProgress === 'function') saveProgress();
+            if (typeof updateHeaderAndMissionUI === 'function') updateHeaderAndMissionUI();
+          }
+          if (typeof playSoundEffect === 'function') playSoundEffect(res.score === 100 ? 'star' : 'correct');
+          if (res.score === 100 && typeof launchConfettiBurst === 'function') launchConfettiBurst();
+        }
+        nextBtn?.classList.remove('hidden');
+      } else {
+        if (typeof playSoundEffect === 'function') playSoundEffect('pop');
+      }
+    });
+
+    $('btn-fw-ai')?.addEventListener('click', async () => {
+      const txt = (textarea?.value || '').trim();
+      if (!aiEl) return;
+      if (!txt) {
+        aiEl.classList.remove('hidden');
+        aiEl.textContent = '💡 Bé hãy viết câu tiếng Anh trước rồi bấm nhờ Leo góp ý nhé!';
+        return;
+      }
+      const cfg = typeof window.getTalkGeminiConfig === 'function' ? window.getTalkGeminiConfig() : null;
+      if (!cfg || !cfg.apiKey) {
+        aiEl.classList.remove('hidden');
+        aiEl.textContent = '🔑 Chưa cài Gemini API key. Phụ huynh có thể thêm key miễn phí trong mục "Gọi Điện & Nhập Vai" (đã khóa an toàn bằng cổng Phụ Huynh) để Leo góp ý ngữ pháp AI. Hiện bé vẫn dùng "Chấm câu (Offline 0đ)" hoàn toàn miễn phí nhé!';
+        return;
+      }
+      aiEl.classList.remove('hidden');
+      aiEl.textContent = '🦁 Leo đang đọc câu của bé...';
+      try {
+        const reply = await requestFreeWriteGeminiFeedback(txt, targetWords, round.level, cfg.apiKey);
+        aiEl.innerHTML = `<strong>🦁 Leo góp ý:</strong><br>${ escapeHtml(reply).replace(/\n/g, '<br>') }`;
+      } catch (err) {
+        aiEl.textContent = '⚠️ Hiện chưa kết nối được AI (mạng hoặc hết lượt miễn phí). Bé dùng nút "Chấm câu (Offline 0đ)" nhé!';
+      }
+    });
+
+    nextBtn?.addEventListener('click', () => {
+      if (typeof playSoundEffect === 'function') playSoundEffect('pop');
+      wState.roundIndex += 1;
+      setupCurrentWritingRound();
+    });
   }
 
   function renderWritingCompleteScreen() {
@@ -1272,7 +1596,7 @@
     });
     $('btn-writing-switch-mode')?.addEventListener('click', () => {
       if (typeof playSoundEffect === 'function') playSoundEffect('pop');
-      const order = ['wordtrace', 'scramble', 'dictation'];
+      const order = ['wordtrace', 'scramble', 'dictation', 'freewrite'];
       const nextMode = order[(order.indexOf(wState.mode) + 1) % order.length];
       startWritingMode(nextMode);
     });
@@ -1339,7 +1663,7 @@
         mode: targetMode,
         icon: '✍️',
         title: 'Xưởng Luyện Viết & Mẫu Câu',
-        subtitle: 'Tô từ ngắn, Sắp xếp câu ngữ pháp & Nghe viết chính tả'
+        subtitle: '4 chế độ: Tô từ, Sắp xếp câu, Chính tả & Viết câu tự do (A2–B2)'
       });
     }
 

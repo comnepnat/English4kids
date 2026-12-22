@@ -19,10 +19,10 @@
   const $ = id => document.getElementById(id);
 
   const MASCOTS = [
-    { id: 'leo',  name: 'Sư Tử Leo',  icon: '🦁', img: 'assets/art/painted_leo.webp',  en: 'Leo' },
-    { id: 'mimi', name: 'Thỏ Mimi',   icon: '🐰', img: 'assets/art/painted_mimi.webp', en: 'Mimi' },
-    { id: 'toby', name: 'Gấu Toby',   icon: '🐻', img: 'assets/art/painted_toby.webp', en: 'Toby' },
-    { id: 'lulu', name: 'Vịt Lulu',   icon: '🐥', img: 'assets/art/painted_lulu.webp', en: 'Lulu' }
+    { id: 'leo',  name: 'Sư Tử Leo',    icon: '🦁', img: 'assets/art/painted_leo.webp',  en: 'Leo' },
+    { id: 'mimi', name: 'Gấu Trúc Mimi', icon: '🐼', img: 'assets/art/painted_mimi.webp', en: 'Mimi' },
+    { id: 'toby', name: 'Cáo Toby',     icon: '🦊', img: 'assets/art/painted_toby.webp', en: 'Toby' },
+    { id: 'lulu', name: 'Thỏ Lulu',     icon: '🐰', img: 'assets/art/painted_lulu.webp', en: 'Lulu' }
   ];
 
   const TREEHOUSE_ITEMS = [

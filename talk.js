@@ -374,6 +374,18 @@
     if (ageBtn && ag) {
       ageBtn.textContent = `${ ag.icon || '🌱' } Hợp tuổi bé (${ ag.levels.join('–') })`;
     }
+    const talkFilterLabels = {
+      all: `🌈 Tất cả (${ TALK_MISSIONS.length })`,
+      'Pre-A1': `🌱 Pre-A1 (${ TALK_MISSIONS.filter(m => m.level === 'Pre-A1').length })`,
+      A1: `🌿 A1 (${ TALK_MISSIONS.filter(m => m.level === 'A1').length })`,
+      A2: `🌳 A2 (${ TALK_MISSIONS.filter(m => m.level === 'A2').length })`,
+      B1: `🚀 B1 (${ TALK_MISSIONS.filter(m => m.level === 'B1').length })`,
+      B2: `🏆 B2 (${ TALK_MISSIONS.filter(m => m.level === 'B2').length })`
+    };
+    document.querySelectorAll('#talk-cefr-filter [data-tlevel]').forEach(btn => {
+      const lbl = talkFilterLabels[btn.dataset.tlevel];
+      if (lbl) btn.textContent = lbl;
+    });
 
     let list = TALK_MISSIONS;
     if (isLittle) {
@@ -1091,6 +1103,30 @@
   /* ==========================================================================
      5. NAVIGATION, TABS & EVENT WIRING
      ========================================================================== */
+  let aiConfigUnlocked = false;
+
+  function openAiConfigWithGate() {
+    const det = $('talk-ai-config-details');
+    if (!det) return;
+    if (det.open) {
+      det.open = false;
+      aiConfigUnlocked = false;
+      return;
+    }
+    const unlock = () => {
+      aiConfigUnlocked = true;
+      det.open = true;
+    };
+    if (typeof window.requireParentGate === 'function') {
+      window.requireParentGate(unlock, {
+        title: '🔑 Cài Đặt Gemini API Key',
+        subtitle: 'Xác nhận Phụ huynh để xem hoặc thay đổi API Key.'
+      });
+    } else {
+      unlock();
+    }
+  }
+
   function switchTalkTab(tab) {
     stopMicListening();
     if (typeof window.stopAllSpeech === 'function') window.stopAllSpeech();
@@ -1107,7 +1143,7 @@
 
     if (activeTab === 'ai') {
       const det = $('talk-ai-config-details');
-      if (det) det.open = !prefs.geminiKey;
+      if (det && !aiConfigUnlocked) det.open = false;
       populateGeminiModelSelects();
       if (!aiMessages.length) {
         resetAiChat();
@@ -1135,6 +1171,12 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  window.openTalkAiKeyConfig = function () {
+    window.openTalkStudio('ai');
+    const det = $('talk-ai-config-details');
+    if (det && !det.open) openAiConfigWithGate();
+  };
+
   window.openTalkMission = function (missionId) {
     window.openTalkStudio('roleplay');
     if (missionId) startRoleplayMission(missionId);
@@ -1159,6 +1201,9 @@
     if (lastTalkProfileId !== null && currentProfId !== lastTalkProfileId) {
       stopTalkCall();
       stopMicListening();
+      aiConfigUnlocked = false;
+      const det = $('talk-ai-config-details');
+      if (det) det.open = false;
       aiMessages = [];
       aiHistory = [];
       aiSuggestions = [];
@@ -1814,7 +1859,19 @@
     const keyInp = $('talk-gemini-key');
     const det = $('talk-ai-config-details');
     if (keyInp) keyInp.value = prefs.geminiKey || '';
-    if (det) det.open = !prefs.geminiKey;
+    if (det) {
+      det.open = false;
+      const summaryEl = det.querySelector('summary');
+      summaryEl?.addEventListener('click', (e) => {
+        if (!det.open && !aiConfigUnlocked) {
+          e.preventDefault();
+          openAiConfigWithGate();
+        }
+      });
+      det.addEventListener('toggle', () => {
+        if (!det.open) aiConfigUnlocked = false;
+      });
+    }
     populateGeminiModelSelects();
 
     const handleModelSelectChange = (newModel) => {
@@ -1832,7 +1889,7 @@
     $('btn-refresh-gemini-models')?.addEventListener('click', () => {
       if (typeof playSoundEffect === 'function') playSoundEffect('pop');
       if (!prefs.geminiKey) {
-        if (det) det.open = true;
+        openAiConfigWithGate();
         const st = $('talk-ai-status');
         if (st) st.textContent = '🔑 Hãy dán Gemini API Key trước rồi bấm Lưu & Quét Model nhé!';
         return;
@@ -1842,7 +1899,7 @@
 
     $('btn-toggle-ai-config')?.addEventListener('click', () => {
       if (typeof playSoundEffect === 'function') playSoundEffect('pop');
-      if (det) det.open = !det.open;
+      openAiConfigWithGate();
     });
 
     document.querySelectorAll('#talk-ai-mascots [data-ai-mascot]').forEach(btn => {
@@ -1858,24 +1915,39 @@
       });
     });
 
-    $('btn-save-gemini-key')?.addEventListener('click', async () => {
-      prefs.geminiKey = ($('talk-gemini-key')?.value || '').trim();
-      prefs.geminiModel = $('talk-gemini-model')?.value || prefs.geminiModel || 'gemini-3.5-flash-lite';
-      savePrefs();
-      populateGeminiModelSelects();
-      renderAiStage();
-      if (typeof playSoundEffect === 'function') playSoundEffect('star');
-      const st = $('talk-ai-status');
-      if (!prefs.geminiKey) {
-        discoveredModels = [];
-        modelsScannedForKey = '';
+    $('btn-save-gemini-key')?.addEventListener('click', () => {
+      const saveKey = async () => {
+        prefs.geminiKey = ($('talk-gemini-key')?.value || '').trim();
+        prefs.geminiModel = $('talk-gemini-model')?.value || prefs.geminiModel || 'gemini-3.5-flash-lite';
+        savePrefs();
         populateGeminiModelSelects();
-        if (st) st.textContent = 'ℹ️ Đã xóa API Key. Bé vẫn có thể dùng thoải mái tab "🎭 Nhập vai miễn phí" nhé!';
-        return;
-      }
-      const found = await fetchAvailableGeminiModels(prefs.geminiKey, { quiet: false, autoPick: true });
-      if (found.length && det) {
-        det.open = false;
+        renderAiStage();
+        if (typeof playSoundEffect === 'function') playSoundEffect('star');
+        const st = $('talk-ai-status');
+        if (!prefs.geminiKey) {
+          discoveredModels = [];
+          modelsScannedForKey = '';
+          populateGeminiModelSelects();
+          if (st) st.textContent = 'ℹ️ Đã xóa API Key. Bé vẫn có thể dùng thoải mái tab "🎭 Nhập vai miễn phí" nhé!';
+          return;
+        }
+        const found = await fetchAvailableGeminiModels(prefs.geminiKey, { quiet: false, autoPick: true });
+        if (found.length && det) {
+          det.open = false;
+          aiConfigUnlocked = false;
+        }
+      };
+
+      if (!aiConfigUnlocked && typeof window.requireParentGate === 'function') {
+        window.requireParentGate(() => {
+          aiConfigUnlocked = true;
+          saveKey();
+        }, {
+          title: '🔑 Lưu Gemini API Key',
+          subtitle: 'Xác nhận Phụ huynh để lưu hoặc thay đổi API Key.'
+        });
+      } else {
+        saveKey();
       }
     });
 

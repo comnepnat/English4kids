@@ -271,7 +271,9 @@
           journey: typeof state !== 'undefined' ? state.journey : { completedSteps: {}, completedUnits: [] },
           srs: typeof state !== 'undefined' ? state.srs : { cards: {}, stats: {} },
           quest: typeof state !== 'undefined' ? state.quest : { days: [] },
-          activityLog: typeof state !== 'undefined' ? state.activityLog || {} : {}
+          activityLog: typeof state !== 'undefined' ? state.activityLog || {} : {},
+          speechStats: typeof state !== 'undefined' ? state.speechStats || { totalAttempts: 0, totalScore: 0, weakWords: {} } : { totalAttempts: 0, totalScore: 0, weakWords: {} },
+          bedtimeStats: typeof state !== 'undefined' ? state.bedtimeStats || { pagesListened: 0, vocabListened: 0 } : { pagesListened: 0, vocabListened: 0 }
         }
       };
     }
@@ -361,6 +363,12 @@
     const words = Array.isArray(progress.learnedIds) ? progress.learnedIds.length : 0;
     const traced = Array.isArray(progress.tracedLetters) ? progress.tracedLetters.length : 0;
     const writing = Array.isArray(progress.writingCompleted) ? progress.writingCompleted.length : 0;
+    const bedtimePages = (progress.bedtimeStats && typeof progress.bedtimeStats.pagesListened === 'number') ? progress.bedtimeStats.pagesListened : 0;
+    const bedtimeVocab = (progress.bedtimeStats && typeof progress.bedtimeStats.vocabListened === 'number') ? progress.bedtimeStats.vocabListened : 0;
+    const speechAttempts = (progress.speechStats && typeof progress.speechStats.totalAttempts === 'number') ? progress.speechStats.totalAttempts : 0;
+    const avgSpeech = speechAttempts > 0
+      ? Math.round(((progress.speechStats.totalScore || 0) / speechAttempts))
+      : 0;
 
     const stepsMap = (progress.journey && progress.journey.completedSteps) || {};
     let jListen = 0, jRead = 0, jSpeak = 0, jWrite = 0;
@@ -378,16 +386,16 @@
         icon: '🎧',
         label: 'Nghe',
         color: '#0EA5E9',
-        raw: episodes * 4 + jListen * 3,
-        detail: `${ episodes } tập phim • ${ jListen } bước Nghe`
+        raw: episodes * 4 + jListen * 3 + bedtimePages * 2 + Math.round(bedtimeVocab * 0.5),
+        detail: `${ episodes } tập phim • ${ jListen } bước Nghe${ bedtimePages > 0 ? ` • ${ bedtimePages } trang nghe rảnh tay` : '' }`
       },
       {
         key: 'speak',
         icon: '🎙️',
         label: 'Nói',
         color: '#F97316',
-        raw: spoken * 2 + talks * 5 + jSpeak * 3,
-        detail: `${ spoken } thẻ Micro • ${ talks } bài hội thoại`
+        raw: spoken * 2 + talks * 5 + jSpeak * 3 + Math.round(speechAttempts * 1.5),
+        detail: `${ spoken } thẻ Micro • ${ talks } bài hội thoại${ speechAttempts > 0 ? ` • TB phát âm ${ avgSpeech }%` : '' }`
       },
       {
         key: 'read',
@@ -588,6 +596,53 @@
       }
     }
 
+    // 3B. Pronunciation Coach v2 accuracy & weak words
+    const speechSumEl = $('pd-speech-summary');
+    const speechListEl = $('pd-speech-weak-list');
+    const ss = (p.speechStats && typeof p.speechStats === 'object') ? p.speechStats : {};
+    const totalAttempts = typeof ss.totalAttempts === 'number' ? ss.totalAttempts : 0;
+    const avgPct = totalAttempts > 0 ? Math.round((ss.totalScore || 0) / totalAttempts) : 0;
+    if (speechSumEl) {
+      speechSumEl.textContent = totalAttempts > 0
+        ? `Tổng ${ totalAttempts } lượt đọc Micro • Điểm phát âm trung bình: ${ avgPct }%`
+        : 'Chưa có lượt chấm phát âm nào — bấm Micro trên thẻ từ, truyện hoặc Phonics để bắt đầu!';
+    }
+    if (speechListEl) {
+      const weakMap = (ss.weakWords && typeof ss.weakWords === 'object') ? ss.weakWords : {};
+      const weakItems = Object.values(weakMap)
+        .filter(it => it && it.word)
+        .sort((a, b) => (a.lastScore || 0) - (b.lastScore || 0) || (b.attempts || 0) - (a.attempts || 0))
+        .slice(0, 8);
+
+      if (weakItems.length === 0) {
+        speechListEl.innerHTML = totalAttempts > 0
+          ? `<div class="pd-empty-note">🎉 Tuyệt vời! <strong>${ escapeHtml(snap.profile.name) }</strong> chưa có từ nào bị phát âm lệch dưới 80%.</div>`
+          : `<div class="pd-empty-note">💡 Khi bé luyện nói bằng Micro và có từ đọc chưa rõ (&lt;80%), từ đó sẽ hiện ở đây kèm nút nghe mẫu 🔊 để bố mẹ rèn cùng con.</div>`;
+      } else {
+        speechListEl.innerHTML = weakItems.map(it => `
+          <div class="pd-word-item">
+            <div class="pd-word-left">
+              <span class="pd-word-emoji" aria-hidden="true">🎙️</span>
+              <div>
+                <div class="pd-word-title">
+                  <strong>${ escapeHtml(it.word) }</strong>
+                  <span class="pd-lapse-tag">Gần nhất ${ Math.round(it.lastScore || 0) }%</span>
+                </div>
+                <div class="pd-word-vi">Luyện ${ it.attempts || 1 } lần • Cao nhất ${ Math.round(it.bestScore || 0) }%</div>
+              </div>
+            </div>
+            <button type="button" class="btn-pd-speak" data-pd-speak-weak="${ escapeHtml(it.word) }" title="Nghe phát âm mẫu chậm">🔊</button>
+          </div>
+        `).join('');
+
+        speechListEl.querySelectorAll('[data-pd-speak-weak]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (typeof speakEnglish === 'function') speakEnglish(btn.dataset.pdSpeakWeak, 0.78);
+          });
+        });
+      }
+    }
+
     // 4A. Eye-Break Screen-Time Guard controls
     renderTimerControls(prefs);
 
@@ -655,22 +710,44 @@
   /* ==========================================================================
      3. EYE-BREAK BACKGROUND TIMER & MODAL (#eye-break-modal)
      ========================================================================== */
-  function showEyeBreakModal() {
-    const modal = $('eye-break-modal');
-    if (!modal || !modal.classList.contains('hidden')) return;
-    eyeBreakShownToday = true;
+  function isEyeBreakLocked(prefs) {
+    const p = prefs || loadParentPrefs();
+    return p.dailyLimitMin > 0 && p.usedSeconds >= (p.dailyLimitMin * 60 + p.bonusSeconds);
+  }
 
-    // Stop any playing speech / bedtime audio / voice call gently
+  function stopAllActiveMedia() {
+    if (window.SpeechCoach && typeof window.SpeechCoach.stopAll === 'function') window.SpeechCoach.stopAll();
     if (typeof window.stopAllSpeech === 'function') window.stopAllSpeech();
     if (typeof window.stopBedtimePlayer === 'function') window.stopBedtimePlayer();
     if (typeof window.stopTalkCall === 'function') window.stopTalkCall();
+    if (typeof window.stopBookReader === 'function') window.stopBookReader();
+    if (typeof window.stopMiniGames === 'function') window.stopMiniGames();
+    if (typeof window.stopStories === 'function') window.stopStories();
+    if (typeof window.stopMilestonesExam === 'function') window.stopMilestonesExam();
+    if (typeof window.stopScavenger === 'function') window.stopScavenger();
+    if (typeof window.stopPhonics === 'function') window.stopPhonics();
+    if (typeof window.stopBoardGames === 'function') window.stopBoardGames();
+    if (typeof window.stopTracingDemo === 'function') window.stopTracingDemo();
+  }
+
+  function showEyeBreakModal() {
+    const modal = $('eye-break-modal');
+    if (!modal) return;
+    if (!modal.classList.contains('hidden')) return;
+    eyeBreakShownToday = true;
+
+    stopAllActiveMedia();
 
     const prefs = loadParentPrefs();
     const usedMin = Math.max(1, Math.round(prefs.usedSeconds / 60));
+    const titleEl = $('eye-break-title');
+    if (titleEl) titleEl.textContent = '🌙 Đến giờ nghỉ mắt rồi!';
     const msgEl = $('eye-break-message');
     if (msgEl) {
       msgEl.textContent = `Hôm nay bé đã chăm chỉ học tiếng Anh ${ usedMin } phút rồi! Hãy đứng dậy vươn vai, uống một ngụm nước và cho đôi mắt nghỉ ngơi nhé!`;
     }
+    const restBtn = $('btn-eye-break-rest');
+    if (restBtn) restBtn.classList.remove('hidden');
     modal.classList.remove('hidden');
   }
 
@@ -681,15 +758,15 @@
 
   function checkEyeBreakNow() {
     const prefs = loadParentPrefs();
-    if (prefs.dailyLimitMin <= 0) return false;
-    const limitSec = prefs.dailyLimitMin * 60 + prefs.bonusSeconds;
-    if (prefs.usedSeconds >= limitSec) {
+    if (isEyeBreakLocked(prefs)) {
       const dashActive = $('view-parent-dashboard')?.classList.contains('active');
-      if (!dashActive && !eyeBreakShownToday) {
+      if (!dashActive) {
         showEyeBreakModal();
       }
       return true;
     }
+    eyeBreakShownToday = false;
+    hideEyeBreakModal();
     return false;
   }
 
@@ -729,6 +806,7 @@
     $('btn-parent-back')?.addEventListener('click', () => {
       if (typeof playSoundEffect === 'function') playSoundEffect('pop');
       if (typeof openView === 'function') openView('view-home');
+      checkEyeBreakNow();
     });
 
     // Gate keypad & controls
@@ -830,18 +908,44 @@
     });
 
     $('btn-eye-break-rest')?.addEventListener('click', () => {
-      if (typeof playSoundEffect === 'function') playSoundEffect('pop');
+      if (typeof playSoundEffect === 'function') playSoundEffect('star');
       if (typeof openView === 'function') openView('view-home');
-      // Keep the gentle modal visible or close into home rest? Closing allows parent to leave app safely,
-      // while eyeBreakShownToday stays true until limit changes or next day.
-      hideEyeBreakModal();
+      stopAllActiveMedia();
+      const titleEl = $('eye-break-title');
+      if (titleEl) titleEl.textContent = '😴 Chúc bé nghỉ mắt thật khỏe!';
+      const msgEl = $('eye-break-message');
+      if (msgEl) {
+        msgEl.textContent = 'Sư tử Leo cũng đang nhắm mắt nghỉ ngơi đây! Bé hãy rời màn hình uống nước, nhìn ra xa và vận động nhẹ nhé. Hẹn gặp lại bé sau!';
+      }
+      const restBtn = $('btn-eye-break-rest');
+      if (restBtn) restBtn.classList.add('hidden');
+    });
+
+    $('btn-eye-break-dashboard')?.addEventListener('click', () => {
+      openParentGate(() => {
+        hideEyeBreakModal();
+        openParentDashboardDirect();
+      }, {
+        title: '👨‍👩‍👧 Góc Phụ Huynh',
+        subtitle: 'Xác nhận người lớn để điều chỉnh thời gian học hôm nay.'
+      });
     });
 
     startEyeBreakTicker();
     checkEyeBreakNow();
   }
 
+  function requireParentGate(onSuccess, opts = {}) {
+    if (typeof onSuccess !== 'function') return;
+    openParentGate(onSuccess, opts);
+  }
+
   window.openParentGate = openParentGate;
+  window.requireParentGate = requireParentGate;
+  window.isEyeBreakModalOpen = () => {
+    const m = $('eye-break-modal');
+    return Boolean(m && !m.classList.contains('hidden'));
+  };
   window.refreshParentDashboardUI = function () {
     const view = $('view-parent-dashboard');
     if (view && view.classList.contains('active')) renderParentDashboard();

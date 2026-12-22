@@ -123,16 +123,16 @@
     b1_inventors_engineering: { storyIdx: 14, listenMode: 'story', bookId: 'book_jack_beanstalk',    talkId: 'talk_storybook',   writeMode: 'dictation' },
 
     // --- B2 (Units 41–50) ---
-    b2_critical_thinking:   { storyIdx: 16, listenMode: 'story', bookId: 'book_clockmaker', talkId: 'talk_debate_ai',     writeMode: 'scramble'  },
-    b2_society_community:   { storyIdx: 17, listenMode: 'story', bookId: 'book_clockmaker', talkId: 'talk_global_leader', writeMode: 'scramble'  },
-    b2_future_innovation:   { storyIdx: 15, listenMode: 'story', bookId: 'book_clockmaker', talkId: 'talk_debate_ai',     writeMode: 'scramble'  },
-    b2_academic_debate:     { storyIdx: 17, listenMode: 'game',  gameName: 'sentence',      bookId: 'book_clockmaker', talkId: 'talk_debate_ai',     writeMode: 'dictation' },
-    b2_psychology_mind:     { storyIdx: 16, listenMode: 'game',  gameName: 'match',         bookId: 'book_clockmaker', talkId: 'talk_debate_ai',     writeMode: 'scramble'  },
-    b2_economics_law:       { storyIdx: 17, listenMode: 'game',  gameName: 'sentence',      bookId: 'book_clockmaker', talkId: 'talk_global_leader', writeMode: 'dictation' },
-    b2_earth_cosmos:        { storyIdx: 15, listenMode: 'game',  gameName: 'balloon',       bookId: 'book_clockmaker', talkId: 'talk_debate_ai',     writeMode: 'scramble'  },
-    b2_academic_verbs:      { storyIdx: 23, listenMode: 'game',  gameName: 'sentence',      bookId: 'book_clockmaker', talkId: 'talk_debate_ai',     writeMode: 'dictation' },
-    b2_literature_rhetoric: { storyIdx: 16, listenMode: 'story', bookId: 'book_clockmaker', talkId: 'talk_global_leader', writeMode: 'scramble'  },
-    b2_global_leadership:   { storyIdx: 23, listenMode: 'story', bookId: 'book_clockmaker', talkId: 'talk_global_leader', writeMode: 'scramble'  }
+    b2_critical_thinking:   { storyIdx: 16, listenMode: 'story', bookId: 'book_mind_choices',  talkId: 'talk_media_literacy', writeMode: 'scramble'  },
+    b2_society_community:   { storyIdx: 17, listenMode: 'story', bookId: 'book_global_voices', talkId: 'talk_global_leader',  writeMode: 'scramble'  },
+    b2_future_innovation:   { storyIdx: 15, listenMode: 'story', bookId: 'book_future_cities', talkId: 'talk_startup_pitch',  writeMode: 'scramble'  },
+    b2_academic_debate:     { storyIdx: 17, listenMode: 'game',  gameName: 'sentence',           bookId: 'book_clockmaker',    talkId: 'talk_debate_ai',      writeMode: 'dictation' },
+    b2_psychology_mind:     { storyIdx: 16, listenMode: 'game',  gameName: 'match',              bookId: 'book_mind_choices',  talkId: 'talk_media_literacy', writeMode: 'scramble'  },
+    b2_economics_law:       { storyIdx: 17, listenMode: 'game',  gameName: 'sentence',           bookId: 'book_global_voices', talkId: 'talk_global_leader',  writeMode: 'dictation' },
+    b2_earth_cosmos:        { storyIdx: 15, listenMode: 'game',  gameName: 'balloon',            bookId: 'book_future_cities', talkId: 'talk_startup_pitch',  writeMode: 'scramble'  },
+    b2_academic_verbs:      { storyIdx: 23, listenMode: 'game',  gameName: 'sentence',           bookId: 'book_mind_choices',  talkId: 'talk_media_literacy', writeMode: 'dictation' },
+    b2_literature_rhetoric: { storyIdx: 16, listenMode: 'story', bookId: 'book_clockmaker',    talkId: 'talk_debate_ai',      writeMode: 'scramble'  },
+    b2_global_leadership:   { storyIdx: 23, listenMode: 'story', bookId: 'book_global_voices', talkId: 'talk_global_leader',  writeMode: 'scramble'  }
   };
 
   const STEP_KEYS = ['vocab', 'listen', 'read', 'speak', 'write'];
