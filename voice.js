@@ -1024,6 +1024,32 @@
     await speakViaBrowserTts(text, rate, hookOpts);
   }
 
+  // Tell the on-screen character what is being said, so it can lip-sync and react (mascot-actor.js).
+  function emitMascotSpeech(type, detail) {
+    if (typeof window.onMascotSpeech !== 'function') return;
+    try { window.onMascotSpeech(type, detail); } catch (e) { /* visuals must never break speech */ }
+  }
+
+  function withMascotSpeech(text, options, id) {
+    const opts = options || {};
+    const pass = (name, arg, arg2) => { if (typeof opts[name] === 'function') opts[name](arg, arg2); };
+    return {
+      ...opts,
+      onSpeechStart(meta) {
+        emitMascotSpeech('start', { id, text, rate: meta && meta.rate });
+        pass('onSpeechStart', meta);
+      },
+      onAudioStart(audioEl, meta) {
+        emitMascotSpeech('audio', { id, text: (meta && meta.chunkText) || text, el: audioEl });
+        pass('onAudioStart', audioEl, meta);
+      },
+      onBoundary(ev) {
+        emitMascotSpeech('boundary', { id, charIndex: ev.globalCharIndex });
+        pass('onBoundary', ev);
+      }
+    };
+  }
+
   // Returns a Promise that resolves when the speech has finished (or was interrupted).
   window.speakEnglish = function (text, rate = 0.92, options = {}) {
     if (!text || !String(text).trim()) return Promise.resolve();
@@ -1033,11 +1059,13 @@
     const notifyEnd = () => {
       if (endNotified) return;
       endNotified = true;
+      emitMascotSpeech('end', { id: myToken });
       if (options && typeof options.onSpeechEnd === 'function') {
         try { options.onSpeechEnd(); } catch (e) { /* ignore */ }
       }
     };
-    currentSpeech = speakInternal(text, rate, myToken, options)
+    emitMascotSpeech('request', { id: myToken, text });
+    currentSpeech = speakInternal(text, rate, myToken, withMascotSpeech(text, options, myToken))
       .catch(() => {})
       .finally(notifyEnd);
     return currentSpeech;

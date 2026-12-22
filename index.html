@@ -645,7 +645,7 @@
             <div class="talk-room-banner">
               <img class="talk-room-bg" id="talk-room-bg" src="assets/art/painted_home_meadow.webp" alt="" draggable="false" />
               <div class="talk-room-overlay">
-                <img class="talk-room-avatar" id="talk-room-avatar" src="assets/art/painted_leo.webp" alt="Leo" draggable="false" />
+                <div class="talk-room-avatar" id="talk-room-avatar" role="img" aria-label="Leo"></div>
                 <div class="talk-room-meta">
                   <strong id="talk-room-mascot-name">Sư tử Leo</strong>
                   <span class="talk-room-pill" id="talk-room-level">Pre-A1 • Lượt 1/4</span>
@@ -743,7 +743,7 @@
             <div class="talk-room-banner is-compact">
               <img class="talk-room-bg" id="ai-room-bg" src="assets/art/painted_home_meadow.webp" alt="" draggable="false" />
               <div class="talk-room-overlay">
-                <img class="talk-room-avatar" id="ai-room-avatar" src="assets/art/painted_leo.webp" alt="Leo" draggable="false" />
+                <div class="talk-room-avatar" id="ai-room-avatar" role="img" aria-label="Leo"></div>
                 <div class="talk-room-meta">
                   <strong id="ai-room-mascot-name">Sư tử Leo • Chat AI</strong>
                   <span class="talk-room-pill">✨ Tự chỉnh độ khó theo tuổi bé</span>
@@ -2035,6 +2035,7 @@
           <!-- Animated Interactive Stage -->
           <div class="story-stage theme-zoo" id="story-stage">
             <div class="story-backdrop-layer" id="story-backdrop-layer" aria-hidden="true"></div>
+            <div class="story-ambient-layer" id="story-ambient-layer" aria-hidden="true"></div>
             <div class="story-checkpoint-badge hidden" id="story-checkpoint-badge">
               ⭐ TƯƠNG TÁC: Chạm vào hình đúng trên màn hình!
             </div>
@@ -2822,7 +2823,7 @@
           <div class="tc-avatar-stage">
             <span class="tc-wave-ring r1" aria-hidden="true"></span>
             <span class="tc-wave-ring r2" aria-hidden="true"></span>
-            <img class="tc-avatar-img" id="talk-call-avatar" src="assets/art/painted_leo.webp" alt="Sư tử Leo" draggable="false" />
+            <div class="tc-avatar-img" id="talk-call-avatar" role="img" aria-label="Sư tử Leo"></div>
           </div>
 
           <h2 class="tc-caller-name" id="talk-call-name">Sư tử Leo</h2>
@@ -2854,6 +2855,8 @@
   <script defer src="art.js"></script>
   <script defer src="profiles.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="mascot-actor.js"></script>
+  <script defer src="stage-motion.js"></script>
   <script defer src="voice.js"></script>
   <script defer src="speech-coach.js"></script>
   <script defer src="games.js"></script>

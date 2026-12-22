@@ -24,6 +24,20 @@
     lulu: { name: 'Thỏ Lulu',   enName: 'Lulu the cheerful bunny', img: 'assets/art/painted_lulu.webp', bg: 'assets/art/books/scene_cottage.webp' }
   };
 
+  // How the character looks while it is not talking during a phone call
+  const CALL_MOODS = { listening: 'listening', thinking: 'thinking', done: 'celebrate' };
+
+  // Animated head that lip-syncs and reacts to what it says (mascot-actor.js)
+  function showTalkAvatar(el, mascotId, name, mood = 'happy') {
+    if (!el) return;
+    el.setAttribute('aria-label', name);
+    if (typeof window.mountMascotActor === 'function') {
+      window.mountMascotActor(el, mascotId, { bust: true, mood });
+    } else {
+      el.innerHTML = `<img src="${ (MASCOT_INFO[mascotId] || MASCOT_INFO.leo).img }" alt="" draggable="false" />`;
+    }
+  }
+
   const DEFAULT_GEMINI_MODELS = [
     { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite (Khuyên dùng • Miễn phí nhanh)' },
     { id: 'gemini-3.6-flash',      label: 'Gemini 3.6 Flash (Miễn phí • Thông minh)' },
@@ -450,11 +464,10 @@
     $('talk-roleplay-hub')?.classList.add('hidden');
     $('talk-roleplay-room')?.classList.remove('hidden');
 
-    const mascot = MASCOT_INFO[m.mascot] || MASCOT_INFO.leo;
     const bgEl = $('talk-room-bg');
     if (bgEl) bgEl.src = m.bg;
     const avatarEl = $('talk-room-avatar');
-    if (avatarEl) { avatarEl.src = mascot.img; avatarEl.alt = m.mascotName; }
+    showTalkAvatar(avatarEl, m.mascot, m.mascotName);
     const nameEl = $('talk-room-mascot-name');
     if (nameEl) nameEl.textContent = `${ m.mascotName } • ${ m.titleVi }`;
     const badgeEl = $('talk-room-level');
@@ -988,7 +1001,7 @@
     const bgEl = $('ai-room-bg');
     if (bgEl) bgEl.src = mascot.bg;
     const avEl = $('ai-room-avatar');
-    if (avEl) { avEl.src = mascot.img; avEl.alt = mascot.name; }
+    showTalkAvatar(avEl, prefs.aiMascot, mascot.name, aiBusy ? 'thinking' : 'happy');
     const nameEl = $('ai-room-mascot-name');
     if (nameEl) nameEl.textContent = `${ mascot.name } • Chat AI`;
 
@@ -1097,6 +1110,7 @@
     } finally {
       typingEl?.classList.add('hidden');
       aiBusy = false;
+      showTalkAvatar($('ai-room-avatar'), prefs.aiMascot, (MASCOT_INFO[prefs.aiMascot] || MASCOT_INFO.leo).name);
     }
   }
 
@@ -1291,10 +1305,7 @@
     overlay.dataset.callState = callState.status;
 
     const avatarEl = $('talk-call-avatar');
-    if (avatarEl) {
-      avatarEl.src = mascot.img;
-      avatarEl.alt = mascot.name;
-    }
+    showTalkAvatar(avatarEl, Object.keys(MASCOT_INFO).find(id => MASCOT_INFO[id] === mascot), mascot.name, CALL_MOODS[callState.status]);
 
     const nameEl = $('talk-call-name');
     if (nameEl) {

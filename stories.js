@@ -28,6 +28,8 @@
   };
 
   const $ = id => document.getElementById(id);
+  const motion = window.StageMotion || null;
+  let hostActor = null; // animated character on the stage (mascot-actor.js)
 
   function stopAudioCleanly() {
     if (typeof window.stopAllSpeech === 'function') {
@@ -136,7 +138,9 @@
     const actorName = actor.querySelector('.leo-name-tag');
     const host = HOSTS[hostId] || HOSTS.leo;
     if (actorEmoji) {
-      if (typeof window.renderMascotSvg === 'function') {
+      if (typeof window.mountMascotActor === 'function') {
+        hostActor = window.mountMascotActor(actorEmoji, hostId, { mood: mood || 'wave' });
+      } else if (typeof window.renderMascotSvg === 'function') {
         actorEmoji.innerHTML = window.renderMascotSvg(hostId, mood || 'wave', false);
       } else {
         actorEmoji.textContent = host.emoji;
@@ -242,9 +246,17 @@
     }
     const bubble = $('story-speech-bubble');
     if (bubble) {
+      const changed = bubble.textContent !== (en || '');
       bubble.textContent = en || '';
       bubble.classList.toggle('hidden', !en);
+      if (changed && en) replayClass(bubble, 'is-popping');
     }
+  }
+
+  function replayClass(el, cls) {
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
   }
 
   /* ------------------------------------------------------------------
@@ -325,8 +337,10 @@
     });
   }
 
-  function advanceAfterSuccess(scene) {
+  function advanceAfterSuccess(scene, hitEl) {
     sState.waitingForTap = false;
+    $('story-props-layer').classList.add('is-solved');
+    if (motion && hitEl) motion.burst($('story-stage'), hitEl);
     const ep = EPISODES[sState.epIndex];
     updateStoryHostVisual(ep ? ep.host : 'leo', 'celebrate');
     $('story-checkpoint-badge').textContent = '🎉 Xuất sắc! (+2 Sao vàng)';
@@ -370,15 +384,24 @@
     sState.seqStep = 0;
 
     const stage = $('story-stage');
-    stage.className = `story-stage theme-${ ep.theme }`;
+    stage.className = `story-stage theme-${ ep.theme } is-scene-${ scene.type }`;
 
+    // Keep the same backdrop between scenes of one episode so it can glide instead of blinking
     const bgLayer = $('story-backdrop-layer');
-    if (bgLayer && typeof window.renderStoryBackdropSvg === 'function') {
+    const sameBackdrop = bgLayer && bgLayer.dataset.theme === ep.theme;
+    if (bgLayer && !sameBackdrop && typeof window.renderStoryBackdropSvg === 'function') {
       bgLayer.innerHTML = window.renderStoryBackdropSvg(ep.theme);
+      bgLayer.dataset.theme = ep.theme;
+    }
+    if (motion) {
+      motion.moveCamera(bgLayer, sState.sceneIndex);
+      motion.setTheme($('story-ambient-layer'), ep.theme);
+      motion.swoosh(stage);
     }
 
     const propsLayer = $('story-props-layer');
     propsLayer.innerHTML = '';
+    propsLayer.classList.remove('is-solved');
 
     updateStoryHostVisual(ep.host, scene.leoMood || 'wave');
 
@@ -389,17 +412,19 @@
       badge.classList.add('hidden');
       setSubtitles(scene.en, scene.vi);
 
-      (scene.props || []).forEach(p => {
+      (scene.props || []).forEach((p, i) => {
         const el = document.createElement('div');
-        el.className = `stage-prop ${ p.anim ? `anim-${ p.anim }` : '' }`;
-        el.style.left = `${ p.x }%`;
+        el.className = 'stage-prop';
+        // The host stands on the left, so props share the rest of the stage (12-86% -> 34-88%)
+        el.style.left = `${ (34 + (p.x - 12) * 0.73).toFixed(1) }%`;
         el.style.top = `${ p.y }%`;
         el.style.fontSize = `${ p.size || 3 }rem`;
-        if (typeof window.renderEmojiArt === 'function') {
-          el.innerHTML = `<span class="stage-prop-art">${ window.renderEmojiArt(p.emoji, '', 'stage') }</span>`;
-        } else {
-          el.textContent = p.emoji;
-        }
+        el.style.setProperty('--i', i);
+        if (motion) el.dataset.names = motion.namesFor(p.emoji).join(' ');
+        const art = typeof window.renderEmojiArt === 'function'
+          ? `<span class="stage-prop-art">${ window.renderEmojiArt(p.emoji, '', 'stage') }</span>`
+          : p.emoji;
+        el.innerHTML = `<span class="stage-idle ${ idleClass(p.emoji) }">${ art }</span>`;
         propsLayer.appendChild(el);
       });
 
@@ -421,8 +446,8 @@
       badge.textContent = '⭐ TƯƠNG TÁC: Chạm vào hình đúng trên màn hình!';
       setSubtitles(scene.promptEn, scene.promptVi);
 
-      scene.items.forEach(item => {
-        const btn = buildStageItemButton(item);
+      scene.items.forEach((item, i) => {
+        const btn = buildStageItemButton(item, i);
         btn.addEventListener('click', () => handleInteractTap(btn, item, scene));
         propsLayer.appendChild(btn);
       });
@@ -433,8 +458,8 @@
       badge.textContent = `🔢 TẬP ĐẾM (0 / ${ scene.items.length }): Chạm từng hình để cùng đếm!`;
       setSubtitles(scene.promptEn, scene.promptVi);
 
-      scene.items.forEach(item => {
-        const btn = buildStageItemButton(item);
+      scene.items.forEach((item, i) => {
+        const btn = buildStageItemButton(item, i);
         btn.classList.add('is-count-item');
         btn.addEventListener('click', () => handleCountTap(btn, item, scene));
         propsLayer.appendChild(btn);
@@ -446,8 +471,8 @@
       badge.textContent = `🧩 SẮP XẾP THỨ TỰ (Bước 1 / ${ scene.order.length })`;
       setSubtitles(scene.promptEn, scene.promptVi);
 
-      scene.items.forEach(item => {
-        const btn = buildStageItemButton(item);
+      scene.items.forEach((item, i) => {
+        const btn = buildStageItemButton(item, i);
         btn.classList.add('is-seq-item');
         btn.addEventListener('click', () => handleSequenceTap(btn, item, scene));
         propsLayer.appendChild(btn);
@@ -460,8 +485,8 @@
       badge.textContent = `${ scene.basketLabel || '🧺 PHÂN LOẠI MONTESSORI' } (0 / ${ totalNeeded })`;
       setSubtitles(scene.promptEn, scene.promptVi);
 
-      scene.items.forEach(item => {
-        const btn = buildStageItemButton(item);
+      scene.items.forEach((item, i) => {
+        const btn = buildStageItemButton(item, i);
         btn.classList.add('is-classify-item');
         btn.addEventListener('click', () => handleClassifyTap(btn, item, scene));
         propsLayer.appendChild(btn);
@@ -475,10 +500,11 @@
 
       const box = document.createElement('div');
       box.className = 'stage-dialogue-stack';
-      scene.options.forEach(opt => {
+      scene.options.forEach((opt, i) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'stage-dialogue-btn';
+        btn.style.setProperty('--i', i);
         btn.dataset.itemId = opt.id;
         btn.innerHTML = `
           <span class="sdb-emoji">${ opt.emoji }</span>
@@ -499,19 +525,24 @@
     updatePlayPauseBtn();
   }
 
-  function buildStageItemButton(item) {
+  function idleClass(emoji) {
+    return motion ? `idle-${ motion.motionFor(emoji) }` : '';
+  }
+
+  function buildStageItemButton(item, i = 0) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'stage-interactive-item';
     btn.dataset.itemId = item.id;
     btn.style.left = `${ item.x }%`;
-    btn.style.top = `${ item.y }%`;
+    btn.style.setProperty('--y', item.y);
+    btn.style.setProperty('--i', i);
     const visual = item.colorHex
       ? `<span class="sii-swatch" style="background:${ item.colorHex }">${ item.emoji }</span>`
       : typeof window.renderEmojiArt === 'function'
         ? `<span class="sii-art-wrap">${ window.renderEmojiArt(item.emoji, item.label, 'stage') }</span>`
         : `<span class="sii-emoji">${ item.emoji }</span>`;
-    btn.innerHTML = `${ visual }<span class="sii-label">${ item.label }</span>`;
+    btn.innerHTML = `<span class="stage-idle ${ idleClass(item.emoji) }">${ visual }</span><span class="sii-label">${ item.label }</span>`;
     return btn;
   }
 
@@ -519,7 +550,7 @@
     if (!sState.waitingForTap) return;
     if (item.id === scene.targetId) {
       btn.classList.add('correct-hit');
-      advanceAfterSuccess(scene);
+      advanceAfterSuccess(scene, btn);
     } else {
       triggerWrongBounce(btn, `Try again! ${ scene.promptEn }`);
     }
@@ -542,7 +573,7 @@
       badge.textContent = `${ scene.basketLabel || '🧺 PHÂN LOẠI MONTESSORI' } (${ done } / ${ targets.length })`;
 
       if (done >= targets.length) {
-        advanceAfterSuccess(scene);
+        advanceAfterSuccess(scene, btn);
       } else {
         speakEnglish(`${ item.label }!`, 0.95, { instant: true });
       }
@@ -567,7 +598,7 @@
     badge.textContent = `🔢 TẬP ĐẾM (${ num } / ${ scene.items.length }): ${ NUMBER_WORDS[num] || num }!`;
 
     if (num >= scene.items.length) {
-      advanceAfterSuccess(scene);
+      advanceAfterSuccess(scene, btn);
     } else {
       speakEnglish(`${ NUMBER_WORDS[num] || num }!`, 0.96, { instant: true });
     }
@@ -587,7 +618,7 @@
 
       playSoundEffect('pop');
       if (sState.seqStep >= scene.order.length) {
-        advanceAfterSuccess(scene);
+        advanceAfterSuccess(scene, btn);
       } else {
         $('story-checkpoint-badge').textContent = `🧩 SẮP XẾP THỨ TỰ (Bước ${ sState.seqStep + 1 } / ${ scene.order.length })`;
         speakEnglish(`${ item.label }!`, 0.95, { instant: true });
@@ -601,7 +632,7 @@
     if (!sState.waitingForTap) return;
     if (opt.id === scene.targetId) {
       btn.classList.add('correct-hit');
-      advanceAfterSuccess(scene);
+      advanceAfterSuccess(scene, btn);
     } else {
       triggerWrongBounce(btn, `Hmm, try another answer!`);
     }
@@ -740,8 +771,29 @@
     });
   }
 
+  function bindStageLife() {
+    // The host's eyes follow the child's finger
+    const stage = $('story-stage');
+    if (stage) {
+      const follow = ev => { if (hostActor) hostActor.lookAt(ev.clientX, ev.clientY); };
+      stage.addEventListener('pointermove', follow, { passive: true });
+      stage.addEventListener('pointerdown', follow, { passive: true });
+    }
+    // In story scenes, a picture jumps when its name is spoken and the host looks at it.
+    // (Not in challenges: that would give the answer away.)
+    if (motion && typeof window.onMascotWord === 'function') {
+      window.onMascotWord(word => {
+        const hit = motion.cheerNamed($('story-props-layer'), word);
+        if (!hit || !hostActor) return;
+        const box = hit.getBoundingClientRect();
+        if (box.width) hostActor.lookAt(box.left + box.width / 2, box.top + box.height / 2, 1000);
+      });
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     renderEpisodesGrid();
     bindStoryEvents();
+    bindStageLife();
   });
 })();

@@ -400,6 +400,51 @@ test('Data: art.js local asset paths all exist on disk', () => {
   }
 });
 
+test('Mascots: puppet layers exist and sentences map to the right feelings & lip-sync timeline', () => {
+  for (const host of ['leo', 'mimi', 'toby', 'lulu']) {
+    for (const part of ['arm', 'body', 'head']) {
+      assert(exists(`assets/art/rig/${ host }_${ part }.webp`), `Missing rig layer ${ host }_${ part }`);
+    }
+  }
+  assert(exists('assets/art/rig/toby_tail.webp'), 'Missing rig layer toby_tail');
+
+  const sandbox = { window: {} };
+  vm.createContext(sandbox);
+  vm.runInContext(read('mascot-actor.js'), sandbox);
+  const { detect, timeline, names } = sandbox.window.MascotEmotion;
+  const expected = {
+    'Try again!': 'encourage',
+    'Oh no!': 'worried',
+    'Mimi dropped her ice cream and feels Sad.': 'sad',
+    'Can you tap the Elephant?': 'curious',
+    'Yay!': 'celebrate',
+    'Yummy!': 'love',
+    'Look!': 'surprised',
+    'Let us keep the rhythm!': 'music',
+    'You are a Counting Star!': 'superstar'
+  };
+  for (const [text, emotion] of Object.entries(expected)) {
+    assert.strictEqual(detect(text), emotion, `"${ text }" -> ${ detect(text) }, expected ${ emotion }`);
+  }
+
+  const line = timeline('Yay! That is the big Elephant!');
+  assert.strictEqual(line.sentences.length, 2);
+  assert.strictEqual(line.words.length, 6);
+  assert(line.total > 0 && line.starts.every((v, i) => i === 0 || v >= line.starts[i - 1]), 'Timeline must be ordered');
+
+  // Every line spoken in the 24 episodes resolves to a known expression
+  const data = {};
+  vm.createContext(data);
+  vm.runInContext(`${ read('stories-data.js') };this.eps = STORY_EPISODES;`, data);
+  for (const ep of data.eps) {
+    for (const sc of ep.scenes) {
+      for (const text of [sc.en, sc.promptEn, sc.successEn].filter(Boolean)) {
+        timeline(text).sentences.forEach(x => assert(names.includes(x.emotion), `${ ep.id }: unknown emotion ${ x.emotion }`));
+      }
+    }
+  }
+});
+
 /* ==================================================================
    4. Board Games Engine (Caro & Chess)
    ================================================================== */
