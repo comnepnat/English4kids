@@ -1366,6 +1366,8 @@
           </button>
 
           <div class="flashcard-scene">
+            <div class="flashcard-table" id="flashcard-table">
+            <div class="flashcard-lane" id="flashcard-lane">
             <div class="flashcard-3d" id="flashcard-3d" tabindex="0" role="button" aria-label="Chạm để lật thẻ hoặc nghe phát âm">
               <!-- FRONT SIDE: Vivid Picture + English Word + Audio -->
               <div class="flashcard-face flashcard-front" id="card-front-face">
@@ -1377,8 +1379,12 @@
                   <span class="learned-status-badge" id="card-learned-badge">⭐ Đã thuộc</span>
                 </div>
 
-                <div class="card-illustration-box" id="card-illustration-box">
-                  <!-- Custom SVG / Big Emoji vector illustration -->
+                <div class="card-stage" id="card-stage">
+                  <div class="card-ambient" id="card-ambient" aria-hidden="true"></div>
+                  <div class="card-illustration-box" id="card-illustration-box">
+                    <!-- Custom SVG / Big Emoji vector illustration -->
+                  </div>
+                  <div class="card-buddy-slot" id="card-buddy-front"></div>
                 </div>
 
                 <div class="card-word-block">
@@ -1422,6 +1428,7 @@
                     <div class="back-en-word" id="back-en-word">Lion</div>
                     <div class="back-vi-word" id="back-vi-word">Con Sư Tử</div>
                   </div>
+                  <div class="card-buddy-slot" id="card-buddy-back"></div>
                 </div>
 
                 <div class="example-sentence-card">
@@ -1448,6 +1455,8 @@
                   <span>👆 Chạm vào thẻ để quay lại mặt trước</span>
                 </div>
               </div>
+            </div>
+            </div>
             </div>
 
             <!-- Bottom Action Bar under Card -->
@@ -1489,7 +1498,7 @@
               <span class="quiz-streak-pill" id="quiz-streak-label">🔥 Chuỗi đúng: 0</span>
             </div>
 
-            <div class="quiz-prompt-area">
+            <div class="quiz-prompt-area" id="quiz-prompt-area">
               <p class="quiz-instruction">👂 Bé hãy lắng nghe và chọn hình đúng với từ tiếng Anh nhé!</p>
               <div class="quiz-audio-row">
                 <button class="btn-quiz-listen" id="btn-quiz-replay" type="button">
@@ -2857,6 +2866,7 @@
   <script defer src="app.js"></script>
   <script defer src="mascot-actor.js"></script>
   <script defer src="stage-motion.js"></script>
+  <script defer src="card-motion.js"></script>
   <script defer src="voice.js"></script>
   <script defer src="speech-coach.js"></script>
   <script defer src="games.js"></script>

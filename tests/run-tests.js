@@ -445,6 +445,34 @@ test('Mascots: puppet layers exist and sentences map to the right feelings & lip
   }
 });
 
+test('Vocabulary cards: every picture has a motion, acted words use real expressions, hosts never double', () => {
+  const sandbox = { window: {} };
+  vm.createContext(sandbox);
+  vm.runInContext(`${ read('vocab-data.js') };this.topics = TOPICS_DATA;`, sandbox);
+  vm.runInContext(read('mascot-actor.js'), sandbox);
+  vm.runInContext(read('stage-motion.js'), sandbox);
+  vm.runInContext(read('card-motion.js'), sandbox);
+  const { motionOf, feelingOf, hostFor, themeByTopic, sameWord, norm } = sandbox.window.CardMotionData;
+  const { names } = sandbox.window.MascotEmotion;
+  const css = read('styles.css');
+  const cards = sandbox.topics.flatMap(t => t.cards);
+
+  for (const kind of new Set(cards.map(motionOf))) {
+    assert(kind === 'bob' || css.includes(`.idle-${ kind } {`), `No CSS for motion "${ kind }"`);
+  }
+  const acted = cards.map(feelingOf).filter(Boolean);
+  assert(acted.length > 40, `Only ${ acted.length } acted words`);
+  acted.forEach(f => assert(names.includes(f), `Unknown expression ${ f }`));
+  assert.strictEqual(feelingOf({ en: 'Angry' }), 'angry');
+  assert.strictEqual(feelingOf({ en: 'Good Night' }), 'sleepy');
+
+  assert.strictEqual(hostFor([{ emoji: '🐘' }]), 'leo');
+  assert.strictEqual(hostFor([{ emoji: '🦁' }, { emoji: '🐼' }]), 'toby');
+  const ids = new Set(sandbox.topics.map(t => t.id));
+  for (const id of themeByTopic.keys()) assert(ids.has(id), `Theme for unknown topic ${ id }`);
+  assert(sameWord(norm('Lions'), 'lion') && sameWord(norm("lion's"), 'lion') && !sameWord('line', 'lion'));
+});
+
 /* ==================================================================
    4. Board Games Engine (Caro & Chess)
    ================================================================== */

@@ -83,11 +83,12 @@
     return el;
   }
 
-  function setTheme(layer, theme) {
+  function setTheme(layer, theme, density = 1) {
     if (!layer || layer.dataset.ambient === theme) return;
     layer.dataset.ambient = theme;
     layer.innerHTML = '';
-    (THEME_AMBIENT[theme] || DEFAULT_AMBIENT).forEach(([kind, count]) => {
+    (THEME_AMBIENT[theme] || DEFAULT_AMBIENT).forEach(([kind, full]) => {
+      const count = Math.max(1, Math.round(full * density));
       for (let i = 0; i < count; i++) layer.appendChild(buildParticle(kind, i, count));
     });
   }

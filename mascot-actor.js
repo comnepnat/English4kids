@@ -73,6 +73,7 @@
     worried:   { bt: 15, by: -4, es: 1.1, ps: 0.82, sm: -0.5, op: 0.12, wd: 0.7, hr: 3, tremble: 0.8, hold: 1300, fx: 'sweat' },
     love:      { eye: 'heart', by: -4, sm: 1.1, op: 0.2, bh: 0.9, sw: 3, hr: -5, bob: 0.014, bf: 0.9, aw: 6, fx: 'hearts' },
     music:     { joy: 1, sm: 1, op: 0.2, sw: 5, bob: 0.024, bf: 1.6, aw: 12, af: 1.6, ar: 6, bh: 0.4, fx: 'notes' },
+    angry:     { bt: -30, by: 10, lid: 0.3, low: 0.12, es: 1.06, ps: 0.8, sm: -1, wd: 0.78, hr: 4, hy: 3, ar: 18, tremble: 0.5, bh: 0.9, hold: 900 },
     sleepy:    { lid: 0.62, by: 3, sm: 0.3, op: 0.08, wd: 0.6, hr: 9, hy: 4, ar: 16, bob: 0.012, bf: 0.25, fx: 'zzz' },
     cold:      { bt: 10, lid: 0.22, low: 0.28, sm: -0.2, wd: 0.95, bh: 0.7, ar: -3, tremble: 1.4, fx: 'snow' }
   };
@@ -178,7 +179,7 @@
       speech.audio = null;
       // React right away, even while the voice is loading or on a device that has no voice
       const first = buildSpeechTimeline(detail.text).sentences[0];
-      if (first) actors.forEach(a => { if (a.visible) a.applyEmotion(first.emotion, now); });
+      if (first) actors.forEach(a => { if (a.visible && now > a.lockUntil) a.applyEmotion(a.part || first.emotion, now); });
     } else if (detail.id !== speech.id) {
       return; // late event from a sentence that was already replaced
     } else if (type === 'start') {
@@ -227,7 +228,12 @@
     while (wordIdx + 1 < line.words.length && line.words[wordIdx + 1].from <= lo) wordIdx += 1;
     const newWord = wordIdx !== speech.wordIdx ? line.words[wordIdx] : null;
     speech.wordIdx = wordIdx;
-    if (newWord) wordListeners.forEach(fn => { try { fn(newWord.text); } catch (e) { /* ignore */ } });
+    if (newWord) {
+      const units = line.starts[newWord.to] - line.starts[newWord.from];
+      const perSecond = el && el.duration > 0 && isFinite(el.duration) ? line.total / (el.duration / (el.playbackRate || 1)) : speech.units;
+      const info = { index: wordIdx, line: line.src, ms: (units / perSecond) * 1000 };
+      wordListeners.forEach(fn => { try { fn(newWord.text, info); } catch (e) { /* ignore */ } });
+    }
 
     return { open: shape[1], wide: shape[2], newSentence, newWord };
   }
@@ -324,6 +330,8 @@
       this.emotionAt = 0;
       this.pending = null;
       this.restAt = 0;
+      this.lockUntil = 0; // see react()
+      this.part = '';     // a feeling to act out whatever the sentence is, e.g. on the card "Sleepy"
       this.mouthOpen = 0;
       this.mouthWide = 1;
       this.beat = 0;
@@ -392,7 +400,17 @@
     settle() {
       this.pending = null;
       this.armTalk = 0;
-      this.restAt = Math.max(performance.now() + 350, this.emotionAt + 1300);
+      this.restAt = Math.max(performance.now() + 350, this.emotionAt + 1300, this.lockUntil);
+    }
+
+    /** Show a feeling at once and keep it for `ms`, whatever is being said. */
+    react(name, ms = 1800) {
+      const now = performance.now();
+      this.applyEmotion(name, now, true);
+      this.pending = null;
+      this.lockUntil = now + ms;
+      this.restAt = this.lockUntil;
+      wake();
     }
 
     lookAt(clientX, clientY, ms = 1400) {
@@ -430,7 +448,7 @@
       const c = this.cur;
 
       if (said) {
-        if (said.newSentence) this.pending = said.newSentence.emotion;
+        if (said.newSentence) this.pending = this.part || said.newSentence.emotion;
         if (said.newWord) {
           this.beat = Math.min(1, 0.45 + said.newWord.text.length * 0.07);
           this.beatDir = -this.beatDir;
@@ -438,7 +456,7 @@
         }
       }
       // Hold each feeling long enough to be read, even for one-word sentences like "Yay!"
-      if (this.pending && now - this.emotionAt > (this.goal.hold || 620)) {
+      if (this.pending && now > this.lockUntil && now - this.emotionAt > (this.goal.hold || 620)) {
         this.applyEmotion(this.pending, now);
         this.pending = null;
       }
@@ -637,7 +655,7 @@
     return actor;
   };
 
-  /** Call `fn(word)` as each English word is spoken. */
+  /** Call `fn(word, { index, line, ms })` as each English word is spoken; `ms` is how long it lasts. */
   window.onMascotWord = function (fn) {
     wordListeners.add(fn);
     return () => wordListeners.delete(fn);

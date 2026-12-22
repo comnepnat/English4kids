@@ -1023,6 +1023,7 @@ function switchMode(mode) {
     dotsBar.classList.remove('hidden');
     if (lessonBar) lessonBar.classList.remove('hidden');
 
+    window.CardLife?.deal(1, false);
     renderCurrentFlashcard(true);
   } else if (mode === 'montessori') {
     if (tabMontessori) {
@@ -1124,7 +1125,7 @@ function renderMontessoriPeriod() {
       cardEl.dataset.cardId = card.id;
       cardEl.innerHTML = `
         <span class="mont-card-status">${ touched ? '✅ Đã nghe' : '👆 Chạm nghe' }</span>
-        <div class="mont-card-pic">${ buildCardIllustrationHTML(card) }</div>
+        <div class="mont-card-pic">${ buildLivelyArtHTML(card) }</div>
         <h3 class="mont-card-en">${ card.en }</h3>
         <span class="mont-card-ipa">${ card.phonetic || '' }</span>
         <span class="mont-card-vi">${ card.vi }</span>
@@ -1136,10 +1137,14 @@ function renderMontessoriPeriod() {
         const note = document.getElementById('mont-p1-note');
         if (note) note.textContent = `Đã chạm cảm nhận: ${ m.touchedSet.size } / 3 thẻ`;
         playSoundEffect('pop');
+        window.CardLife?.expect(card, cardEl);
+        window.CardLife?.jump(cardEl);
         speakEnglish(`This is ${ card.en }. ${ card.en }!`, 0.88);
       });
       grid.appendChild(cardEl);
     });
+    window.CardLife?.join(box.querySelector('.mont-instruction-banner'), 'happy', triad);
+    window.CardLife?.expect(triad[0], grid.firstElementChild);
 
     document.getElementById('btn-mont-to-p2').addEventListener('click', () => {
       playSoundEffect('pop');
@@ -1185,7 +1190,7 @@ function renderMontessoriPeriod() {
       cardEl.className = 'mont-card-item';
       cardEl.dataset.cardId = card.id;
       cardEl.innerHTML = `
-        <div class="mont-card-pic">${ buildCardIllustrationHTML(card) }</div>
+        <div class="mont-card-pic">${ buildLivelyArtHTML(card) }</div>
         <h3 class="mont-card-en">${ card.en }</h3>
         <span class="mont-card-ipa">${ card.phonetic || '' }</span>
       `;
@@ -1196,6 +1201,7 @@ function renderMontessoriPeriod() {
           cardEl.classList.add('correct');
           playSoundEffect('correct');
           speakEnglish(`Yes! That is ${ targetCard.en }!`, 0.92);
+          window.CardLife?.right(grid, cardEl, targetCard);
           window.afterSpeech(() => {
             if (m.stepIndex < 2) {
               m.stepIndex += 1;
@@ -1212,11 +1218,14 @@ function renderMontessoriPeriod() {
           cardEl.classList.add('wrong');
           playSoundEffect('wrong');
           speakEnglish(promptEn, 0.86);
+          window.CardLife?.wrong(cardEl);
         }
       });
       grid.appendChild(cardEl);
     });
 
+    window.CardLife?.join(box.querySelector('.mont-instruction-banner'), 'curious', triad);
+    window.CardLife?.expect(null);
     setTimeout(() => speakEnglish(promptEn, 0.88), 160);
     return;
   }
@@ -1232,7 +1241,7 @@ function renderMontessoriPeriod() {
         <p>Quan sát hình ảnh và nghĩa Tiếng Việt, bấm Micro đọc to hoặc chạm vào đáp án đúng nhé!</p>
       </div>
       <div class="mont-p3-spotlight">
-        <div class="mont-card-pic">${ buildCardIllustrationHTML(targetCard) }</div>
+        <div class="mont-card-pic">${ buildLivelyArtHTML(targetCard) }</div>
         <div class="mont-p3-meta">
           <span class="mont-p3-question">❓ What is this? (Đây là gì?)</span>
           <strong class="mont-p3-vi">${ targetCard.vi }</strong>
@@ -1268,6 +1277,9 @@ function renderMontessoriPeriod() {
       }, { gap: 450 });
     };
 
+    const choicesBox = document.getElementById('mont-p3-choices');
+    const spotlight = box.querySelector('.mont-p3-spotlight .mont-card-pic');
+
     document.getElementById('btn-mont-p3-hint').addEventListener('click', () => {
       speakEnglish(targetCard.en, 0.85);
     });
@@ -1290,6 +1302,7 @@ function renderMontessoriPeriod() {
           const active = st === 'listening';
           micBtn.classList.toggle('is-listening', active);
           micBtn.textContent = active ? '🔴 Đang nghe... (Bấm dừng)' : '🎙️ Nói to đáp án';
+          window.CardLife?.listening(active);
         },
         onLevel(lv) {
           coach.updateMeter(micFb, lv);
@@ -1319,9 +1332,12 @@ function renderMontessoriPeriod() {
               praiseOverride: res.stars === 3 ? 'Tuyệt vời! Bé gọi tên tiếng Anh cực chuẩn!' : 'Giỏi lắm! Bé đã trả lời đúng bằng giọng nói!'
             });
             speakEnglish(`${ targetCard.en }! ${ targetCard.exampleEn }`, 0.92);
+            window.CardLife?.right(choicesBox, matchChoice || micBtn, null);
+            window.CardLife?.expect(targetCard, spotlight);
             advanceAfterCorrect();
           } else {
             playSoundEffect('pop');
+            window.CardLife?.react('encourage', 2200);
             coach.renderFeedback(micFb, {
               mode: 'result',
               targetText: targetCard.en,
@@ -1375,7 +1391,6 @@ function renderMontessoriPeriod() {
     };
     micBtn?.addEventListener('click', startMontMic);
 
-    const choicesBox = document.getElementById('mont-p3-choices');
     shuffleArray(triad).forEach(opt => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -1390,17 +1405,22 @@ function renderMontessoriPeriod() {
           btn.classList.add('correct');
           playSoundEffect('correct');
           speakEnglish(`${ targetCard.en }! ${ targetCard.exampleEn }`, 0.92);
+          window.CardLife?.right(choicesBox, btn, null);
+          window.CardLife?.expect(targetCard, spotlight);
           advanceAfterCorrect();
         } else {
           btn.classList.add('wrong');
           btn.disabled = true;
           playSoundEffect('wrong');
           speakEnglish('What is this? Try again!', 0.88);
+          window.CardLife?.wrong(btn);
         }
       });
       choicesBox.appendChild(btn);
     });
 
+    window.CardLife?.join(box.querySelector('.mont-instruction-banner'), 'curious', triad);
+    window.CardLife?.expect(targetCard, spotlight);
     setTimeout(() => speakEnglish('What is this?', 0.90), 160);
     return;
   }
@@ -1421,6 +1441,9 @@ function renderMontessoriPeriod() {
       </div>
     </div>
   `;
+
+  window.CardLife?.join(box.querySelector('.mont-complete-card'), 'superstar', triad);
+  window.CardLife?.expect(null);
 
   box.querySelectorAll('.mont-sum-chip').forEach(chip => {
     chip.addEventListener('click', () => speakEnglish(chip.dataset.en, 0.88));
@@ -1461,6 +1484,7 @@ function renderCardDots() {
           if (state.activeMode === 'montessori') {
             startMontessoriLesson(start);
           } else {
+            window.CardLife?.deal(l < currentLesson ? -1 : 1);
             renderCurrentFlashcard(true);
           }
         });
@@ -1493,6 +1517,7 @@ function renderCardDots() {
 
     btn.addEventListener('click', () => {
       playSoundEffect('pop');
+      window.CardLife?.deal(index < state.currentCardIndex ? -1 : 1);
       state.currentCardIndex = index;
       state.isFlipped = false;
       renderCurrentFlashcard(true);
@@ -1500,6 +1525,11 @@ function renderCardDots() {
 
     dotsBar.appendChild(btn);
   }
+}
+
+/** Card picture that moves in its own way (see card-motion.js) */
+function buildLivelyArtHTML(card, html = buildCardIllustrationHTML(card)) {
+  return window.CardLife ? window.CardLife.art(card, html) : html;
 }
 
 function buildCardIllustrationHTML(card) {
@@ -1605,6 +1635,7 @@ function startFlashcardMicPractice(targetText, isSentence, feedbackId, btnId) {
   const selfConfirm = () => {
     const first = markCardSpokenSuccess(card);
     playSoundEffect('star');
+    window.CardLife?.react('celebrate', 2600);
     coach.renderFeedback(fb, {
       mode: 'empty',
       targetText,
@@ -1624,6 +1655,7 @@ function startFlashcardMicPractice(targetText, isSentence, feedbackId, btnId) {
         if (active) btn.innerHTML = '🔴 Đang nghe... (Bấm chấm)';
       }
       if (st !== 'listening') updateCardMicButtonsUI();
+      window.CardLife?.listening(st === 'listening');
     },
     onLevel(lv) {
       coach.updateMeter(fb, lv);
@@ -1642,8 +1674,10 @@ function startFlashcardMicPractice(targetText, isSentence, feedbackId, btnId) {
         bonus = first ? 1 : 0;
         playSoundEffect(res.stars === 3 ? 'star' : 'correct');
         if (res.stars === 3) launchConfettiBurst();
+        window.CardLife?.react(res.stars === 3 ? 'superstar' : 'celebrate', 2600);
       } else {
         playSoundEffect('pop');
+        window.CardLife?.react('encourage', 2400);
       }
       coach.renderFeedback(fb, {
         mode: 'result',
@@ -1724,7 +1758,7 @@ function renderCurrentFlashcard(autoSpeak = false) {
 
   const artBox = document.getElementById('card-illustration-box');
   artBox.style.setProperty('--card-art-bg', card.artBg || '#FFF5D6');
-  artBox.innerHTML = buildCardIllustrationHTML(card);
+  artBox.innerHTML = buildLivelyArtHTML(card);
 
   const enWordEl = document.getElementById('card-en-word');
   if (typeof window.renderColorfulWord === 'function') {
@@ -1743,7 +1777,7 @@ function renderCurrentFlashcard(autoSpeak = false) {
   // Back side elements
   const backMini = document.getElementById('back-mini-illustration');
   if (typeof window.renderCardArtHTML === 'function') {
-    backMini.innerHTML = window.renderCardArtHTML(card, 'compact');
+    backMini.innerHTML = buildLivelyArtHTML(card, window.renderCardArtHTML(card, 'compact'));
   } else {
     backMini.textContent = typeof card.numberVal === 'number' ? card.countIcon : card.emoji;
   }
@@ -1752,6 +1786,8 @@ function renderCurrentFlashcard(autoSpeak = false) {
   document.getElementById('card-example-en').textContent = `"${ card.exampleEn }"`;
   document.getElementById('card-example-vi').textContent = card.exampleVi;
   document.getElementById('card-fact-text').textContent = window.getCardStudyTip({ ...card, level: card.level || topic.level });
+
+  window.CardLife?.show(card, topic, state.currentCardIndex, state.isFlipped);
 
   updateCardMicButtonsUI();
 
@@ -1788,6 +1824,7 @@ function flipFlashcard() {
   playSoundEffect('flip');
   const flashcard3d = document.getElementById('flashcard-3d');
   flashcard3d.classList.toggle('is-flipped', state.isFlipped);
+  window.CardLife?.flip(state.isFlipped);
 }
 
 // Lessons (10 cards) that already had their quick check in this visit
@@ -1818,6 +1855,7 @@ function navigateCard(delta) {
     return;
   }
 
+  window.CardLife?.deal(delta);
   state.currentCardIndex = (state.currentCardIndex + delta + count) % count;
   state.isFlipped = false;
   playSoundEffect('pop');
@@ -1829,7 +1867,8 @@ function toggleMarkCardLearned() {
   const card = topic.cards[state.currentCardIndex];
   if (!card) return;
 
-  if (!state.learnedIds.has(card.id)) {
+  const justLearned = !state.learnedIds.has(card.id);
+  if (justLearned) {
     state.learnedIds.add(card.id);
     state.stars += 1;
     if (typeof window.enrollCardInSrs === 'function') {
@@ -1848,6 +1887,7 @@ function toggleMarkCardLearned() {
   updateHeaderAndMissionUI();
   if (typeof window.refreshJourneyUI === 'function') window.refreshJourneyUI();
   renderCurrentFlashcard(false);
+  if (justLearned) window.CardLife?.mastered();
 }
 
 /* ==========================================================================
@@ -1923,6 +1963,9 @@ function renderQuizQuestion() {
 
   const grid = document.getElementById('quiz-options-grid');
   grid.innerHTML = '';
+  grid.classList.remove('is-solved');
+  window.CardLife?.join(document.getElementById('quiz-prompt-area'), 'curious', state.quiz.pool);
+  window.CardLife?.expect(null);
 
   options.forEach(opt => {
     const btn = document.createElement('button');
@@ -1930,7 +1973,7 @@ function renderQuizQuestion() {
     btn.className = 'quiz-option-btn';
     btn.dataset.cardId = opt.id;
     const visualHTML = typeof window.renderCardArtHTML === 'function'
-      ? `<span class="opt-art-wrap">${ window.renderCardArtHTML(opt, 'compact') }</span>`
+      ? `<span class="opt-art-wrap">${ buildLivelyArtHTML(opt, window.renderCardArtHTML(opt, 'compact')) }</span>`
       : opt.colorHex
         ? `<span class="opt-swatch" style="background:${ opt.colorHex }"></span>`
         : typeof opt.numberVal === 'number'
@@ -1965,6 +2008,8 @@ function handleQuizOptionClick(clickedBtn, chosenCard) {
     playSoundEffect('correct');
     launchConfettiBurst();
     speakEnglish(`Great job! ${ target.en }!`, 0.95);
+    window.CardLife?.right(document.getElementById('quiz-options-grid'), clickedBtn, target);
+    window.CardLife?.replay(document.getElementById('quiz-streak-label'), 'is-bumped', 600);
 
     const wordReveal = document.getElementById('quiz-word-reveal');
     wordReveal.classList.remove('hidden');
@@ -1985,6 +2030,7 @@ function handleQuizOptionClick(clickedBtn, chosenCard) {
     clickedBtn.disabled = true;
     playSoundEffect('wrong');
     speakEnglish(target.en, 0.85);
+    window.CardLife?.wrong(clickedBtn);
   }
 }
 

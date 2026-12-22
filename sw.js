@@ -6,7 +6,7 @@
  * - Images, fonts and word-audio MP3s: cache first, so each picture or sound is
  *   downloaded once and then appears instantly.
  */
-const VERSION = 'e4k-v24';
+const VERSION = 'e4k-v25';
 const SHELL_CACHE = `${ VERSION }-shell`;
 const MEDIA_CACHE = `${ VERSION }-media`;
 const MAX_MEDIA_ENTRIES = 1500;
@@ -21,6 +21,7 @@ const SHELL_FILES = [
   'app.js',
   'mascot-actor.js',
   'stage-motion.js',
+  'card-motion.js',
   'voice.js',
   'speech-coach.js',
   'kokoro-worker.js',
