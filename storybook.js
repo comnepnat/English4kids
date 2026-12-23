@@ -1,5 +1,5 @@
 /**
- * English4Kids - Storybook look: home scene, lively characters and the animal cards
+ * English4Kids - Storybook look: home scene, lively characters and the drawn word cards
  *
  * - WHO gives every character a personality: a role, things to say and how fast it talks.
  * - act() plays a character's signature move; idle quirks run while nobody is talking.
@@ -7,15 +7,16 @@
  * - StoryLook.sync() switches the storybook look on for the home page and for cards that have
  *   storybook art, and off everywhere else, so the remaining screens keep their own style.
  *
- * Drawings come from storybook-art.js and storybook-animals.js; the animals in the second file bring
- * their own moves and habits (ANIMALS). Movement is switched off by "prefers-reduced-motion".
+ * Drawings come from storybook-art.js, storybook-animals.js and storybook-fruits.js; the characters in the
+ * last two bring their own moves and habits. Movement is switched off by "prefers-reduced-motion".
  */
 (function () {
   'use strict';
 
   const Art = window.StorybookArt;
 
-  // Vocabulary cards that have storybook art: the topic "Animals & Pets"
+  // Vocabulary cards that have storybook art: the first 12 animals here, the rest of "Animals & Pets" and
+  // all of "Fruits & Veggies" from the files that draw them
   const CARD_CHARACTERS = {
     anim_01_lion: 'leo', anim_02_elephant: 'ele', anim_03_monkey: 'monkey', anim_04_rabbit: 'lulu', anim_05_dog: 'dog',
     anim_06_cat: 'cat', anim_07_duck: 'duck', anim_08_tiger: 'tiger', anim_09_bear: 'bear', anim_10_frog: 'frog',
@@ -164,7 +165,7 @@
       hop(el, 18, 1, 1000);
     }
   };
-  /** Plays an `act` or `quirk` written as data in storybook-animals.js. */
+  /** Plays an `act` or `quirk` written as data in storybook-animals.js or storybook-fruits.js. */
   function perform(el, { lively: busy, smile, look, hop: jump, steps, ms, times, delay, from = FEET }) {
     if (busy) lively(el, busy);
     if (smile) smileEyes(el, smile);

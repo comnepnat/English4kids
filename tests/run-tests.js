@@ -737,17 +737,19 @@ test('Syllables: every word is cut where its transcription is, every phrase betw
   });
 });
 
-test('Storybook: all 50 animal cards have a character and the artwork is complete', () => {
+test('Storybook: every animal, fruit and vegetable card has a character and the artwork is complete', () => {
   const Art = require('../storybook-animals.js'); // adds its animals to storybook-art.js
+  require('../storybook-fruits.js');
   const box = { window: { StorybookArt: Art } };
   vm.createContext(box);
   vm.runInContext(read('storybook.js'), box);
   const { CARD_CHARACTERS, WHO, characterFor } = box.window.StorybookData;
-  const deck = vm.runInContext(`TOPICS_DATA.find(t => t.id === 'animals').cards.map(c => ({ id: c.id, en: c.en }))`, appSandbox);
+  const deck = vm.runInContext(`TOPICS_DATA.filter(t => ['animals', 'fruits_veggies'].includes(t.id)).flatMap(t => t.cards.map(c => ({ id: c.id, en: c.en })))`, appSandbox);
+  assert.strictEqual(deck.length, 100);
   deck.forEach(card => assert(characterFor(card), `Card ${ card.en } has no character`));
-  assert.strictEqual(new Set(deck.map(characterFor)).size, deck.length, 'Two animal cards share one character');
+  assert.strictEqual(new Set(deck.map(characterFor)).size, deck.length, 'Two cards share one character');
   assert.strictEqual(Object.keys(CARD_CHARACTERS).length, deck.length, 'A character points to a card that does not exist');
-  const others = vm.runInContext(`TOPICS_DATA.filter(t => t.id !== 'animals').flatMap(t => t.cards.map(c => ({ id: c.id })))`, appSandbox);
+  const others = vm.runInContext(`TOPICS_DATA.filter(t => !['animals', 'fruits_veggies'].includes(t.id)).flatMap(t => t.cards.map(c => ({ id: c.id })))`, appSandbox);
   assert(others.length > 1000 && others.every(card => !characterFor(card)), 'Other topics keep their own pictures');
 
   const css = read('storybook.css');

@@ -1772,6 +1772,7 @@ function renderCurrentFlashcard(autoSpeak = false) {
   // Longest single word: phones use it to keep long words on one line
   const wordLetters = Math.max(...card.en.split(' ').map(word => word.length));
   document.getElementById('flashcard-3d').style.setProperty('--word-letters', wordLetters);
+  document.getElementById('flashcard-3d').style.setProperty('--word-chars', card.en.length);
   if (typeof window.renderColorfulWord === 'function') {
     enWordEl.innerHTML = window.renderColorfulWord(card.en);
     enWordEl.setAttribute('aria-label', card.en);
