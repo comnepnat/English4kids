@@ -143,6 +143,12 @@
 .is-lively .sb-grow { animation: sbGrow 2.2s cubic-bezier(0.3, 1.2, 0.5, 1); }
 .is-lively .sb-bounce { animation: sbDribble 0.44s cubic-bezier(0.3, 0, 0.6, 1) infinite; }
 
+/* Body and health (storybook-body.js): the ring around the body part, and the eyebrow */
+.sb-spot { animation: sbSpot 1.7s ease-in-out infinite; }
+.is-lively .sb-spot { animation-duration: 0.55s; }
+.sb-brow { animation: sbBrow 3.4s ease-in-out infinite; }
+.is-lively .sb-brow { animation-duration: 0.7s; }
+
 .sb-ch.is-still *,
 .sb-face *,
 .is-leaving .sb-ch * { animation: none !important; }
@@ -192,6 +198,8 @@
 @keyframes sbDrip { 0% { transform: translateY(-8px); opacity: 0; } 25% { transform: none; opacity: 1; } 100% { transform: translateY(60px); opacity: 0; } }
 @keyframes sbSpin { 0%, 100% { transform: none; } 50% { transform: scaleX(0.12); } }
 @keyframes sbGrow { 0%, 34% { transform: scale(0.35); } 70% { transform: scale(1.2); } 100% { transform: none; } }
+@keyframes sbSpot { 50% { transform: scale(1.08); } }
+@keyframes sbBrow { 0%, 55%, 100% { transform: none; } 70%, 85% { transform: translateY(-9px) rotate(-5deg); } }
 @keyframes sbDribble { 0%, 100% { transform: none; } 50% { transform: translateY(-44px); } }
 
 /* ---------- Page background and header ------------------------------------- */
@@ -1089,6 +1097,57 @@ body.sb-look .top-header {
 [data-ch="vet"] { --sb-tint: #FFE9D6; --sb-word: #3F7D1E; }
 [data-ch="hero"] { --sb-tint: #CDE9F8; --sb-word: #C8202E; }
 [data-ch="team"] { --sb-tint: #FFEDC0; --sb-word: #1F7A4E; }
+/* Body and health */
+[data-ch="head"] { --sb-tint: #FFF0C6; --sb-word: #8F5A00; }
+[data-ch="eyes"] { --sb-tint: #EADFFA; --sb-word: #6A3FC0; }
+[data-ch="ears"] { --sb-tint: #FFE7D6; --sb-word: #1F6E9E; }
+[data-ch="nose"] { --sb-tint: #E3F2D9; --sb-word: #C22F5A; }
+[data-ch="mouth"] { --sb-tint: #D6F0EC; --sb-word: #B5305A; }
+[data-ch="hands"] { --sb-tint: #CDEBF7; --sb-word: #C2371A; }
+[data-ch="fingers"] { --sb-tint: #FFE6EE; --sb-word: #2F55A8; }
+[data-ch="legs"] { --sb-tint: #FFE9CC; --sb-word: #A84B00; }
+[data-ch="feet"] { --sb-tint: #D5E9F8; --sb-word: #5F38B4; }
+[data-ch="hair"] { --sb-tint: #FFE4EA; --sb-word: #8E2F58; }
+[data-ch="face"] { --sb-tint: #FFF1CC; --sb-word: #1F6E9E; }
+[data-ch="cheek"] { --sb-tint: #FFE4EA; --sb-word: #B0244F; }
+[data-ch="chin"] { --sb-tint: #D3EDF5; --sb-word: #7A4A12; }
+[data-ch="neck"] { --sb-tint: #DDF0DC; --sb-word: #C2371A; }
+[data-ch="shoulder"] { --sb-tint: #FFEFC8; --sb-word: #0B7474; }
+[data-ch="arm"] { --sb-tint: #DDEBFA; --sb-word: #C2371A; }
+[data-ch="elbow"] { --sb-tint: #FFE9D2; --sb-word: #3F7D1E; }
+[data-ch="wrist"] { --sb-tint: #FFE7D9; --sb-word: #0B7474; }
+[data-ch="thumb"] { --sb-tint: #FFF0C6; --sb-word: #2F55A8; }
+[data-ch="nail"] { --sb-tint: #EFE4FC; --sb-word: #B0244F; }
+[data-ch="chest"] { --sb-tint: #FFF0C0; --sb-word: #BE1C30; }
+[data-ch="back"] { --sb-tint: #D9EAFB; --sb-word: #5F38B4; }
+[data-ch="belly"] { --sb-tint: #DDF1E2; --sb-word: #8F5A00; }
+[data-ch="waist"] { --sb-tint: #FFE9CC; --sb-word: #1F6E9E; }
+[data-ch="knee"] { --sb-tint: #E3F2D9; --sb-word: #A84B00; }
+[data-ch="ankle"] { --sb-tint: #FFEFC8; --sb-word: #0B7474; }
+[data-ch="toe"] { --sb-tint: #D3EDF8; --sb-word: #C2242A; }
+[data-ch="tooth"] { --sb-tint: #CBE4F6; --sb-word: #B0244F; }
+[data-ch="teeth"] { --sb-tint: #D3EDF8; --sb-word: #B0244F; }
+[data-ch="tongue"] { --sb-tint: #E0E8FC; --sb-word: #B5305A; }
+[data-ch="lip"] { --sb-tint: #FFE0E8; --sb-word: #A8173E; }
+[data-ch="eyebrow"] { --sb-tint: #FFE9D2; --sb-word: #2F3A7C; }
+[data-ch="forehead"] { --sb-tint: #FFEFD0; --sb-word: #A84B00; }
+[data-ch="skin"] { --sb-tint: #CDEBF7; --sb-word: #A84B00; }
+[data-ch="bone"] { --sb-tint: #CFE3C0; --sb-word: #7A4A12; }
+[data-ch="brain"] { --sb-tint: #FFF3C4; --sb-word: #A8326A; }
+[data-ch="muscle"] { --sb-tint: #D5E9F8; --sb-word: #A8401A; }
+[data-ch="voice"] { --sb-tint: #DDF1EC; --sb-word: #B0307A; }
+[data-ch="breath"] { --sb-tint: #FFE9D2; --sb-word: #1F7598; }
+[data-ch="fever"] { --sb-tint: #FFE6C8; --sb-word: #BE1C30; }
+[data-ch="cough"] { --sb-tint: #DCEBFA; --sb-word: #3F7D1E; }
+[data-ch="sneeze"] { --sb-tint: #F2EAD8; --sb-word: #B0244F; }
+[data-ch="medicine"] { --sb-tint: #D6EFF2; --sb-word: #B0281C; }
+[data-ch="bandage"] { --sb-tint: #CDEBF2; --sb-word: #BE1C30; }
+[data-ch="soap"] { --sb-tint: #D6EFFA; --sb-word: #B0307A; }
+[data-ch="toothbrush"] { --sb-tint: #FFE7D6; --sb-word: #2F55A8; }
+[data-ch="towel"] { --sb-tint: #FFF0C0; --sb-word: #B0307A; }
+[data-ch="comb"] { --sb-tint: #E6E2F8; --sb-word: #8F5A00; }
+[data-ch="shower"] { --sb-tint: #FFE6EE; --sb-word: #1F6E9E; }
+[data-ch="health"] { --sb-tint: #DDF1DC; --sb-word: #BE1C30; }
 
 @media (min-width: 701px) {
   /* Quiz: the host and the question on the left, the pictures on the right */

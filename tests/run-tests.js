@@ -737,20 +737,24 @@ test('Syllables: every word is cut where its transcription is, every phrase betw
   });
 });
 
-test('Storybook: every animal, fruit, vegetable and people card has a character and the artwork is complete', () => {
+// Topics whose 50 cards are drawn as storybook characters
+const DRAWN_TOPICS = ['animals', 'fruits_veggies', 'family_people', 'body_health'];
+
+test('Storybook: every card of a drawn topic has a character and the artwork is complete', () => {
   const Art = require('../storybook-animals.js'); // adds its animals to storybook-art.js
   require('../storybook-fruits.js');
   require('../storybook-people.js');
+  require('../storybook-body.js');
   const box = { window: { StorybookArt: Art } };
   vm.createContext(box);
   vm.runInContext(read('storybook.js'), box);
   const { CARD_CHARACTERS, WHO, characterFor } = box.window.StorybookData;
-  const deck = vm.runInContext(`TOPICS_DATA.filter(t => ['animals', 'fruits_veggies', 'family_people'].includes(t.id)).flatMap(t => t.cards.map(c => ({ id: c.id, en: c.en })))`, appSandbox);
-  assert.strictEqual(deck.length, 150);
+  const deck = vm.runInContext(`TOPICS_DATA.filter(t => ${ JSON.stringify(DRAWN_TOPICS) }.includes(t.id)).flatMap(t => t.cards.map(c => ({ id: c.id, en: c.en })))`, appSandbox);
+  assert.strictEqual(deck.length, DRAWN_TOPICS.length * 50);
   deck.forEach(card => assert(characterFor(card), `Card ${ card.en } has no character`));
   assert.strictEqual(new Set(deck.map(characterFor)).size, deck.length, 'Two cards share one character');
   assert.strictEqual(Object.keys(CARD_CHARACTERS).length, deck.length, 'A character points to a card that does not exist');
-  const others = vm.runInContext(`TOPICS_DATA.filter(t => !['animals', 'fruits_veggies', 'family_people'].includes(t.id)).flatMap(t => t.cards.map(c => ({ id: c.id })))`, appSandbox);
+  const others = vm.runInContext(`TOPICS_DATA.filter(t => !${ JSON.stringify(DRAWN_TOPICS) }.includes(t.id)).flatMap(t => t.cards.map(c => ({ id: c.id })))`, appSandbox);
   assert(others.length > 1000 && others.every(card => !characterFor(card)), 'Other topics keep their own pictures');
 
   const css = read('storybook.css');
@@ -779,7 +783,7 @@ test('Storybook: every animal, fruit, vegetable and people card has a character 
 test('Listening quiz: a round of drawn cards never brings in a card without a drawing', () => {
   const out = vm.runInContext(`
     (function () {
-      const drawn = TOPICS_DATA.filter(t => ['animals', 'fruits_veggies', 'family_people'].includes(t.id));
+      const drawn = TOPICS_DATA.filter(t => ${ JSON.stringify(DRAWN_TOPICS) }.includes(t.id));
       const names = new Map(drawn.flatMap(t => t.cards.map(c => [c.id, c.id])));
       const before = window.StoryLook;
       window.StoryLook = { characterFor: c => names.get(c.id) || '', cardArt: () => '', sync() {} };
@@ -799,7 +803,7 @@ test('Listening quiz: a round of drawn cards never brings in a card without a dr
         }
       });
       window.StoryLook = before;
-      return alike.length === rounds[3][1].length ? problems : ['wrong test words'];
+      return alike.length === rounds[rounds.length - 1][1].length ? problems : ['wrong test words'];
     })();
   `, appSandbox);
   assert.strictEqual(out.length, 0, `Mixed or broken rounds: ${ out.slice(0, 3).join(' | ') }`);

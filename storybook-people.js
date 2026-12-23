@@ -38,15 +38,15 @@ const SMILE = {
   smile: ['M-20 36Q2 54 26 33', 3, 35, 24, 28], big: ['M-26 32Q4 62 34 28', 4, 32, 32, 34], smirk: ['M-14 42Q10 50 28 34M24 30q8 2 8 9', 6, 36, 22, 26], small: ['M-10 40Q3 48 16 38', 4, 36, 17, 21],
   flat: ['M-12 42Q4 40 20 41', 4, 37, 20, 24], frown: ['M-14 46Q4 34 22 44', 4, 36, 22, 26], wavy: ['M-18 42q8-8 15 0q8 8 15 0q7-8 14 0', 4, 36, 20, 24], oh: ['M-4 40Q4 34 12 40Q4 50-4 40', 4, 34, 15, 26]
 };
-/** Everything above the neck. x, y = centre of the head, s = size; `under` goes behind the torso. */
+/** Everything above the neck. x, y = centre of the head, s = size; `under` goes behind the torso. `o.say` replaces the mouth. */
 const under = (x, y, s, [style, c, d]) => g('head', `${ x }px ${ y + 72 * s }px`, at(x, y, s, HAIR[style](c, d)[0]));
 const head = (x, y, s, skin, [style, c, d], o = {}) => {
   const [a, b] = SKIN[skin], [shut, mx, my, mw, mh] = SMILE[o.mouth || 'smile'], [lx, ly] = o.look || [2, 0], k = o.eye || 1.42;
   return g('head', `${ x }px ${ y + 72 * s }px`, at(x, y, s, o.behind || '', style === 'bun2' ? HAIR.bun2(c, d)[0] : '',
     el(-72, 8, 13, 17, b) + el(72, 8, 13, 17, a) + el(73, 9, 6, 9, b), sym(0, -78, [[50, -78, 72, -44, 72, -4], [72, 44, 42, 78, 0, 78]], a, b, .78), o.skin || '',
-    eyes([-25, -2], [31, -3], '#fff', k, lx, ly, o.lid ? { lid: o.lid, c: b, ez: INK } : { ez: INK }), ink(BROW[o.brow || 'up'], o.browW || 6, o.browC || d),
+    eyes([-25, -2], [31, -3], '#fff', k, lx, ly, o.lid ? { lid: o.lid, c: b, ez: INK } : { ez: INK }), o.brow === 'none' ? '' : ink(BROW[o.brow || 'up'], o.browW || 6, o.browC || d),
     el(-46, 26, 13, 9, o.blush || '#FF9D8C') + el(53, 24, 13, 9, o.blush || '#FF9D8C'), ink('M6 10q9 9-1 13', 4.6, b), o.beard || '',
-    `<g class="sb-ms">${ o.teeth ? p(`M${ mx - mw } ${ my }Q${ mx } ${ my + 7 } ${ mx + mw } ${ my }Q${ mx + mw * .7 } ${ my + mh * .7 } ${ mx } ${ my + mh * .7 }Q${ mx - mw * .7 } ${ my + mh * .7 } ${ mx - mw } ${ my }Z`, '#fff', `stroke="${ INK }" stroke-width="4" stroke-linejoin="round"`) : ink(shut, 4.6, INK) }</g>` + openMouth(mx, my, mw, mh),
+    o.say || `<g class="sb-ms">${ o.teeth ? p(`M${ mx - mw } ${ my }Q${ mx } ${ my + 7 } ${ mx + mw } ${ my }Q${ mx + mw * .7 } ${ my + mh * .7 } ${ mx } ${ my + mh * .7 }Q${ mx - mw * .7 } ${ my + mh * .7 } ${ mx - mw } ${ my }Z`, '#fff', `stroke="${ INK }" stroke-width="4" stroke-linejoin="round"`) : ink(shut, 4.6, INK) }</g>` + openMouth(mx, my, mw, mh),
     o.over || '', HAIR[style](c, d)[1], o.hat || ''));
 };
 const glasses = (c = INK, r = 23) => ink(`M${ -25 - r } -2a${ r } ${ r } 0 1 0 ${ r * 2 } 0a${ r } ${ r } 0 1 0 ${ -r * 2 } 0M${ 31 - r } -3a${ r } ${ r } 0 1 0 ${ r * 2 } 0a${ r } ${ r } 0 1 0 ${ -r * 2 } 0M${ -25 + r } -5Q3-11 ${ 31 - r } -5M${ -25 - r } -4L-70-6M${ 31 + r } -5L72-6`, 5, c);
@@ -492,5 +492,7 @@ const PEOPLE = {
 };
 
 Object.keys(PEOPLE).forEach(id => Art.add(id, PEOPLE[id]));
+// storybook-body.js draws with these too
+Object.assign(Art.draw, { at, SKIN, INK, BROW, SMILE, HAIR, head, under, glasses, moustache, torso, trousers, shoes, bareLegs, palm, openPalm, sleeve, bare, bunch, bow, MOM, GREY });
 if (typeof module !== 'undefined') module.exports = Art;
 })();

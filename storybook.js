@@ -7,7 +7,7 @@
  * - StoryLook.sync() switches the storybook look on for the home page, the review page and cards that
  *   have storybook art, and off everywhere else, so the remaining screens keep their own style.
  *
- * Drawings come from storybook-art.js, and from storybook-animals.js, -fruits.js and -people.js, whose
+ * Drawings come from storybook-art.js, and from storybook-animals.js, -fruits.js, -people.js and -body.js, whose
  * characters bring their own moves and habits. Movement is switched off by "prefers-reduced-motion".
  */
 (function () {
@@ -165,7 +165,7 @@
       hop(el, 18, 1, 1000);
     }
   };
-  /** Plays an `act` or `quirk` written as data in storybook-animals.js, -fruits.js or -people.js. */
+  /** Plays an `act` or `quirk` written as data in storybook-animals.js, -fruits.js, -people.js or -body.js. */
   function perform(el, { lively: busy, smile, look, hop: jump, steps, ms, times, delay, from = FEET }) {
     if (busy) lively(el, busy);
     if (smile) smileEyes(el, smile);
