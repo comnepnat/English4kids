@@ -1585,7 +1585,7 @@ body.sb-look .top-header {
 @media (max-width: 480px) {
   .sb-deck .back-word-titles { padding-right: 30px; } /* clear of the "next" button */
   .sb-deck .back-en-word { font-size: 1.35rem; }
-  .sb-deck .back-ipa { font-size: 0.92em; white-space: nowrap; }
+  .sb-deck .back-ipa { font-size: 0.92em; overflow-wrap: anywhere; }
 }
 @media (max-width: 360px) {
   .sb-deck .opt-art-wrap { --pic: 90px; }

@@ -20137,6 +20137,11 @@ img.mfx {
   border-radius: 8px;
 }
 
+/* The full stop never drops to a line of its own */
+.say-group {
+  white-space: nowrap;
+}
+
 .say-word.is-said {
   background: #FDE047;
   color: #9A3412;

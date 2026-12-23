@@ -431,7 +431,15 @@
 
     // Sync settings selects
     const limitSel = $('srs-daily-limit');
-    if (limitSel) limitSel.value = String(srs.stats.dailyNewLimit);
+    if (limitSel) {
+      const limit = String(srs.stats.dailyNewLimit);
+      // The limit that comes with the child's age may not be in the list yet
+      if (![...limitSel.options].some(o => o.value === limit)) {
+        const next = [...limitSel.options].find(o => Number(o.value) > Number(limit)) || null;
+        limitSel.insertBefore(new Option(`${ limit } từ / ngày`, limit), next);
+      }
+      limitSel.value = limit;
+    }
 
     document.querySelectorAll('#srs-direction-bar [data-dir]').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.dir === srsSession.direction);
