@@ -904,6 +904,7 @@
 
   window.stopAllSpeech = function () {
     speakToken += 1;
+    window.AnimalSounds?.onSpeech('stop');
     if (activeAudio) {
       try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (e) { /* ignore */ }
       if (typeof activeAudio.onended === 'function') activeAudio.onended();
@@ -1026,6 +1027,7 @@
 
   // Tell the on-screen character what is being said, so it can lip-sync and react (mascot-actor.js).
   function emitMascotSpeech(type, detail) {
+    window.AnimalSounds?.onSpeech(type, detail); // an animal answers when the sentence is over
     if (typeof window.onMascotSpeech !== 'function') return;
     try { window.onMascotSpeech(type, detail); } catch (e) { /* visuals must never break speech */ }
   }
@@ -1087,7 +1089,7 @@
       if (proceeded || cancelled) return;
       proceeded = true;
       clearTimeout(capTimer);
-      const wait = Math.max(gap, min - (Date.now() - started));
+      const wait = Math.max(gap + (window.AnimalSounds?.left() || 0), min - (Date.now() - started));
       timer = setTimeout(() => { if (!cancelled) callback(); }, wait);
     }
     currentSpeech.then(proceed, proceed);

@@ -2300,6 +2300,7 @@ function bindEvents() {
     saveProgress();
     updateHeaderAndMissionUI();
     if (state.soundEnabled) playSoundEffect('pop');
+    else window.AnimalSounds?.stop();
   });
 
   // Mode tabs inside Flashcard Deck

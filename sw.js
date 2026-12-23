@@ -3,11 +3,11 @@
  *
  * - App code (HTML/JS/CSS): network first, so a new version on GitHub Pages shows up
  *   right away; the cached copy is used only when offline.
- * - Artwork per topic (storybook/*.js): cache first; every version has its own copy.
+ * - Artwork per topic (storybook/*.js) and animal calls: cache first; every version has its own copy.
  * - Images, fonts and word-audio MP3s: cache first, so each picture or sound is
  *   downloaded once and then appears instantly.
  */
-const VERSION = 'e4k-v42';
+const VERSION = 'e4k-v43';
 const SHELL_CACHE = `${ VERSION }-shell`;
 const MEDIA_CACHE = `${ VERSION }-media`;
 const MAX_MEDIA_ENTRIES = 1500;
@@ -24,6 +24,14 @@ const TOPIC_ART = [
   'b2_society_community', 'b2_future_innovation', 'b2_academic_debate', 'b2_psychology_mind',
   'b2_economics_law', 'b2_earth_cosmos', 'b2_academic_verbs', 'b2_literature_rhetoric', 'b2_global_leadership'
 ].map(topic => `storybook/${ topic }.js`);
+
+// Calls of the animals, see animal-sounds.js
+const ANIMAL_CALLS = [
+  'bear', 'bee', 'bird', 'camel', 'cat', 'chicken', 'cow', 'cricket', 'deer', 'dog', 'dolphin', 'duck',
+  'elephant', 'fly', 'fox', 'frog', 'goat', 'gorilla', 'grasshopper', 'hippo', 'horse', 'kitten', 'koala',
+  'lion', 'monkey', 'mosquito', 'mouse', 'owl', 'penguin', 'pig', 'puppy', 'rabbit', 'rooster', 'sheep',
+  'tiger', 'turkey', 'wasp', 'whale', 'zebra'
+].map(name => `assets/audio/animals/${ name }.mp3`);
 
 const SHELL_FILES = [
   './',
@@ -51,6 +59,7 @@ const SHELL_FILES = [
   'storybook-places.js',
   'storybook-tales.js',
   'storybook.js',
+  'animal-sounds.js',
   'card-motion.js',
   'voice.js',
   'speech-coach.js',
@@ -82,7 +91,8 @@ const SHELL_FILES = [
   'manifest.json',
   'assets/icons/icon-192.png',
   'assets/icons/icon-512.png',
-  ...TOPIC_ART
+  ...TOPIC_ART,
+  ...ANIMAL_CALLS
 ];
 
 self.addEventListener('install', event => {
@@ -156,13 +166,13 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-  if (isMediaRequest(url, request)) {
-    event.respondWith(cacheFirst(request));
+  // The artwork of a topic and the calls of the animals belong to this version of the app, so the stored copy opens at once
+  if (url.origin === self.location.origin && /\/(storybook\/\w+\.js|assets\/audio\/animals\/\w+\.mp3)$/.test(url.pathname)) {
+    event.respondWith(cacheFirst(request, SHELL_CACHE));
     return;
   }
-  // The artwork of a topic belongs to this version of the app, so the stored copy opens at once
-  if (url.origin === self.location.origin && /\/storybook\/\w+\.js$/.test(url.pathname)) {
-    event.respondWith(cacheFirst(request, SHELL_CACHE));
+  if (isMediaRequest(url, request)) {
+    event.respondWith(cacheFirst(request));
     return;
   }
   if (url.origin === self.location.origin) {

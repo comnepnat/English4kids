@@ -25,15 +25,24 @@ function exists(relPath) {
   return fs.existsSync(path.join(ROOT, relPath));
 }
 
+const pending = []; // tests that need time to pass
+
 function test(name, fn) {
-  try {
-    fn();
+  const pass = () => {
     results.push({ name, ok: true });
     console.log(`PASS  ${ name }`);
-  } catch (err) {
+  };
+  const fail = err => {
     failed += 1;
     results.push({ name, ok: false, err });
     console.error(`FAIL  ${ name }\n      ${ err && err.message ? err.message : err }`);
+  };
+  try {
+    const run = fn();
+    if (run && typeof run.then === 'function') pending.push(run.then(pass, fail));
+    else pass();
+  } catch (err) {
+    fail(err);
   }
 }
 
@@ -394,6 +403,54 @@ test('Data: every picture named in the code, styles and manifest exists on disk'
   files.forEach(f => (read(f).match(/assets\/[\w./-]+\.(?:webp|png|jpe?g|svg)/g) || []).forEach(ref => refs.set(ref, f)));
   assert(refs.size >= 7, `Expected >=7 pictures, got ${ refs.size }`);
   refs.forEach((file, ref) => assert(exists(ref), `${ file } references missing file: ${ ref }`));
+});
+
+test('Animal sounds: every call is on disk, credited and stored for offline, and its animal exists', () => {
+  const sandbox = { window: {}, setTimeout, clearTimeout };
+  vm.createContext(sandbox);
+  vm.runInContext(read('animal-sounds.js'), sandbox);
+  const { CLIPS } = sandbox.window.AnimalSounds;
+  const used = [...new Set(Object.values(CLIPS))].sort();
+  const onDisk = fs.readdirSync(path.join(ROOT, 'assets/audio/animals')).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4)).sort();
+  assert.deepStrictEqual(used, onDisk, 'animal-sounds.js and assets/audio/animals differ');
+  const stored = read('sw.js').match(/const ANIMAL_CALLS = \[([\s\S]*?)\]/)[1].match(/\w+/g).sort();
+  assert.deepStrictEqual(stored, onDisk, 'sw.js ANIMAL_CALLS and assets/audio/animals differ');
+  const credits = read('assets/audio/animals/CREDITS.md');
+  onDisk.forEach(name => assert(new RegExp(`\\b${ name }\\b`).test(credits), `${ name } has no credit`));
+  const drawn = fs.readdirSync(ROOT).filter(f => /^storybook.*\.js$/.test(f)).concat('storybook/sea_bugs.js').map(read).join('\n');
+  Object.keys(CLIPS).forEach(id => assert(new RegExp(`\\b${ id.replace(/^(tale_|sea__)/, '') }\\b`).test(drawn), `No character ${ id }`));
+});
+
+test('Animal sounds: an animal waits for the voice, a stop or the sound switch keeps it silent', async () => {
+  const played = [];
+  const node = () => ({ context: ctx, connect() {}, gain: { value: 0, setValueAtTime() {}, linearRampToValueAtTime() {} } });
+  const ctx = { currentTime: 0, destination: {}, createGain: node, decodeAudioData: (data, ok) => ok({ duration: 1, name: data }),
+    createBufferSource: () => ({ ...node(), start() { played.push(this.buffer.name); }, stop() {} }) };
+  const sandbox = { window: {}, setTimeout, clearTimeout, performance, state: { soundEnabled: true }, getAudioContext: () => ctx,
+    fetch: url => Promise.resolve({ ok: true, arrayBuffer: () => url.match(/(\w+)\.mp3/)[1] }) };
+  vm.createContext(sandbox);
+  vm.runInContext(read('animal-sounds.js'), sandbox);
+  const { call, onSpeech, left } = sandbox.window.AnimalSounds;
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const heard = async (what, expected) => {
+    await wait(230);
+    assert.deepStrictEqual(played.splice(0), expected, what);
+  };
+  call('cow'); onSpeech('stop'); onSpeech('request', { id: 1 }); // the way a tap says a word
+  await heard('The cow talked over the voice', []);
+  onSpeech('end', { id: 0 }); // the sentence before this one
+  await heard('The cow answered the wrong sentence', []);
+  onSpeech('end', { id: 1 });
+  assert(left() > 1000, 'The next scene does not wait for the cow');
+  await heard('The cow never answered', ['cow']);
+  call('dog'); await wait(40); onSpeech('stop');
+  await heard('A stop did not silence the dog', []);
+  onSpeech('request', { id: 2 }); call('dog'); await wait(20); onSpeech('stop'); onSpeech('request', { id: 3 }); onSpeech('end', { id: 3 });
+  await heard('The dog answered a sentence that was not about it', []);
+  sandbox.state.soundEnabled = false; call('cat');
+  await heard('The cat ignored the sound switch', []);
+  sandbox.state.soundEnabled = true; call('giraffe');
+  await heard('The giraffe has no voice', []);
 });
 
 test('Mascots: sentences map to the right feelings & lip-sync timeline', () => {
@@ -951,5 +1008,7 @@ test('Writing: evaluateFreeWriteOffline rejects short/missing-target and passes 
   assert.strictEqual(out.perfect.matchedTargets.length, 2);
 });
 
-console.log(`\nSummary: ${ results.length - failed }/${ results.length } tests passed.`);
-process.exit(failed > 0 ? 1 : 0);
+Promise.all(pending).then(() => {
+  console.log(`\nSummary: ${ results.length - failed }/${ results.length } tests passed.`);
+  process.exit(failed > 0 ? 1 : 0);
+});

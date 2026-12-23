@@ -539,6 +539,7 @@
     if (!sState.waitingForTap) return;
     if (item.id === scene.targetId) {
       btn.classList.add('correct-hit');
+      window.AnimalSounds?.call(btn);
       advanceAfterSuccess(scene, btn);
     } else {
       triggerWrongBounce(btn, `Try again! ${ scene.promptEn }`);
@@ -552,6 +553,7 @@
       sState.classifiedIds.add(item.id);
       const done = sState.classifiedIds.size;
       btn.classList.add('correct-hit');
+      window.AnimalSounds?.call(btn);
       const chkBadge = document.createElement('span');
       chkBadge.className = 'sii-order-badge';
       chkBadge.textContent = '✓';
@@ -577,6 +579,7 @@
     const num = sState.countedIds.size;
 
     btn.classList.add('correct-hit', 'counted');
+    window.AnimalSounds?.call(btn);
     const numBadge = document.createElement('span');
     numBadge.className = 'sii-order-badge';
     numBadge.textContent = String(num);
@@ -600,6 +603,7 @@
     if (item.id === expectedId) {
       sState.seqStep += 1;
       btn.classList.add('correct-hit');
+      window.AnimalSounds?.call(btn);
       const stepBadge = document.createElement('span');
       stepBadge.className = 'sii-order-badge';
       stepBadge.textContent = String(sState.seqStep);
@@ -621,6 +625,7 @@
     if (!sState.waitingForTap) return;
     if (opt.id === scene.targetId) {
       btn.classList.add('correct-hit');
+      window.AnimalSounds?.call(btn);
       advanceAfterSuccess(scene, btn);
     } else {
       triggerWrongBounce(btn, `Hmm, try another answer!`);
