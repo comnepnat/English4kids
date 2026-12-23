@@ -720,6 +720,34 @@ test('PWA Back: prioritizes parent gate, blocks back on eye-break lock', () => {
   assert(pwaSrc.includes('showSwUpdateToast'), 'pwa.js must expose SW update toast logic');
 });
 
+test('Storybook: first ten animal cards have a character and the artwork is complete', () => {
+  const Art = require('../storybook-art.js');
+  const box = { window: { StorybookArt: null } };
+  vm.createContext(box);
+  vm.runInContext(read('storybook.js'), box);
+  const { CARD_CHARACTERS, WHO, characterFor } = box.window.StorybookData;
+  const lesson = vm.runInContext(`TOPICS_DATA.find(t => t.id === 'animals').cards.slice(0, 11).map(c => ({ id: c.id, en: c.en }))`, appSandbox);
+  lesson.slice(0, 10).forEach(card => assert(characterFor(card), `Card ${ card.en } has no character`));
+  assert.strictEqual(characterFor(lesson[10]), '', 'Card 11 must keep its own picture');
+  assert.strictEqual(Object.keys(CARD_CHARACTERS).length, 10);
+
+  const css = read('storybook.css');
+  Art.ids.forEach(id => {
+    const svg = Art.figure(id);
+    assert(WHO[id] && WHO[id].lines.length >= 3, `${ id } needs a personality`);
+    assert(/^<svg [^>]*viewBox="/.test(svg), `${ id } is not an svg`);
+    assert(!/undefined|NaN/.test(svg), `${ id } has a broken shape`);
+    ['sb-mo', 'sb-ey', 'sb-ez', 'sb-pu'].forEach(part => assert(svg.includes(part), `${ id } has no ${ part }`));
+    assert.strictEqual((svg.match(/<g[ >]/g) || []).length, (svg.match(/<\/g>/g) || []).length, `${ id } has unbalanced groups`);
+    assert(Art.face(id).includes('viewBox='), `${ id } has no face`);
+  });
+  Art.icons.forEach(name => assert(Art.icon(name).length > 150 && !/undefined|NaN/.test(Art.icon(name)), `Icon ${ name } is broken`));
+  Object.values(CARD_CHARACTERS).forEach(id => assert(Art.ids.includes(id), `No drawing for ${ id }`));
+  (read('storybook.js').match(/assets\/art\/storybook\/[a-z]+\.webp/g) || []).concat(css.match(/assets\/art\/storybook\/[a-z]+\.webp/g) || [])
+    .forEach(file => assert(exists(file), `${ file } is missing`));
+  assert(css.includes('prefers-reduced-motion'), 'storybook.css must respect reduced motion');
+});
+
 test('Phonics: 9 blend families (+all), 53 blend words, and 50 unique Sight Words', () => {
   const out = vm.runInContext(`
     (function () {

@@ -850,7 +850,7 @@
             utterance.lang = prefs.accent;
           }
           utterance.rate = rate;
-          utterance.pitch = 1.0; // natural pitch (1.1 sounds like a chipmunk)
+          utterance.pitch = (options && options.pitch) || 1.0; // natural pitch for lessons (1.1 sounds like a chipmunk)
           utterance.volume = 1.0;
           liveUtterances.add(utterance);
 

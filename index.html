@@ -18,6 +18,7 @@
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://api.dictionaryapi.dev" crossorigin>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="storybook.css" />
 </head>
 <body>
   <!-- Decorative Floating Clouds & Stars Background -->
@@ -1337,13 +1338,13 @@
 
           <div class="mode-switcher" role="tablist" aria-label="Chế độ học">
             <button class="mode-tab active" id="tab-mode-learn" type="button" role="tab" aria-selected="true">
-              📖 Học Thẻ Từ
+              <span class="bi">📖</span> Học Thẻ Từ
             </button>
             <button class="mode-tab" id="tab-mode-montessori" type="button" role="tab" aria-selected="false">
-              🌿 Học 3 Bước Montessori
+              <span class="bi">🌿</span> Học 3 Bước Montessori
             </button>
             <button class="mode-tab" id="tab-mode-quiz" type="button" role="tab" aria-selected="false">
-              🎯 Thử Thách Nghe
+              <span class="bi">🎯</span> Thử Thách Nghe
             </button>
           </div>
         </div>
@@ -1395,16 +1396,16 @@
 
                 <div class="card-audio-controls" id="card-audio-controls">
                   <button class="btn-speak-primary" id="btn-speak-normal" type="button">
-                    <span class="speaker-wave">🔊</span> Nghe phát âm
+                    <span class="speaker-wave bi">🔊</span> Nghe phát âm
                   </button>
                   <button class="btn-speak-slow" id="btn-speak-slow" type="button" title="Nghe đọc chậm từng âm">
-                    🐢 Đọc chậm
+                    <span class="bi">🐢</span> Đọc chậm
                   </button>
                   <button class="btn-speak-spell" id="btn-speak-spell" type="button" title="Đánh vần từng chữ cái">
-                    🔤 Đánh vần
+                    <span class="bi">🔤</span> Đánh vần
                   </button>
                   <button class="btn-speak-mic-card" id="btn-speak-practice-card" type="button" title="Đọc thử từ này bằng Micro để chấm 1–3 sao">
-                    🎙️ Đọc thử
+                    <span class="bi">🎙️</span> Đọc thử
                   </button>
                 </div>
 
@@ -1462,7 +1463,7 @@
             <!-- Bottom Action Bar under Card -->
             <div class="card-bottom-actions">
               <button class="btn-action-flip" id="btn-toggle-flip" type="button">
-                🔄 Lật thẻ xem nghĩa
+                <span class="bi">🔄</span> Lật thẻ xem nghĩa
               </button>
               <button class="btn-action-mastered" id="btn-mark-learned" type="button">
                 <span id="mark-learned-icon">⭐</span>
@@ -2862,10 +2863,12 @@
 
   <script defer src="vocab-data.js"></script>
   <script defer src="art.js"></script>
+  <script defer src="storybook-art.js"></script>
   <script defer src="profiles.js"></script>
   <script defer src="app.js"></script>
   <script defer src="mascot-actor.js"></script>
   <script defer src="stage-motion.js"></script>
+  <script defer src="storybook.js"></script>
   <script defer src="card-motion.js"></script>
   <script defer src="voice.js"></script>
   <script defer src="speech-coach.js"></script>

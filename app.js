@@ -857,6 +857,7 @@ function openView(viewId) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (viewId === 'view-home' && typeof window.refreshQuestUI === 'function') window.refreshQuestUI();
   if (typeof window.notifyViewChangedForJourney === 'function') window.notifyViewChangedForJourney(viewId);
+  window.StoryLook?.sync();
 }
 
 function openVocabHub(cefrLevel = null) {
@@ -998,6 +999,7 @@ function openTopicDeck(topicId, initialMode = 'learn', startIndex = 0) {
 
 function switchMode(mode) {
   state.activeMode = mode;
+  window.StoryLook?.sync();
   const tabLearn = document.getElementById('tab-mode-learn');
   const tabMontessori = document.getElementById('tab-mode-montessori');
   const tabQuiz = document.getElementById('tab-mode-quiz');
@@ -1101,6 +1103,8 @@ function renderMontessoriPeriod() {
       <span class="mont-step-pill ${ m.period === 3 ? 'active' : m.period > 3 ? 'done' : '' }">3️⃣ Bước 3: Phản xạ (What is this?)</span>
     </div>
   `;
+
+  window.StoryLook?.sync();
 
   if (m.period === 1) {
     box.innerHTML = `
@@ -1506,7 +1510,10 @@ function renderCardDots() {
     btn.className = 'card-dot-btn';
     if (index === state.currentCardIndex) btn.classList.add('active');
     if (state.learnedIds.has(card.id)) btn.classList.add('learned');
-    if (typeof card.numberVal === 'number') {
+    const storyFace = window.StoryLook?.cardFace(card);
+    if (storyFace) {
+      btn.innerHTML = storyFace;
+    } else if (typeof card.numberVal === 'number') {
       btn.textContent = String(card.numberVal);
     } else if (typeof window.renderEmojiArt === 'function') {
       btn.innerHTML = window.renderEmojiArt(card.emoji, card.en, 'sm');
@@ -1528,7 +1535,7 @@ function renderCardDots() {
 }
 
 /** Card picture that moves in its own way (see card-motion.js) */
-function buildLivelyArtHTML(card, html = buildCardIllustrationHTML(card)) {
+function buildLivelyArtHTML(card, html = window.StoryLook?.cardArt(card) || buildCardIllustrationHTML(card)) {
   return window.CardLife ? window.CardLife.art(card, html) : html;
 }
 
@@ -1590,7 +1597,7 @@ function updateCardMicButtonsUI() {
     const spoken = state.spokenIds && state.spokenIds.has(card.id);
     wordBtn.classList.remove('is-listening');
     wordBtn.classList.toggle('is-spoken', !!spoken);
-    wordBtn.innerHTML = spoken ? '🎙️ Đọc lại ⭐' : '🎙️ Đọc thử';
+    wordBtn.innerHTML = `<span class="bi">🎙️</span> ${ spoken ? 'Đọc lại ⭐' : 'Đọc thử' }`;
   }
   const sentBtn = document.getElementById('btn-speak-practice-sentence');
   if (sentBtn && !sentActive) {
@@ -1652,7 +1659,7 @@ function startFlashcardMicPractice(targetText, isSentence, feedbackId, btnId) {
       if (btn) {
         const active = st === 'listening';
         btn.classList.toggle('is-listening', active);
-        if (active) btn.innerHTML = '🔴 Đang nghe... (Bấm chấm)';
+        if (active) btn.innerHTML = '<span class="bi">🔴</span> Đang nghe... (Bấm chấm)';
       }
       if (st !== 'listening') updateCardMicButtonsUI();
       window.CardLife?.listening(st === 'listening');
@@ -1728,6 +1735,7 @@ function renderCurrentFlashcard(autoSpeak = false) {
   const topic = getCurrentTopic();
   const card = topic.cards[state.currentCardIndex];
   if (!card) return;
+  window.StoryLook?.sync();
 
   const fbFront = document.getElementById('card-mic-feedback');
   if (fbFront) {
@@ -1776,7 +1784,10 @@ function renderCurrentFlashcard(autoSpeak = false) {
 
   // Back side elements
   const backMini = document.getElementById('back-mini-illustration');
-  if (typeof window.renderCardArtHTML === 'function') {
+  const storyMini = window.StoryLook?.cardArt(card);
+  if (storyMini) {
+    backMini.innerHTML = buildLivelyArtHTML(card, storyMini);
+  } else if (typeof window.renderCardArtHTML === 'function') {
     backMini.innerHTML = buildLivelyArtHTML(card, window.renderCardArtHTML(card, 'compact'));
   } else {
     backMini.textContent = typeof card.numberVal === 'number' ? card.countIcon : card.emoji;

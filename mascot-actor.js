@@ -595,10 +595,7 @@
       if (el.tail) el.tail.style.transform = `rotate(${ (Math.sin(this.armPhase * Math.PI) * (3 + c.bob * 180)).toFixed(2) }deg)`;
     }
 
-    destroy() {
-      actors.delete(this);
-      if (observer) observer.unobserve(this.root);
-    }
+    destroy() { forget(this); }
   }
 
   /* ------------------------------------------------------------------
@@ -617,6 +614,11 @@
   let rafId = 0;
   let lastFrame = 0;
 
+  function forget(actor) {
+    actors.delete(actor);
+    if (observer) observer.unobserve(actor.root);
+  }
+
   function tick(now) {
     rafId = 0;
     const dt = Math.min(0.06, Math.max(0.001, (now - lastFrame) / 1000));
@@ -624,7 +626,7 @@
     const said = advanceSpeech(now);
     let anyVisible = false;
     actors.forEach(actor => {
-      if (!actor.root.isConnected) { actor.destroy(); return; }
+      if (!actor.root.isConnected) { forget(actor); return; }
       if (!actor.visible) return;
       anyVisible = true;
       actor.frame(now, dt, said);
@@ -653,6 +655,17 @@
     }
     if (mood) actor.setBase(mood);
     return actor;
+  };
+
+  /**
+   * Let a character drawn elsewhere (storybook.js) share this loop and its speech timing.
+   * It needs: root, visible, lockUntil, part, applyEmotion(), settle() and frame(now, dt, said).
+   */
+  window.addMascotActor = function (actor) {
+    actor.root.__mascotActor = actor;
+    actors.add(actor);
+    if (observer) observer.observe(actor.root);
+    wake();
   };
 
   /** Call `fn(word, { index, line, ms })` as each English word is spoken; `ms` is how long it lasts. */

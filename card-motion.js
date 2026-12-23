@@ -116,8 +116,11 @@
     if (ms) setTimeout(() => el.classList.remove(cls), ms);
   }
 
+  const hasStoryArt = card => !!(window.StoryLook && window.StoryLook.characterFor(card));
+
   /** Wrap a card picture so it idles in its own way and can jump. */
   function art(card, html) {
+    if (html.includes('class="sb-ch')) return `<span class="card-art">${ html }</span>`; // moves by itself
     const kind = typeof card.numberVal === 'number' ? ' is-number' : '';
     return `<span class="card-art${ kind }"><span class="stage-idle idle-${ motionOf(card) }">${ html }</span></span>`;
   }
@@ -129,16 +132,21 @@
   let actor = null;
   let hostId = 'leo';
   let restMood = 'happy';
+  let storyHost = false; // the mascot is drawn in the storybook style (storybook.js)
 
   function seat(slot, mood) {
     if (!slot || typeof window.mountMascotActor !== 'function') return;
+    if (buddyEl && buddyEl.classList.contains('is-story') !== storyHost) {
+      buddyEl.remove();
+      buddyEl = null;
+    }
     if (!buddyEl) {
       buddyEl = document.createElement('div');
-      buddyEl.className = 'card-buddy';
+      buddyEl.className = `card-buddy${ storyHost ? ' is-story' : '' }`;
       buddyEl.setAttribute('aria-hidden', 'true');
     }
     if (buddyEl.parentNode !== slot) slot.appendChild(buddyEl);
-    actor = window.mountMascotActor(buddyEl, hostId);
+    actor = storyHost ? window.StoryLook.mountActor(buddyEl, hostId) : window.mountMascotActor(buddyEl, hostId);
     if (mood) rest(mood);
   }
 
@@ -178,6 +186,7 @@
     shown = card;
     const lesson = Math.floor(index / 10);
     hostId = hostFor(topic.cards.slice(lesson * 10, lesson * 10 + 10), lesson);
+    storyHost = hasStoryArt(card);
     $('card-stage').style.setProperty('--card-art-bg', card.artBg || '#FFF5D6');
     if (window.StageMotion) window.StageMotion.setTheme($('card-ambient'), themeByTopic.get(topic.id) || 'future', 0.6);
     seat($(flipped ? 'card-buddy-back' : 'card-buddy-front'));
@@ -246,6 +255,7 @@
   function join(container, mood, cards = []) {
     if (!container) return;
     hostId = hostFor(cards);
+    storyHost = document.body.classList.contains('sb-look') && cards.length > 0 && cards.every(hasStoryArt);
     let slot = container.querySelector(':scope > .card-buddy-slot');
     if (!slot) {
       slot = document.createElement('div');
@@ -287,6 +297,8 @@
 
   function jump(el) {
     const pic = el.matches('.card-art') ? el : el.querySelector('.card-art') || el;
+    const character = pic.querySelector('.sb-ch');
+    if (character) { window.StoryLook.act(character); return; }
     replay(pic, 'is-named', 1000);
   }
 
