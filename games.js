@@ -801,10 +801,10 @@
       btn.style.setProperty('--basket-color', b.color);
       btn.style.setProperty('--basket-bg', b.bg);
 
-      const miniChips = b.sorted.slice(-4).map(c => `<span class="basket-mini-chip">${ c.emoji } ${ c.en }</span>`).join('');
+      const miniChips = b.sorted.slice(-4).map(c => `<span class="basket-mini-chip">${ cardPicHTML(c) } ${ c.en }</span>`).join('');
       btn.innerHTML = `
         <div class="basket-top">
-          <span class="basket-icon">🧺 ${ b.icon }</span>
+          <span class="basket-icon">${ window.StoryLook?.topicIcon?.(b.id) || `🧺 ${ b.icon }` }</span>
           <span class="basket-count">${ b.sorted.length } thẻ</span>
         </div>
         <div class="basket-title">${ b.titleVi }</div>
@@ -1116,7 +1116,7 @@
       btn.className = 'sent-option-btn';
       btn.dataset.cardId = opt.id;
       btn.innerHTML = `
-        <span class="sent-opt-emoji">${ opt.emoji }</span>
+        <span class="sent-opt-emoji">${ cardPicHTML(opt) }</span>
         <div class="sent-opt-texts">
           <strong>${ opt.en }</strong>
           <small>${ opt.vi }</small>

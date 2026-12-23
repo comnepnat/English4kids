@@ -778,6 +778,7 @@ test('Storybook: every card of a drawn topic has a character and the artwork is 
     assert(animal && animal.topic ? /^#/.test(animal.tint) && /^#/.test(animal.word) : css.includes(`\n[data-ch="${ id }"] { --sb-tint: `), `${ id } has no card colours`);
     assert(/^<svg [^>]*viewBox="/.test(svg), `${ id } is not an svg`);
     assert(!/undefined|NaN/.test(svg), `${ id } has a broken shape`);
+    (svg.match(/ d="[^"]*"/g) || []).forEach(d => assert(/^ d="\s*M/i.test(d), `${ id } has a line that is not drawn: ${ d.slice(0, 40) }`));
     ['sb-mo', 'sb-ey', 'sb-ez', 'sb-pu'].forEach(part => assert(svg.includes(part), `${ id } has no ${ part }`));
     assert.strictEqual((svg.match(/<g[ >]/g) || []).length, (svg.match(/<\/g>/g) || []).length, `${ id } has unbalanced groups`);
     assert(Art.face(id).includes('viewBox='), `${ id } has no face`);
@@ -787,6 +788,17 @@ test('Storybook: every card of a drawn topic has a character and the artwork is 
   (read('storybook.js').match(/assets\/art\/storybook\/[a-z]+\.webp/g) || []).concat(css.match(/assets\/art\/storybook\/[a-z]+\.webp/g) || [])
     .forEach(file => assert(exists(file), `${ file } is missing`));
   assert(css.includes('prefers-reduced-motion'), 'storybook.css must respect reduced motion');
+});
+
+test('Games: every game tile has a cover', () => {
+  global.window = { StorybookArt: require('../storybook-art.js') };
+  require('../storybook-scenes.js');
+  const { cover, covers, worn } = global.window.StorybookArt;
+  delete global.window;
+  const tiles = [...read('index.html').matchAll(/class="game-tile"[^>]*data-(?:board)?game="(\w+)"/g)].map(m => m[1]);
+  assert.deepStrictEqual([...covers].sort(), tiles.sort());
+  covers.forEach(name => assert(cover(name).startsWith('<svg') && !/undefined|NaN/.test(cover(name)), `Cover ${ name } is broken`));
+  assert(worn('acc_cape').startsWith('<svg') && worn('acc_bow') === '');
 });
 
 test('Signs: every topic and every emoji of the pages, stories and lessons has a drawing', () => {

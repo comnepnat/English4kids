@@ -694,8 +694,30 @@
     if (!onHome) hideBubble();
   }
 
+  /* ------------------------------------------------------------------
+     A small picture of a word, anywhere in the app
+     ------------------------------------------------------------------ */
+  /** The still character of a card. Its topic may still be on the way: then the frame is filled when it arrives. */
+  function picture(card) {
+    const id = characterFor(card);
+    if (id) return `<span class="sb-pic" data-ch="${ id }">${ figure(id, { still: true }) }</span>`;
+    const topicId = topicOf(card);
+    if (!TOPIC_FILES.includes(topicId)) return '';
+    const sign = Art.sign ? Art.sign(card.emoji) : '';
+    Promise.resolve(download(topicId)).then(() => {
+      document.querySelectorAll(`.sb-pic.is-waiting[data-card="${ card.id }"]`).forEach(frame => {
+        const drawn = characterFor(card);
+        frame.classList.remove('is-waiting');
+        if (drawn) frame.dataset.ch = drawn;
+        frame.innerHTML = drawn ? figure(drawn, { still: true }) : sign || `<span class="pic-emoji">${ card.emoji }</span>`; // no connection
+      });
+    });
+    return `<span class="sb-pic is-waiting" data-card="${ card.id }"></span>`;
+  }
+
   window.StoryLook = {
     characterFor,
+    picture,
     fetchArt,
     sync,
     mountActor,

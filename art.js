@@ -1003,6 +1003,10 @@
   window.renderCardArtHTML = function (card, mode = 'card') {
     if (!card) return '';
 
+    // 0. The storybook character of the word
+    const drawn = window.StoryLook?.picture?.(card);
+    if (drawn) return drawn;
+
     // 1. Glossy Montessori Color Tablet
     if (card.colorHex) {
       if (mode === 'compact') {
@@ -1117,32 +1121,14 @@
       }
     });
 
-    // 3. 6 Mini-Game Tiles -> Hand-Painted Storybook Backdrop + 3D Game Cluster
-    const gameSceneMap = {
-      'game-tile-memory':      { bg: 'assets/art/painted_hub_vocab.webp',      main: 'assets/art/game_cards.webp',  left: 'assets/art/painted_leo.webp',  right: 'assets/art/hub_star.webp' },
-      'game-tile-match':       { bg: 'assets/art/painted_bg_zoo.webp',         main: 'assets/art/game_link.webp',   left: 'assets/art/word_apple.webp',   right: 'assets/art/word_cat.webp' },
-      'game-tile-balloon':     { bg: 'assets/art/painted_hub_games.webp',      main: 'assets/art/hub_balloon.webp', left: 'assets/art/hub_star.webp',     right: 'assets/art/hub_sparkles.webp' },
-      'game-tile-sorting':     { bg: 'assets/art/painted_bg_montessori.webp',  main: 'assets/art/game_basket.webp', left: 'assets/art/word_apple.webp',   right: 'assets/art/hub_teddy.webp' },
-      'game-tile-wordbuilder': { bg: 'assets/art/painted_hub_phonics.webp',    main: 'assets/art/hub_abc.webp',     left: 'assets/art/painted_lulu.webp', right: 'assets/art/hub_star.webp' },
-      'game-tile-sentence':    { bg: 'assets/art/painted_hub_stories.webp',    main: 'assets/art/game_chat.webp',   left: 'assets/art/painted_mimi.webp', right: 'assets/art/hub_sparkles.webp' }
-    };
-    Object.entries(gameSceneMap).forEach(([id, s]) => {
-      const tile = document.getElementById(id);
-      const iconBox = tile && tile.querySelector('.game-tile-icon');
-      if (tile && iconBox) {
-        tile.classList.add('is-scenic-game');
-        iconBox.classList.add('is-3d-game-icon', 'is-scenic-banner');
-        iconBox.innerHTML = `
-          <div class="hub-scenic-banner is-game-painted">
-            <img class="hub-painted-img is-soft-game-bg" src="${ s.bg }" alt="" loading="lazy" decoding="async" draggable="false" aria-hidden="true" />
-            <div class="hub-3d-cluster" aria-hidden="true">
-              <img class="hub-3d-side is-left" src="${ s.left }" alt="" loading="lazy" decoding="async" draggable="false" />
-              <img class="hub-3d-main" src="${ s.main }" alt="" loading="lazy" decoding="async" draggable="false" />
-              <img class="hub-3d-side is-right" src="${ s.right }" alt="" loading="lazy" decoding="async" draggable="false" />
-              <span class="hub-3d-shadow"></span>
-            </div>
-          </div>`;
-      }
+    // 3. Game tiles -> a small drawn scene for each game
+    document.querySelectorAll('#games-grid .game-tile').forEach(tile => {
+      const cover = window.StorybookArt?.cover?.(tile.dataset.game || tile.dataset.boardgame);
+      const iconBox = tile.querySelector('.game-tile-icon');
+      if (!cover || !iconBox) return;
+      tile.classList.add('is-scenic-game');
+      iconBox.classList.add('is-scenic-banner');
+      iconBox.innerHTML = cover;
     });
 
     // 4. Progress Metric Icons -> Crisp Local 3D Icons
