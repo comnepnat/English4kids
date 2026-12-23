@@ -554,6 +554,9 @@
     document.querySelectorAll('#progress-overview-card .m-icon').forEach((box, i) => {
       box.innerHTML = Art.icon(['cards', 'memory', 'medal', 'film'][i]);
     });
+    document.querySelectorAll('[data-face]').forEach(box => { box.innerHTML = Art.face(box.dataset.face); });
+    const tired = $('eye-break-leo');
+    if (tired) mountActor(tired, 'leo', 'wave', false);
     const badge = document.querySelector('#btn-home-logo .mascot-badge');
     if (badge && !badge.querySelector('.sb-badge')) badge.insertAdjacentHTML('beforeend', `<span class="sb-badge">${ Art.face('leo') }</span>`);
   }
@@ -625,7 +628,7 @@
     root.querySelectorAll('img').forEach(img => {
       const hit = HOST_IN_SRC.exec(img.getAttribute('src') || '');
       // Book covers keep their own illustrations
-      if (!hit || img.closest('.home-books-grid, .home-dashboard-grid > .home-world-stage-bg, .meadow-friends-strip')) return;
+      if (!hit || img.closest('.home-books-grid')) return;
       const face = document.createElement('span');
       face.className = 'sb-face';
       face.innerHTML = Art.face(hit[1]);

@@ -1450,9 +1450,7 @@
         }
       }
       const mascotWrap = $('book-done-mascot');
-      if (mascotWrap && typeof window.renderMascotSvg === 'function') {
-        mascotWrap.innerHTML = window.renderMascotSvg(currentBook.coverChar || 'leo', 'celebrate', false);
-      }
+      if (mascotWrap) window.StoryLook.mountActor(mascotWrap, window.StorybookArt.castOf('', (currentBook.coverActors || [])[0]?.who || currentBook.coverChar) || 'leo', 'celebrate');
     }
 
     renderHomeBooksShelf();

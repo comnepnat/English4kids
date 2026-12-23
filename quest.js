@@ -520,7 +520,7 @@
 
     stage.innerHTML = `
       <div class="quest-card quest-finish">
-        <div class="quest-finish-leo">${ typeof window.renderMascotSvg === 'function' ? window.renderMascotSvg('leo', 'celebrate', false) : '🦁' }</div>
+        <div class="quest-finish-leo"></div>
         <h3>${ isCheck ? '🎉 Kiểm tra xong rồi!' : '🎉 Hoàn thành nhiệm vụ!' }</h3>
         <p class="quest-finish-stats">⭐ +${ session.stars } sao • ✅ ${ session.correct } câu đúng • 🧠 ${ session.practiced.size } từ</p>
         ${ grewFlower ? `<div class="quest-finish-garden"><span>Khu vườn của Leo có thêm một bông hoa!</span>${ gardenHtml() }</div>` : '' }
@@ -534,6 +534,7 @@
         </div>
       </div>`;
 
+    window.StoryLook.mountActor(stage.querySelector('.quest-finish-leo'), 'leo', 'celebrate');
     $('quest-progress-fill').style.width = '100%';
     $('quest-progress-runner').style.left = '100%';
     $('quest-stars').textContent = String(session.stars);

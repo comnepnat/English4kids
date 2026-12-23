@@ -496,6 +496,108 @@ body.sb-field::after {
   .sb-look .book-illustration-stage { min-height: 0; height: 100%; aspect-ratio: auto; border-radius: 22px; }
 }
 
+/* ------------------------------------------------------------------
+   Films: the host tells, friends and things stand on the same ground
+   ------------------------------------------------------------------ */
+.sb-look .story-stage { height: clamp(330px, 56vh, 480px); border: 0; box-shadow: none; }
+.sb-look .story-props-layer { container-type: size; }
+.sb-look .story-stage .story-leo-actor.is-svg-actor { left: 1.5%; bottom: 10px; z-index: 2; }
+.sb-look .story-stage .story-leo-actor.is-svg-actor .leo-actor-emoji { width: auto; height: clamp(170px, 30vh, 250px); aspect-ratio: 5 / 6; }
+.sb-look .story-stage.is-scene-story .story-leo-actor.is-svg-actor .leo-actor-emoji { width: auto; height: clamp(215px, 40vh, 335px); }
+.sb-look .leo-actor-emoji :is(.sb-ch, svg) { width: 100%; height: 100%; }
+.sb-look .story-stage .story-leo-actor .leo-name-tag { display: none; }
+
+.sb-look .stage-prop {
+  --box: min(var(--size) * 7.6cqh, var(--size) * 6.4cqw);
+  left: calc(34% + (var(--x) - 12) * 0.74%);
+  top: calc(82% - var(--box) / 2 - (66 - var(--y)) * 0.35%);
+  width: var(--box);
+  height: var(--box);
+  filter: none;
+}
+.sb-look .stage-prop.is-aloft { top: calc(var(--y) * 1%); }
+.sb-look :is(.stage-prop, .stage-interactive-item) .stage-idle { width: 100%; height: 100%; }
+.sb-look .stage-idle.is-alive { animation: none; }
+.sb-look .stage-prop-art { width: 100%; height: 100%; }
+.sb-look :is(.stage-prop-art, .sii-art-wrap) svg { filter: none; }
+
+/* Answers stand on the stage with their name under them, no cards */
+.sb-look .stage-interactive-item {
+  --box: min(36cqh, 62cqw / var(--count));
+  left: calc(28% + (var(--x) - 18) * 0.92%);
+  top: calc((var(--y) + 1) * 1%);
+  width: var(--box);
+  padding: 0;
+  gap: 4px;
+  border: 0;
+  border-radius: 26px;
+  background: none;
+  box-shadow: none;
+}
+.sb-look .stage-interactive-item .stage-idle { height: var(--box); }
+.sb-look .sii-art-wrap { width: 100%; height: 100%; }
+.sb-look .sii-art-wrap:not(:has([data-actor])) { padding: 15%; border-radius: 50%; background: rgba(255, 255, 255, 0.94); box-shadow: 0 4px 14px rgba(35, 43, 94, 0.14); } /* things on a plate, friends on their own feet */
+.sb-look .sii-swatch { width: 100%; height: 100%; padding: 17%; border: 5px solid #FFFFFF; box-shadow: none; }
+.sb-look .sii-swatch svg { width: 100%; height: 100%; }
+.sb-look .sii-label { width: max-content; min-width: min-content; max-width: calc(100% + 22px); padding: 3px 14px; border-radius: 18px; background: #FFFFFF; color: var(--sb-navy); line-height: 1.15; text-align: center; white-space: normal; box-shadow: var(--sb-shadow); }
+.sb-look .stage-interactive-item:hover { background: none; }
+.sb-look .stage-interactive-item.correct-hit { background: none; box-shadow: none; }
+.sb-look .stage-interactive-item.correct-hit .sii-label { background: var(--sb-green); color: #FFFFFF; }
+.sb-look .stage-interactive-item.wrong-hit { background: none; }
+.sb-look .stage-interactive-item.wrong-hit .sii-label { background: #FFE1DC; color: #B3261E; }
+.sb-look .stage-interactive-item .sii-order-badge { top: 0; right: 0; }
+
+/* A friend cheers when a mission or a book is finished, and says when it is time to rest */
+.sb-look :is(.quest-finish-leo, .book-done-mascot, .eye-break-leo) { display: block; width: auto; height: 176px; aspect-ratio: 5 / 6; margin: 0 auto 8px; filter: none; }
+.sb-look :is(.quest-finish-leo, .book-done-mascot, .eye-break-leo) :is(.sb-ch, svg) { width: 100%; height: 100%; max-width: none; max-height: none; }
+
+/* The list of films: every card is a small poster */
+.sb-look .stories-home-grid { grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); }
+.sb-look .story-ep-card { flex-direction: column; align-items: stretch; gap: 10px; padding: 10px 10px 14px; }
+.sb-look .ep-thumb.has-scene-art { width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; border-radius: 18px; box-shadow: none; }
+.sb-look .ep-thumb-bg { opacity: 1; }
+.sb-look .ep-host-mini { left: 21%; bottom: 3%; width: auto; height: 86%; aspect-ratio: 5 / 6; filter: none; }
+.sb-look .ep-host-mini :is(.sb-ch, svg) { width: 100%; height: 100%; }
+.sb-look .ep-thumb.has-scene-art .ep-num-badge { top: 8px; left: 8px; padding: 2px 9px; background: var(--sb-navy); }
+.sb-look .ep-thumb.has-scene-art .ep-emoji { position: absolute; right: 9%; top: 9%; width: auto; height: 50%; aspect-ratio: 1; margin: 0; padding: 3%; box-shadow: none; background: rgba(255, 255, 255, 0.94); }
+.sb-look .ep-thumb.has-scene-art .ep-play-circle { right: 8px; bottom: 8px; width: 34px; height: 34px; }
+.sb-look .ep-meta { padding: 0 4px; }
+.sb-look .eye-break-body h2 { color: #FFE9A8; }
+
+@media (max-width: 640px) {
+  .sb-look .story-stage { height: 400px; }
+  .sb-look .story-stage.is-scene-dialogue { height: 470px; }
+  .sb-look .story-stage .story-leo-actor.is-svg-actor .leo-actor-emoji { height: 138px; }
+  .sb-look .story-checkpoint-badge { top: 8px; width: max-content; max-width: 94%; padding: 5px 14px; border-width: 2px; font-size: 0.8rem; line-height: 1.25; white-space: normal; text-align: center; }
+  .sb-look .story-stage.is-scene-story .story-leo-actor.is-svg-actor .leo-actor-emoji { height: 205px; }
+  .sb-look .stage-prop { --box: min(var(--size) * 7cqh, var(--size) * 7cqw); left: min(48% + (var(--x) - 12) * 0.57%, 100% - var(--box) * 0.46); }
+  .sb-look .stage-interactive-item { --box: min(30cqh, 84cqw / min(var(--count), 4)); left: calc(var(--x) * 1%); top: calc(var(--y) * 0.8%); }
+  .sb-look .stage-interactive-item:not(.is-count-item):nth-child(odd) { margin-top: 30px; } /* a zigzag, so long names have room */
+  .sb-look .sii-label { max-width: calc(100% + 6px); padding: 3px 8px; border-radius: 14px; font-size: 0.78rem; line-height: 1.1; }
+  .sb-look .story-player-shell { padding: 8px; }
+  .sb-look .stories-home-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sb-look .story-ep-card { justify-content: flex-start; padding: 7px 7px 12px; }
+  .sb-look .ep-thumb.has-scene-art { aspect-ratio: 4 / 3; }
+  .sb-look .ep-host-mini { left: 8%; height: 74%; }
+  .sb-look .ep-thumb.has-scene-art .ep-emoji { right: 6%; height: 40%; }
+  .sb-look .ep-title-row { flex-direction: column-reverse; align-items: flex-start; gap: 4px; }
+  .sb-look .ep-foot-row .ep-host-tag { display: none; }
+  .sb-look .story-stage.is-scene-story .story-leo-actor.is-svg-actor { z-index: 4; }
+}
+
+/* A phone held sideways: the stage fills the screen, so everything fits in its 330px */
+@media (min-width: 641px) and (max-height: 520px) {
+  .sb-look .story-checkpoint-badge { top: 8px; padding: 4px 16px; border-width: 2px; font-size: 0.86rem; }
+  .sb-look .stage-interactive-item { --box: min(31cqh, 62cqw / var(--count)); top: calc(17% + var(--y) * 0.5%); }
+  .sb-look .sii-label { padding: 2px 12px; font-size: 0.9rem; line-height: 1.2; }
+  .sb-look .story-stage .story-speech-bubble { bottom: 10px; max-width: min(520px, 72%); padding: 7px 14px; font-size: 0.86rem; line-height: 1.25; }
+  .sb-look .story-stage.is-scene-story .story-speech-bubble { max-width: calc(100% - 216px); }
+  .sb-look .stage-dialogue-stack { top: 48px; gap: 8px; }
+  .sb-look .stage-dialogue-btn { padding: 5px 14px; }
+  .sb-look .sdb-texts strong { font-size: 0.92rem; }
+  .sb-look .sdb-texts small { font-size: 0.75rem; line-height: 1.25; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   [class^="pl-"] { animation: none !important; }
 }
