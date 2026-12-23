@@ -738,13 +738,21 @@ test('Syllables: every word is cut where its transcription is, every phrase betw
 });
 
 // Topics whose 50 cards are drawn as storybook characters
-const DRAWN_TOPICS = ['animals', 'fruits_veggies', 'family_people', 'body_health', 'colors_shapes', 'numbers_time', 'school'];
+const TOPIC_FILES = eval(/const TOPIC_FILES = (\[[^\]]*\]);/.exec(read('storybook.js'))[1]); // these have a file of their own
+const DRAWN_TOPICS = ['animals', 'fruits_veggies', 'family_people', 'body_health', 'colors_shapes', 'numbers_time', 'school', 'pre_a1_everyday', ...TOPIC_FILES];
 
 test('Storybook: every card of a drawn topic has a character and the artwork is complete', () => {
   const Art = require('../storybook-animals.js'); // adds its animals to storybook-art.js
   require('../storybook-fruits.js');
   require('../storybook-people.js');
-  require('../storybook-school.js');
+  require('../storybook-kit.js'); // brings everything up to storybook-everyday.js
+  global.window = { StorybookArt: Art };
+  TOPIC_FILES.forEach(id => require(`../storybook/${ id }.js`));
+  delete global.window;
+  const inWorker = eval(/const TOPIC_ART = (\[[^\]]*\])/.exec(read('sw.js'))[1]);
+  const onDisk = fs.readdirSync(path.join(ROOT, 'storybook')).map(file => file.replace('.js', ''));
+  assert.deepStrictEqual([...inWorker].sort(), [...TOPIC_FILES].sort(), 'sw.js must store the artwork of every topic');
+  assert.deepStrictEqual(onDisk.sort(), [...TOPIC_FILES].sort(), 'storybook/ and TOPIC_FILES must list the same topics');
   const box = { window: { StorybookArt: Art } };
   vm.createContext(box);
   vm.runInContext(read('storybook.js'), box);
@@ -755,7 +763,7 @@ test('Storybook: every card of a drawn topic has a character and the artwork is 
   assert.strictEqual(new Set(deck.map(characterFor)).size, deck.length, 'Two cards share one character');
   assert.strictEqual(Object.keys(CARD_CHARACTERS).length, deck.length, 'A character points to a card that does not exist');
   const others = vm.runInContext(`TOPICS_DATA.filter(t => !${ JSON.stringify(DRAWN_TOPICS) }.includes(t.id)).flatMap(t => t.cards.map(c => ({ id: c.id })))`, appSandbox);
-  assert(others.length > 1000 && others.every(card => !characterFor(card)), 'Other topics keep their own pictures');
+  assert(others.every(card => !characterFor(card)), 'Other topics keep their own pictures');
 
   const css = read('storybook.css');
   Art.ids.forEach(id => {
@@ -766,7 +774,7 @@ test('Storybook: every card of a drawn topic has a character and the artwork is 
       assert(!animal.act.steps || animal.act.ms > 0, `${ id } moves without a duration`);
       assert(animal.quirk && Object.keys(animal.quirk).length, `${ id } needs a habit`);
     } else assert(WHO[id] && WHO[id].lines.length >= 3, `${ id } needs a personality`);
-    assert(css.includes(`\n[data-ch="${ id }"] { --sb-tint: `), `${ id } has no card colours`);
+    assert(animal && animal.topic ? /^#/.test(animal.tint) && /^#/.test(animal.word) : css.includes(`\n[data-ch="${ id }"] { --sb-tint: `), `${ id } has no card colours`);
     assert(/^<svg [^>]*viewBox="/.test(svg), `${ id } is not an svg`);
     assert(!/undefined|NaN/.test(svg), `${ id } has a broken shape`);
     ['sb-mo', 'sb-ey', 'sb-ez', 'sb-pu'].forEach(part => assert(svg.includes(part), `${ id } has no ${ part }`));

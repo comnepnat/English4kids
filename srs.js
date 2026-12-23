@@ -431,7 +431,15 @@
 
     // Sync settings selects
     const limitSel = $('srs-daily-limit');
-    if (limitSel) limitSel.value = String(srs.stats.dailyNewLimit);
+    if (limitSel) {
+      const limit = String(srs.stats.dailyNewLimit);
+      // The limit that comes with the child's age may not be in the list yet
+      if (![...limitSel.options].some(o => o.value === limit)) {
+        const next = [...limitSel.options].find(o => Number(o.value) > Number(limit)) || null;
+        limitSel.insertBefore(new Option(`${ limit } từ / ngày`, limit), next);
+      }
+      limitSel.value = limit;
+    }
 
     document.querySelectorAll('#srs-direction-bar [data-dir]').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.dir === srsSession.direction);
@@ -617,14 +625,30 @@
     window.CardLife?.expect(secret ? null : card, box.querySelector('.card-illustration-box'));
   }
 
+  /** Pictures are downloaded per topic: waits for the one of this card and asks for the next ones in advance. */
   function renderSrsStudyCard() {
     const item = srsSession.currentItem;
     if (!item) return;
-    const card = window.getVocabCardById(item.cardId);
+    const cardOf = one => window.getVocabCardById(one.cardId);
+    const card = cardOf(item);
     if (!card) {
       nextSrsCard();
       return;
     }
+    const shell = document.querySelector('#srs-study .srs-card-shell');
+    const wait = window.StoryLook?.fetchArt?.([card]);
+    shell?.classList.toggle('is-waiting-art', !!wait);
+    if (wait) {
+      wait.then(() => {
+        if (srsSession.currentItem !== item) return;
+        shell?.classList.remove('is-waiting-art');
+        drawSrsStudyCard(item, card);
+      });
+    } else drawSrsStudyCard(item, card);
+    window.StoryLook?.fetchArt?.(srsSession.queue.slice(0, 5).map(cardOf).filter(Boolean));
+  }
+
+  function drawSrsStudyCard(item, card) {
 
     const rec = getCardRecord(card.id);
     updateSessionCountersUI();

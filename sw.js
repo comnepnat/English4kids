@@ -3,14 +3,27 @@
  *
  * - App code (HTML/JS/CSS): network first, so a new version on GitHub Pages shows up
  *   right away; the cached copy is used only when offline.
+ * - Artwork per topic (storybook/*.js): cache first; every version has its own copy.
  * - Images, fonts and word-audio MP3s: cache first, so each picture or sound is
  *   downloaded once and then appears instantly.
  */
-const VERSION = 'e4k-v35';
+const VERSION = 'e4k-v37';
 const SHELL_CACHE = `${ VERSION }-shell`;
 const MEDIA_CACHE = `${ VERSION }-media`;
 const MAX_MEDIA_ENTRIES = 1500;
 let mediaPutCount = 0;
+
+// Artwork of one topic each, see TOPIC_FILES in storybook.js
+const TOPIC_ART = [
+  'pre_a1_montessori_sensory', 'pre_a1_practical_life', 'food_drinks', 'clothes', 'home', 'toys_play',
+  'vehicles', 'nature_weather', 'actions_daily', 'a1_sports_music', 'a1_nature_botany', 'a1_crafts_diy',
+  'sea_bugs', 'places', 'actions_play', 'feelings', 'opposites', 'space_magic', 'a2_shopping_cooking',
+  'a2_jobs_city', 'a2_math_geometry', 'a2_geography_continents', 'b1_science_tech', 'b1_environment',
+  'b1_lifestyle_travel', 'b1_communication', 'b1_media_arts', 'b1_health_medicine', 'b1_work_finance',
+  'b1_history_culture', 'b1_ecology_biology', 'b1_inventors_engineering', 'b2_critical_thinking',
+  'b2_society_community', 'b2_future_innovation', 'b2_academic_debate', 'b2_psychology_mind',
+  'b2_economics_law', 'b2_earth_cosmos', 'b2_academic_verbs', 'b2_literature_rhetoric', 'b2_global_leadership'
+].map(topic => `storybook/${ topic }.js`);
 
 const SHELL_FILES = [
   './',
@@ -30,6 +43,8 @@ const SHELL_FILES = [
   'storybook-shapes.js',
   'storybook-numbers.js',
   'storybook-school.js',
+  'storybook-everyday.js',
+  'storybook-kit.js',
   'storybook.js',
   'card-motion.js',
   'voice.js',
@@ -61,7 +76,8 @@ const SHELL_FILES = [
   'pwa.js',
   'manifest.json',
   'assets/icons/icon-192.png',
-  'assets/icons/icon-512.png'
+  'assets/icons/icon-512.png',
+  ...TOPIC_ART
 ];
 
 self.addEventListener('install', event => {
@@ -96,14 +112,15 @@ async function trimCache(cacheName, maxEntries) {
   }
 }
 
-async function cacheFirst(request) {
-  const cache = await caches.open(MEDIA_CACHE);
+async function cacheFirst(request, cacheName = MEDIA_CACHE) {
+  const cache = await caches.open(cacheName);
   const cached = await cache.match(request);
   if (cached) return cached;
   const response = await fetch(request);
   // Opaque (cross-origin, no-cors) responses are fine to cache for images and audio.
   if (response && (response.ok || response.type === 'opaque')) {
     cache.put(request, response.clone()).then(() => {
+      if (cacheName !== MEDIA_CACHE) return;
       mediaPutCount += 1;
       if (mediaPutCount % 40 === 0) return trimCache(MEDIA_CACHE, MAX_MEDIA_ENTRIES);
     });
@@ -136,6 +153,11 @@ self.addEventListener('fetch', event => {
 
   if (isMediaRequest(url, request)) {
     event.respondWith(cacheFirst(request));
+    return;
+  }
+  // The artwork of a topic belongs to this version of the app, so the stored copy opens at once
+  if (url.origin === self.location.origin && /\/storybook\/\w+\.js$/.test(url.pathname)) {
+    event.respondWith(cacheFirst(request, SHELL_CACHE));
     return;
   }
   if (url.origin === self.location.origin) {

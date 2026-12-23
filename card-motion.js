@@ -356,17 +356,22 @@
   function markSentence(card, el = $('card-example-en')) {
     if (!el || (sentence.line === card.exampleEn && el.contains(sentence.words[0] || null))) return;
     el.textContent = '';
-    el.append('"');
     sentence = { words: [], line: card.exampleEn, at: -1 };
-    card.exampleEn.split(/([A-Za-z][A-Za-z'’-]*)/).forEach((bit, i) => {
-      if (i % 2 === 0) { el.append(bit); return; }
-      const span = document.createElement('span');
-      span.className = 'say-word';
-      span.textContent = bit;
-      el.append(span);
-      sentence.words.push(span);
+    // A word stays on one line with the comma, full stop or quotation mark next to it
+    `"${ card.exampleEn }"`.split(/(\s+)/).forEach(chunk => {
+      if (!chunk.trim()) { el.append(chunk); return; }
+      const group = document.createElement('span');
+      group.className = 'say-group';
+      chunk.split(/([A-Za-z][A-Za-z'’-]*)/).forEach((bit, i) => {
+        if (i % 2 === 0) { group.append(bit); return; }
+        const span = document.createElement('span');
+        span.className = 'say-word';
+        span.textContent = bit;
+        group.append(span);
+        sentence.words.push(span);
+      });
+      el.append(group);
     });
-    el.append('"');
   }
 
   function sayInSentence(word, info) {

@@ -8,7 +8,9 @@
  *   have storybook art, and off everywhere else, so the remaining screens keep their own style.
  *
  * Drawings come from storybook-art.js, and from storybook-animals.js, -fruits.js, -people.js and -body.js, whose
- * characters bring their own moves and habits. Movement is switched off by "prefers-reduced-motion".
+ * characters bring their own moves and habits. The topics in TOPIC_FILES have a file of their own, storybook/<id>.js,
+ * which fetchArt() downloads when one of their cards is about to be shown.
+ * Movement is switched off by "prefers-reduced-motion".
  */
 (function () {
   'use strict';
@@ -16,7 +18,7 @@
   const Art = window.StorybookArt;
 
   // Vocabulary cards that have storybook art: the first 12 animals here, all the others from the files
-  // that draw them (storybook-animals.js, -fruits.js, -people.js, -body.js, -shapes.js, -numbers.js, -school.js)
+  // that draw them (storybook-animals.js, -fruits.js, -people.js, -body.js, -shapes.js, -numbers.js, -school.js, -everyday.js)
   const CARD_CHARACTERS = {
     anim_01_lion: 'leo', anim_02_elephant: 'ele', anim_03_monkey: 'monkey', anim_04_rabbit: 'lulu', anim_05_dog: 'dog',
     anim_06_cat: 'cat', anim_07_duck: 'duck', anim_08_tiger: 'tiger', anim_09_bear: 'bear', anim_10_frog: 'frog',
@@ -40,7 +42,19 @@
   };
 
   const characterFor = card => (card && CARD_CHARACTERS[card.id]) || '';
-  window.StorybookData = { CARD_CHARACTERS, WHO, characterFor };
+
+  // Topics drawn in storybook/<id>.js
+  const TOPIC_FILES = [
+    'pre_a1_montessori_sensory', 'pre_a1_practical_life', 'food_drinks', 'clothes', 'home', 'toys_play',
+    'vehicles', 'nature_weather', 'actions_daily', 'a1_sports_music', 'a1_nature_botany', 'a1_crafts_diy',
+    'sea_bugs', 'places', 'actions_play', 'feelings', 'opposites', 'space_magic', 'a2_shopping_cooking',
+    'a2_jobs_city', 'a2_math_geometry', 'a2_geography_continents', 'b1_science_tech', 'b1_environment',
+    'b1_lifestyle_travel', 'b1_communication', 'b1_media_arts', 'b1_health_medicine', 'b1_work_finance',
+    'b1_history_culture', 'b1_ecology_biology', 'b1_inventors_engineering', 'b2_critical_thinking',
+    'b2_society_community', 'b2_future_innovation', 'b2_academic_debate', 'b2_psychology_mind',
+    'b2_economics_law', 'b2_earth_cosmos', 'b2_academic_verbs', 'b2_literature_rhetoric', 'b2_global_leadership'
+  ];
+  window.StorybookData = { CARD_CHARACTERS, WHO, TOPIC_FILES, characterFor };
 
   if (!Art || typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
 
@@ -48,6 +62,50 @@
   const calmQuery = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   const isCalm = () => !!(calmQuery && calmQuery.matches);
   const isShown = el => el.isConnected && el.offsetParent !== null;
+
+  /* ------------------------------------------------------------------
+     Artwork that is downloaded per topic
+     ------------------------------------------------------------------ */
+  const PATIENCE = 4000; // after this the cards are shown with their old pictures
+  const downloads = {};  // topic id -> promise while its file is on the way, true once it is here
+  let topicOfCard = null;
+
+  function topicOf(card) {
+    if (!topicOfCard && typeof TOPICS_DATA !== 'undefined') topicOfCard = new Map(TOPICS_DATA.flatMap(t => t.cards.map(c => [c.id, t.id])));
+    return (card && topicOfCard && topicOfCard.get(card.id)) || '';
+  }
+
+  /** Makes the characters of a topic file known, together with their colours. */
+  function introduce(topicId) {
+    const cast = Object.entries(Art.animals).filter(([, one]) => one.topic === topicId);
+    cast.forEach(([id, one]) => { CARD_CHARACTERS[one.card] = id; });
+    const style = document.createElement('style');
+    style.textContent = cast.map(([id, one]) => `[data-ch="${ id }"] { --sb-tint: ${ one.tint }; --sb-word: ${ one.word }; }`).join('\n');
+    document.head.appendChild(style);
+  }
+
+  function download(topicId) {
+    if (!downloads[topicId]) {
+      downloads[topicId] = new Promise(resolve => {
+        const script = document.createElement('script');
+        script.src = `storybook/${ topicId }.js`;
+        script.onload = () => { introduce(topicId); downloads[topicId] = true; resolve(); };
+        script.onerror = () => { script.remove(); delete downloads[topicId]; resolve(); }; // the next card tries again
+        document.head.appendChild(script);
+      });
+    }
+    return downloads[topicId];
+  }
+
+  /** Nothing when the pictures of these cards are here, otherwise a promise that they are, or that waiting is pointless. */
+  function fetchArt(cards) {
+    const missing = [...new Set(cards.map(topicOf))].filter(id => TOPIC_FILES.includes(id) && downloads[id] !== true);
+    if (!missing.length) return null;
+    return Promise.race([Promise.all(missing.map(download)), new Promise(resolve => setTimeout(resolve, PATIENCE))]);
+  }
+
+  /** A drawing that is here or on its way: the screen is dressed for it already. */
+  const hasDrawing = card => !!characterFor(card) || !!downloads[topicOf(card)];
 
   /* ------------------------------------------------------------------
      Movement
@@ -556,14 +614,14 @@
   /** Such a group is all storybook art or none of it is. */
   function isMixedGroup() {
     const cards = cardsShownTogether();
-    return !!cards && !cards.every(characterFor);
+    return !!cards && !cards.every(hasDrawing);
   }
 
   function currentCardHasArt() {
     if (typeof state === 'undefined' || typeof getCurrentTopic !== 'function') return false;
     if (cardsShownTogether()) return !isMixedGroup();
     const topic = getCurrentTopic();
-    return !!characterFor(topic && topic.cards[state.currentCardIndex]);
+    return hasDrawing(topic && topic.cards[state.currentCardIndex]);
   }
 
   function sync() {
@@ -582,6 +640,7 @@
 
   window.StoryLook = {
     characterFor,
+    fetchArt,
     sync,
     mountActor,
     act,

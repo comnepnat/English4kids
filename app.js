@@ -997,6 +997,28 @@ function openTopicDeck(topicId, initialMode = 'learn', startIndex = 0) {
   switchMode(initialMode);
 }
 
+/**
+ * Draws now, or as soon as the pictures of these cards have been downloaded. When the child has moved on
+ * in the meantime, only the last request is drawn.
+ */
+let cardArtTurn = 0;
+function withCardArt(cards, draw) {
+  const turn = ++cardArtTurn;
+  const deck = document.getElementById('view-flashcard');
+  const wait = window.StoryLook?.fetchArt?.(cards);
+  deck?.classList.toggle('is-waiting-art', !!wait);
+  if (!wait) {
+    draw();
+    return;
+  }
+  window.StoryLook.sync();
+  wait.then(() => {
+    if (turn !== cardArtTurn) return;
+    deck.classList.remove('is-waiting-art');
+    if (deck.classList.contains('active')) draw();
+  });
+}
+
 function switchMode(mode) {
   state.activeMode = mode;
   window.StoryLook?.sync();
@@ -1025,8 +1047,10 @@ function switchMode(mode) {
     dotsBar.classList.remove('hidden');
     if (lessonBar) lessonBar.classList.remove('hidden');
 
-    window.CardLife?.deal(1, false);
-    renderCurrentFlashcard(true);
+    withCardArt(getCurrentTopic().cards, () => {
+      window.CardLife?.deal(1, false);
+      renderCurrentFlashcard(true);
+    });
   } else if (mode === 'montessori') {
     if (tabMontessori) {
       tabMontessori.classList.add('active');
@@ -1039,7 +1063,7 @@ function switchMode(mode) {
     dotsBar.classList.add('hidden');
     if (lessonBar) lessonBar.classList.remove('hidden');
 
-    startMontessoriLesson();
+    withCardArt(getCurrentTopic().cards, () => startMontessoriLesson());
   } else {
     tabQuiz.classList.add('active');
     tabQuiz.setAttribute('aria-selected', 'true');
@@ -1804,7 +1828,7 @@ function renderCurrentFlashcard(autoSpeak = false) {
   const backWord = document.getElementById('back-en-word');
   const backIpa = document.createElement('span'); // its own element, so it can move to the next line in one piece
   backIpa.className = 'back-ipa';
-  backIpa.textContent = card.phonetic;
+  backIpa.textContent = card.phonetic.replace(/(\S)(?=[ˈˌ])/g, '$1\u2060'); // no line break before a stress mark
   backWord.replaceChildren(`${ card.en } `, backIpa);
   document.getElementById('back-vi-word').textContent = card.vi;
   document.getElementById('card-example-en').textContent = `"${ card.exampleEn }"`;
@@ -1934,7 +1958,7 @@ function startTopicQuiz(cardsPool) {
   state.quiz.currentIndex = 0;
   state.quiz.streak = 0;
 
-  renderQuizQuestion();
+  withCardArt(state.quiz.pool, renderQuizQuestion);
 }
 
 function renderQuizQuestion() {
