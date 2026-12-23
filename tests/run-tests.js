@@ -307,17 +307,15 @@ test('Data: vocab-data.js has 50 topics x 50 cards = 2,500 unique cards with pho
   assert.strictEqual(total, 2500, `Expected 2500 cards, got ${ total }`);
 });
 
-test('Data: books-data.js has 19 books (4 B2), valid quizzes, existing images & studio MP3s', () => {
+test('Data: books-data.js has 19 books (4 B2), valid quizzes & studio MP3s', () => {
   const books = vm.runInContext('window.BOOKS_DATA || BOOKS_DATA', dataSandbox);
   assert.strictEqual(books.length, 19, `Expected 19 books, got ${ books.length }`);
   const b2Books = books.filter(b => b.level === 'B2');
   assert.strictEqual(b2Books.length, 4, `Expected 4 B2 books, got ${ b2Books.length }`);
 
   for (const b of books) {
-    if (b.coverImg) assert(exists(b.coverImg), `Missing book coverImg: ${ b.coverImg }`);
     assert(Array.isArray(b.pages) && b.pages.length >= 4, `Book ${ b.id } has too few pages`);
     b.pages.forEach((p, idx) => {
-      if (p.img) assert(exists(p.img), `Missing book page img: ${ p.img } (${ b.id } p${ idx + 1 })`);
       if (b.hasStudioMp3 !== false) {
         const mp3 = `assets/audio/books/${ b.id }_p${ idx + 1 }.mp3`;
         assert(exists(mp3), `Missing studio MP3: ${ mp3 }`);
@@ -333,14 +331,13 @@ test('Data: books-data.js has 19 books (4 B2), valid quizzes, existing images & 
   }
 });
 
-test('Data: talk-data.js has 18 missions (4 B2), existing bgs, and 4 turns each', () => {
+test('Data: talk-data.js has 18 missions (4 B2) and 4 turns each', () => {
   const talks = vm.runInContext('window.TALK_MISSIONS || TALK_MISSIONS', dataSandbox);
   assert.strictEqual(talks.length, 18, `Expected 18 talk missions, got ${ talks.length }`);
   const b2Talks = talks.filter(t => t.level === 'B2');
   assert.strictEqual(b2Talks.length, 4, `Expected 4 B2 talk missions, got ${ b2Talks.length }`);
 
   for (const m of talks) {
-    if (m.bg) assert(exists(m.bg), `Missing talk bg: ${ m.bg } (${ m.id })`);
     assert(Array.isArray(m.turns) && m.turns.length === 4, `Talk ${ m.id } expected 4 turns, got ${ m.turns && m.turns.length }`);
     for (const turn of m.turns) {
       assert(Array.isArray(turn.options) && turn.options.length >= 2, `Talk ${ m.id } turn missing options`);
@@ -788,6 +785,53 @@ test('Storybook: every card of a drawn topic has a character and the artwork is 
   (read('storybook.js').match(/assets\/art\/storybook\/[a-z]+\.webp/g) || []).concat(css.match(/assets\/art\/storybook\/[a-z]+\.webp/g) || [])
     .forEach(file => assert(exists(file), `${ file } is missing`));
   assert(css.includes('prefers-reduced-motion'), 'storybook.css must respect reduced motion');
+});
+
+test('Books and talks: every place, character and thing on stage is drawn', () => {
+  global.window = {};
+  ['art', 'animals', 'fruits', 'people', 'body', 'shapes', 'numbers', 'school', 'everyday', 'kit', 'signs', 'scenes', 'places', 'tales']
+    .forEach(part => { delete require.cache[require.resolve(`../storybook-${ part }.js`)]; require(`../storybook-${ part }.js`); });
+  const Art = global.window.StorybookArt;
+  delete global.window;
+  const page = read('index.html'), store = read('sw.js');
+  ['storybook-places.js', 'storybook-tales.js'].forEach(file => assert(page.includes(`src="${ file }"`) && store.includes(`'${ file }'`), `${ file } is not loaded or not stored`));
+
+  Art.places.forEach(name => {
+    const html = Art.place(name);
+    assert(html.includes('<svg') && !/undefined|NaN/.test(html), `Place ${ name } is broken`);
+    assert.strictEqual((html.match(/<g[ >]/g) || []).length, (html.match(/<\/g>/g) || []).length, `Place ${ name } has unbalanced groups`);
+    assert(!/href="assets/.test(decodeURIComponent(Art.placeStill(name))), `The still of ${ name } cannot load files`);
+  });
+  const place = (name, where) => assert(Art.places.includes(name), `No place "${ name }" (${ where })`);
+  const onStage = (who, emoji, where) => {
+    if (who === 'rope_net') return assert(Art.net().includes('<svg'));
+    const id = Art.castOf(emoji, who);
+    if (who) assert(id, `Nobody plays "${ who }" (${ where })`);
+    assert(id ? Art.ids.includes(id) : Art.sign(emoji), `Nothing drawn for ${ emoji } (${ where })`);
+  };
+  const books = vm.runInContext('window.BOOKS_DATA || BOOKS_DATA', dataSandbox);
+  books.forEach(b => {
+    place(b.coverPlace, b.id);
+    (b.coverActors || [{ who: b.coverChar }]).forEach(a => onStage(a.who, '', b.id));
+    b.pages.forEach((p, i) => {
+      place(p.place, `${ b.id } p${ i + 1 }`);
+      (p.chars || []).forEach(c => onStage(c.id, '', b.id));
+      (p.props || []).forEach(x => onStage(x.who, x.emoji, `${ b.id } p${ i + 1 }`));
+      assert((p.chars || []).length || (p.props || []).some(x => Art.castOf(x.emoji, x.who)), `Nobody is on ${ b.id } p${ i + 1 }`);
+    });
+  });
+  vm.runInContext('window.TALK_MISSIONS || TALK_MISSIONS', dataSandbox).forEach(m => place(m.place, m.id));
+
+  const css = read('storybook-pages.css');
+  const layers = new Set(Art.places.flatMap(name => Art.place(name).match(/\bpl-[a-z]+/g) || []));
+  layers.forEach(layer => assert(css.includes(`.${ layer } {`), `${ layer } has no movement`));
+  Art.ids.filter(id => id.startsWith('tale_')).forEach(id => {
+    const svg = Art.figure(id);
+    assert(!/undefined|NaN/.test(svg), `${ id } has a broken shape`);
+    (svg.match(/ d="[^"]*"/g) || []).forEach(d => assert(/^ d="\s*M/i.test(d), `${ id } has a line that is not drawn`));
+    ['sb-mo', 'sb-ey', 'sb-ez', 'sb-pu'].forEach(part => assert(svg.includes(part), `${ id } has no ${ part }`));
+    assert.strictEqual((svg.match(/<g[ >]/g) || []).length, (svg.match(/<\/g>/g) || []).length, `${ id } has unbalanced groups`);
+  });
 });
 
 test('Games: every game tile has a cover', () => {
