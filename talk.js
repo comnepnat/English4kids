@@ -18,24 +18,20 @@
   const TALK_DONE_KEY = 'e4k_talk_completed_v1';
 
   const MASCOT_INFO = {
-    leo:  { name: 'Sư tử Leo',  enName: 'Leo the friendly lion',   img: 'assets/art/painted_leo.webp',  bg: 'assets/art/painted_home_meadow.webp' },
-    mimi: { name: 'Gấu trúc Mimi', enName: 'Mimi the gentle panda', img: 'assets/art/painted_mimi.webp', bg: 'assets/art/books/scene_valley_green.webp' },
-    toby: { name: 'Cáo Toby',   enName: 'Toby the curious fox',    img: 'assets/art/painted_toby.webp', bg: 'assets/art/books/scene_forest.webp' },
-    lulu: { name: 'Thỏ Lulu',   enName: 'Lulu the cheerful bunny', img: 'assets/art/painted_lulu.webp', bg: 'assets/art/books/scene_cottage.webp' }
+    leo:  { name: 'Sư tử Leo',  enName: 'Leo the friendly lion' },
+    mimi: { name: 'Gấu trúc Mimi', enName: 'Mimi the gentle panda' },
+    toby: { name: 'Cáo Toby',   enName: 'Toby the curious fox' },
+    lulu: { name: 'Thỏ Lulu',   enName: 'Lulu the cheerful bunny' }
   };
 
   // How the character looks while it is not talking during a phone call
   const CALL_MOODS = { listening: 'listening', thinking: 'thinking', done: 'celebrate' };
 
-  // Animated head that lip-syncs and reacts to what it says (mascot-actor.js)
+  // The friend talks, listens and reacts (StoryActor in storybook.js)
   function showTalkAvatar(el, mascotId, name, mood = 'happy') {
     if (!el) return;
     el.setAttribute('aria-label', name);
-    if (typeof window.mountMascotActor === 'function') {
-      window.mountMascotActor(el, mascotId, { bust: true, mood });
-    } else {
-      el.innerHTML = `<img src="${ (MASCOT_INFO[mascotId] || MASCOT_INFO.leo).img }" alt="" draggable="false" />`;
-    }
+    window.StoryLook.mountActor(el, MASCOT_INFO[mascotId] ? mascotId : 'leo', mood);
   }
 
   const DEFAULT_GEMINI_MODELS = [
@@ -426,8 +422,8 @@
       card.style.setProperty('--tm-soft', m.softBg);
       card.innerHTML = `
         <div class="talk-mission-visual">
-          <img class="tm-bg" src="${ m.bg }" alt="" loading="lazy" decoding="async" draggable="false" />
-          <img class="tm-mascot" src="${ mascot.img }" alt="${ escapeHtml(m.mascotName) }" loading="lazy" decoding="async" draggable="false" />
+          <span class="tm-bg" aria-hidden="true">${ window.StorybookArt.placeStill(m.place) }</span>
+          <span class="tm-mascot" role="img" aria-label="${ escapeHtml(m.mascotName) }">${ window.StoryLook.figure(m.mascot, { still: true }) }</span>
           <span class="book-level-badge cefr-${ m.level.toLowerCase() }">${ m.level }</span>
           <span class="tm-icon-pill">${ m.icon }</span>
           ${ done ? '<span class="book-done-badge">⭐ Đã xong</span>' : '' }
@@ -465,7 +461,7 @@
     $('talk-roleplay-room')?.classList.remove('hidden');
 
     const bgEl = $('talk-room-bg');
-    if (bgEl) bgEl.src = m.bg;
+    if (bgEl) bgEl.innerHTML = window.StorybookArt.place(m.place);
     const avatarEl = $('talk-room-avatar');
     showTalkAvatar(avatarEl, m.mascot, m.mascotName);
     const nameEl = $('talk-room-mascot-name');
@@ -493,6 +489,7 @@
   }
 
   function renderChatList(containerId, list, mascotInfo) {
+    const mascotId = Object.keys(MASCOT_INFO).find(id => MASCOT_INFO[id] === mascotInfo) || 'leo';
     const box = $(containerId);
     if (!box) return;
     box.innerHTML = list.map((msg, idx) => {
@@ -508,7 +505,7 @@
       }
       return `
         <div class="talk-bubble is-bot">
-          <img class="tb-mini-avatar" src="${ mascotInfo.img }" alt="" draggable="false" />
+          <span class="tb-mini-avatar" aria-hidden="true">${ window.StorybookArt.face(mascotId) }</span>
           <div class="tb-main">
             <div class="tb-row-top">
               <p class="tb-en">${ escapeHtml(msg.en) }</p>
@@ -999,7 +996,7 @@
   function renderAiStage() {
     const mascot = MASCOT_INFO[prefs.aiMascot] || MASCOT_INFO.leo;
     const bgEl = $('ai-room-bg');
-    if (bgEl) bgEl.src = mascot.bg;
+    if (bgEl && !bgEl.firstChild) bgEl.innerHTML = window.StorybookArt.place('meadow');
     const avEl = $('ai-room-avatar');
     showTalkAvatar(avEl, prefs.aiMascot, mascot.name, aiBusy ? 'thinking' : 'happy');
     const nameEl = $('ai-room-mascot-name');

@@ -304,7 +304,7 @@
         updateMediaSession(
           `${ book.titleEn } (Trang ${ pageIdx + 1 }/${ pages.length })`,
           book.titleVi,
-          book.coverBg || 'assets/icons/icon-512.png'
+          'assets/icons/icon-512.png'
         );
 
         const okEn = await playStudioMp3(mp3Url, page.en, token);
@@ -537,9 +537,11 @@
       currentAudioUrl = mp3Url;
 
       if (artBox) {
-        const bg = (page && page.bg) || book.coverBg || 'assets/art/painted_home_meadow.webp';
+        const Art = window.StorybookArt;
+        const first = (page.chars || [])[0]?.id || (page.props || []).filter(p => p.role === 'actor').map(p => Art.castOf(p.emoji, p.who))[0] || 'leo';
         artBox.innerHTML = `
-          <img class="bt-cover-img" src="${ bg }" alt="${ escapeHtml(book.titleVi) }" draggable="false" />
+          ${ Art.placeStill(page.place) }
+          <span class="bt-cover-friend" role="img" aria-label="${ escapeHtml(book.titleVi) }">${ window.StoryLook.figure(first, { still: true }) }</span>
           <span class="bt-cover-badge">${ escapeHtml(book.level) } • Trang ${ pageIdx + 1 }/${ book.pages.length }</span>
         `;
       }

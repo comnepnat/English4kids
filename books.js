@@ -48,13 +48,6 @@
   let isBookMicListening = false;
   const rewardedReadbackKeys = new Set();
 
-  const CHAR_IMG = {
-    leo:  'assets/art/painted_leo.webp',
-    mimi: 'assets/art/painted_mimi.webp',
-    toby: 'assets/art/painted_toby.webp',
-    lulu: 'assets/art/painted_lulu.webp'
-  };
-
   function getBookCategory(book) {
     return book.category || 'original';
   }
@@ -180,27 +173,10 @@
      ========================================================================== */
   function buildBookCoverCard(book, compact = false) {
     const completed = getCompletedBooksSet().has(book.id);
-    const charSrc = CHAR_IMG[book.coverChar] || CHAR_IMG.leo;
-    const emblemHtml = typeof window.renderEmojiArt === 'function'
-      ? window.renderEmojiArt(book.coverEmoji, '', 'sm')
-      : escapeHtml(book.coverEmoji);
-
-    let heroHtml = '';
-    if (book.fullCoverArt) {
-      heroHtml = '';
-    } else if (Array.isArray(book.coverActors) && book.coverActors.length) {
-      heroHtml = book.coverActors.map(a => {
-        const art = typeof window.renderEmojiArt === 'function'
-          ? window.renderEmojiArt(a.emoji, a.svg || '', 'stage')
-          : escapeHtml(a.emoji);
-        const flip = a.flip ? 'scaleX(-1)' : 'scaleX(1)';
-        const w = a.w || a.size || 68;
-        const h = a.h || a.size || 68;
-        return `<span class="book-cover-actor" style="left:${ a.x || 30 }%; bottom:${ a.y || 6 }%; width:${ w }px; height:${ h }px; transform:translateX(-50%) ${ flip };" aria-hidden="true">${ art }</span>`;
-      }).join('');
-    } else {
-      heroHtml = `<img class="book-cover-char" src="${ charSrc }" alt="" loading="lazy" decoding="async" draggable="false" />`;
-    }
+    const Look = window.StoryLook;
+    const emblemHtml = window.renderEmojiArt(book.coverEmoji, '', 'sm');
+    const actors = book.coverActors || [{ who: book.coverChar, x: 34, y: 4, size: 74 }];
+    const heroHtml = actors.map(a => `<span class="book-cover-actor" style="left:${ a.x }%; bottom:${ a.y }%; height:${ a.size }%;" aria-hidden="true">${ Look.figure(window.StorybookArt.castOf('', a.who), { still: true }) }</span>`).join('');
 
     const card = document.createElement('button');
     card.type = 'button';
@@ -210,9 +186,9 @@
     card.innerHTML = `
       <div class="book-cover-visual">
         <span class="book-spine" aria-hidden="true"></span>
-        <img class="book-cover-bg" src="${ book.coverBg }" alt="" loading="lazy" decoding="async" draggable="false" />
+        <span class="book-cover-bg" aria-hidden="true">${ window.StorybookArt.placeStill(book.coverPlace) }</span>
         ${ heroHtml }
-        <span class="book-cover-prop" aria-hidden="true">${ emblemHtml }</span>
+        ${ book.coverActors ? '' : `<span class="book-cover-prop" aria-hidden="true">${ emblemHtml }</span>` }
         <span class="book-level-badge cefr-${ (book.level || 'Pre-A1').toLowerCase() }">${ book.level }</span>
         ${ getCategoryBadgeHtml(book) }
         ${ completed ? '<span class="book-done-badge">✅ Đã đọc</span>' : '' }
@@ -512,12 +488,13 @@
     tip._hideTimer = setTimeout(() => tip.classList.add('hidden'), 4500);
   }
 
+  const CHAR_NAME = { leo: 'Leo', mimi: 'Mimi', toby: 'Toby', lulu: 'Lulu' };
+
   function renderIllustrationScene(page) {
     const sceneEl = $('book-illustration-stage');
     if (!sceneEl) return;
 
     const moodClass = `mood-${ page.mood || 'sunny' }`;
-    const panClass = `pan-${ page.pan || 'center' }`;
 
     let fxHtml = '';
     if (page.mood === 'rainy') {
@@ -532,51 +509,30 @@
       fxHtml = '<div class="book-fx-wind" aria-hidden="true"><span></span><span></span><span></span><span></span></div>';
     }
 
-    const charsHtml = (page.chars || []).map(c => {
-      const src = CHAR_IMG[c.id] || CHAR_IMG.leo;
-      const flip = c.flip ? 'scaleX(-1)' : 'scaleX(1)';
-      const sc = c.scale || 1;
-      return `
-        <div class="book-scene-char" style="left:${ c.x }%; bottom:${ c.y }%; --char-scale:${ sc }; --char-flip:${ flip };">
-          <img src="${ src }" alt="${ c.id }" draggable="false" />
-        </div>
-      `;
-    }).join('');
+    const Look = window.StoryLook;
+    const charsHtml = (page.chars || []).map(c => `
+      <button type="button" class="book-scene-char${ c.asleep ? ' is-asleep' : '' }" style="left:${ c.x }%; bottom:${ c.y }%; --char-scale:${ c.scale || 1 }; --char-flip:${ c.flip ? 'scaleX(-1)' : 'none' };" aria-label="${ CHAR_NAME[c.id] || c.id }">
+        ${ Look.stagePicture('', c.id) }
+      </button>`).join('');
 
     const propsHtml = (page.props || []).map((p, idx) => {
-      const hintKey = p.svg || p.label;
-      if (p.role === 'hotspot') {
-        const iconHtml = typeof window.renderEmojiArt === 'function'
-          ? window.renderEmojiArt(p.emoji, '', 'sm')
-          : escapeHtml(p.emoji);
-        return `
-          <button type="button" class="book-scene-prop is-hotspot" data-pidx="${ idx }"
-            style="left:${ p.x }%; bottom:${ p.y }%; z-index:${ p.z || 5 };"
-            title="${ escapeHtml(p.label) } — ${ escapeHtml(p.vi) }"
-            aria-label="${ escapeHtml(p.label) }">
-            <span class="book-hotspot-dot">${ iconHtml }</span>
-            <span class="book-hotspot-label">${ escapeHtml(p.label) }</span>
-          </button>
-        `;
-      }
-      const artHtml = typeof window.renderEmojiArt === 'function'
-        ? window.renderEmojiArt(p.emoji, hintKey, 'stage')
-        : escapeHtml(p.emoji);
-      const w = p.w || p.size || 86;
-      const h = p.h || p.size || 86;
+      const artHtml = Look.stagePicture(p.emoji, p.who);
+      const size = p.size || Math.max(p.w || 0, p.h || 0) || 86;
       const roleClass = p.role === 'badge'
         ? 'is-badge'
         : p.role === 'scenery'
           ? 'is-scenery'
-          : (Math.max(w, h) >= 84 || p.role === 'actor')
+          : (size >= 84 || p.role === 'actor')
             ? 'is-actor'
             : 'is-object';
+      // Characters are drawn larger; in a tale without our friends they carry the page alone
+      const grow = !artHtml.includes('data-actor') && p.who !== 'rope_net' ? 1 : (page.chars || []).length || size >= 128 ? 1.28 : 1.5;
       const flipVal = p.flip ? -1 : 1;
       const rotVal = p.tilt ? `${ p.tilt }deg` : '0deg';
       const zVal = p.z || (roleClass === 'is-scenery' ? 2 : roleClass === 'is-actor' ? 4 : 5);
       return `
-        <button type="button" class="book-scene-prop ${ roleClass }" data-pidx="${ idx }"
-          style="left:${ p.x }%; bottom:${ p.y }%; --prop-w:${ w }px; --prop-h:${ h }px; --prop-flip:${ flipVal }; --prop-rot:${ rotVal }; z-index:${ zVal };"
+        <button type="button" class="book-scene-prop ${ roleClass }${ p.y > 26 ? ' is-aloft' : '' }" data-pidx="${ idx }"
+          style="left:${ p.x }%; bottom:${ p.y }%; --n:${ size }; --prop-grow:${ grow }; --prop-flip:${ flipVal }; --prop-rot:${ rotVal }; z-index:${ zVal };"
           title="${ escapeHtml(p.label) } — ${ escapeHtml(p.vi) }"
           aria-label="${ escapeHtml(p.label) }">
           <span class="book-prop-art">${ artHtml }</span>
@@ -585,10 +541,9 @@
       `;
     }).join('');
 
-    const fullArtClass = page.fullArt ? 'is-full-art' : '';
-    sceneEl.className = `book-illustration-stage ${ moodClass } ${ panClass } ${ fullArtClass }`;
+    sceneEl.className = `book-illustration-stage ${ moodClass }`;
     sceneEl.innerHTML = `
-      <img class="book-scene-bg" src="${ page.bg }" alt="" draggable="false" />
+      <div class="book-scene-bg">${ window.StorybookArt.place(page.place) }</div>
       <div class="book-scene-atmosphere" aria-hidden="true"></div>
       ${ fxHtml }
       <div class="book-scene-actors">${ charsHtml }</div>
@@ -597,11 +552,20 @@
       <span class="book-scene-hint">👆 Chạm nhân vật &amp; đồ vật để nghe tiếng Anh!</span>
     `;
 
+    Look.wakeStage(sceneEl);
+    sceneEl.querySelectorAll('.book-scene-char').forEach(btn => {
+      btn.addEventListener('click', () => {
+        cancelAutoRead();
+        Look.cue(btn);
+        if (typeof window.speakEnglish === 'function') window.speakEnglish(btn.getAttribute('aria-label'), 0.92, { instant: true });
+      });
+    });
     sceneEl.querySelectorAll('.book-scene-prop').forEach(btn => {
       btn.addEventListener('click', () => {
         const p = page.props[Number(btn.dataset.pidx)];
         if (!p) return;
         cancelAutoRead();
+        Look.cue(btn);
         if (typeof playSoundEffect === 'function') playSoundEffect('pop');
         btn.classList.remove('is-popped');
         void btn.offsetWidth;

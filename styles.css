@@ -10426,21 +10426,6 @@ body[data-age="age_11_15"] {
   transition: transform 0.6s ease;
 }
 
-.book-illustration-stage.pan-left .book-scene-bg {
-  object-position: 22% center;
-  transform: scale(1.06);
-}
-
-.book-illustration-stage.pan-right .book-scene-bg {
-  object-position: 78% center;
-  transform: scale(1.06);
-}
-
-.book-illustration-stage.pan-center .book-scene-bg {
-  object-position: center center;
-  transform: scale(1.02);
-}
-
 /* Atmospheric mood tints */
 .book-scene-atmosphere {
   position: absolute;
@@ -10483,15 +10468,6 @@ body[data-age="age_11_15"] {
 
 .mood-windy .book-scene-atmosphere {
   background: linear-gradient(135deg, rgba(186, 230, 253, 0.18) 0%, rgba(255, 255, 255, 0) 60%);
-}
-
-.book-illustration-stage.is-full-art .book-scene-bg {
-  object-position: center center !important;
-  transform: scale(1) !important;
-}
-
-.book-illustration-stage.is-full-art .book-scene-atmosphere {
-  opacity: 0.35;
 }
 
 /* Rain / Stars / Bubbles / Wind atmospheric effects */
@@ -10632,8 +10608,8 @@ body[data-age="age_11_15"] {
 
 .book-scene-prop {
   position: absolute;
-  width: calc(var(--prop-w, 86px) * var(--stage-prop-scale, 1));
-  height: calc(var(--prop-h, 86px) * var(--stage-prop-scale, 1));
+  width: calc(var(--n, 86) * var(--unit, 1px));
+  height: calc(var(--n, 86) * var(--unit, 1px));
   max-height: 96%;
   transform: translate(-50%, 0);
   transform-origin: bottom center;
@@ -10699,53 +10675,6 @@ body[data-age="age_11_15"] {
   padding: 4px;
 }
 
-/* Subtle interactive sparkle pin for full hand-painted storybook illustrations */
-.book-scene-prop.is-hotspot {
-  width: auto;
-  height: auto;
-  flex-direction: row;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 9px 3px 4px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.86);
-  border: 2px solid rgba(255, 255, 255, 0.96);
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.24);
-  backdrop-filter: blur(4px);
-}
-
-.book-hotspot-dot {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: #FFF7ED;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  overflow: hidden;
-  animation: bookHotspotPulse 2.6s ease-in-out infinite;
-}
-
-.book-scene-prop.is-hotspot .book-hotspot-dot img,
-.book-scene-prop.is-hotspot .book-hotspot-dot svg {
-  width: 18px;
-  height: 18px;
-  max-width: 18px;
-  max-height: 18px;
-  object-fit: contain;
-  filter: none;
-}
-
-.book-hotspot-label {
-  font-family: var(--font-display);
-  font-size: 0.72rem;
-  font-weight: 800;
-  color: #1E293B;
-  white-space: nowrap;
-  letter-spacing: 0.01em;
-}
-
 @keyframes bookHotspotPulse {
   0%, 100% { box-shadow: 0 0 0 0 rgba(251, 146, 60, 0.45); }
   50% { box-shadow: 0 0 0 6px rgba(251, 146, 60, 0); }
@@ -10772,11 +10701,6 @@ body[data-age="age_11_15"] {
 
 .book-scene-prop:hover {
   transform: translate(-50%, -5px) scale(1.09);
-}
-
-.book-scene-prop.is-hotspot:hover {
-  background: #FFFFFF;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.32);
 }
 
 .book-scene-prop:hover .book-prop-caption,
@@ -11238,7 +11162,6 @@ body[data-age="age_11_15"] {
   .book-page-left,
   .book-illustration-stage {
     min-height: 365px;
-    --stage-prop-scale: 0.94;
   }
   .book-page-right {
     padding: 14px 20px 14px 24px;
@@ -11285,7 +11208,6 @@ body[data-age="age_11_15"] {
   .book-illustration-stage {
     min-height: 270px;
     aspect-ratio: 16 / 10;
-    --stage-prop-scale: 0.76;
   }
   .book-page-right {
     padding: 16px 16px 18px;
@@ -11320,25 +11242,6 @@ body[data-age="age_11_15"] {
   .book-page-left,
   .book-illustration-stage {
     min-height: 230px;
-    --stage-prop-scale: 0.62;
-  }
-  .book-scene-prop.is-hotspot {
-    padding: 2px 7px 2px 3px;
-    gap: 4px;
-  }
-  .book-hotspot-dot {
-    width: 20px;
-    height: 20px;
-  }
-  .book-scene-prop.is-hotspot .book-hotspot-dot img,
-  .book-scene-prop.is-hotspot .book-hotspot-dot svg {
-    width: 14px;
-    height: 14px;
-    max-width: 14px;
-    max-height: 14px;
-  }
-  .book-hotspot-label {
-    font-size: 0.64rem;
   }
   .book-text-en {
     font-size: 1.12rem;

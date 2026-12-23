@@ -24,7 +24,7 @@
     anim_06_cat: 'cat', anim_07_duck: 'duck', anim_08_tiger: 'tiger', anim_09_bear: 'bear', anim_10_frog: 'frog',
     anim_22_fox: 'toby', anim_24_panda: 'mimi'
   };
-  Object.entries((Art && Art.animals) || {}).forEach(([id, animal]) => { CARD_CHARACTERS[animal.card] = id; });
+  Object.entries((Art && Art.animals) || {}).forEach(([id, animal]) => { if (animal.topic !== 'tales') CARD_CHARACTERS[animal.card] = id; });
 
   const WHO = {
     leo: { name: 'Leo', role: 'đội trưởng thích làm màu', rate: 0.95, pitch: 0.95, lines: ["Ta-da! I'm number one!", 'Follow me, team!', 'Look at my cool cape!'] },
@@ -347,10 +347,10 @@
     return `<span class="sb-ch${ still ? ' is-still' : '' }" data-ch="${ id }" style="${ style }">${ svg }</span>`;
   }
 
-  function mountActor(root, id, mood) {
+  function mountActor(root, id, mood, leads = true) {
     let actor = root.__mascotActor;
     if (actor instanceof StoryActor) actor.setHost(id);
-    else actor = new StoryActor(root, id);
+    else actor = new StoryActor(root, id, leads);
     if (mood) actor.setBase(mood);
     return actor;
   }
@@ -692,6 +692,7 @@
     review?.classList.toggle('sb-deck', onReview);
     if (onCard) deck.dataset.ch = state.activeMode === 'learn' ? characterFor(getCurrentTopic().cards[state.currentCardIndex]) : '';
     if (!onHome) hideBubble();
+    else if (!WHO[speaker]) speaker = 'leo'; // a book or film had its own teller
   }
 
   /* ------------------------------------------------------------------
@@ -715,8 +716,38 @@
     return `<span class="sb-pic is-waiting" data-card="${ card.id }"></span>`;
   }
 
+  /* ------------------------------------------------------------------
+     Stages of the books and films: a place, characters and things
+     ------------------------------------------------------------------ */
+  /** A character that comes to life in wakeStage(), or the drawing of a thing. */
+  function stagePicture(emoji, who = '') {
+    if (who === 'rope_net') return `<span class="sb-prop">${ Art.net() }</span>`;
+    const id = Art.castOf(emoji, who);
+    if (id) return `<span class="sb-prop" data-actor="${ id }"></span>`;
+    return `<span class="sb-prop sb-sg">${ Art.sign(emoji) || emoji }</span>`;
+  }
+
+  /** The characters of a stage start to move; `lead`, or the first of them, tells the story. */
+  function wakeStage(root, lead = '') {
+    const cast = [...root.querySelectorAll('[data-actor]')];
+    cast.forEach(el => mountActor(el, el.dataset.actor, 'happy', false));
+    if (cast.length) speaker = lead || cast[0].dataset.actor;
+  }
+
+  /** The tapped picture acts, and if it is a character it says the next words itself. */
+  function cue(el) {
+    const one = el.querySelector('.sb-ch');
+    if (!one) return;
+    speaker = one.dataset.ch;
+    act(one);
+  }
+
   window.StoryLook = {
     characterFor,
+    stagePicture,
+    wakeStage,
+    cue,
+    lead: id => { if (id) speaker = id; },
     picture,
     fetchArt,
     sync,

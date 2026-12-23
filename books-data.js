@@ -18,16 +18,15 @@ const BOOKS_DATA = [
     titleVi: 'Quả Bóng Đỏ Của Leo',
     subtitle: 'Tình bạn & Màu sắc',
     minutes: '2 phút',
-    coverBg: 'assets/art/painted_home_meadow.webp',
+    coverPlace: 'meadow',
     coverChar: 'leo',
     coverEmoji: '🔴',
     accent: '#EF4444',
     softBg: '#FEF2F2',
     pages: [
       {
-        bg: 'assets/art/painted_home_meadow.webp',
+        place: 'meadow',
         mood: 'sunny',
-        pan: 'left',
         chars: [{ id: 'leo', x: 24, y: 10, scale: 1.0 }],
         props: [
           { emoji: '🔴', label: 'Ball', vi: 'Quả bóng', x: 64, y: 20, size: 70 },
@@ -42,9 +41,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/painted_home_meadow.webp',
+        place: 'meadow',
         mood: 'sunny',
-        pan: 'center',
         chars: [{ id: 'leo', x: 18, y: 12, scale: 0.96 }],
         props: [
           { emoji: '🔴', label: 'Bounce', vi: 'Nảy lên', x: 52, y: 58, size: 68 },
@@ -59,9 +57,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_valley_green.webp',
+        place: 'valley',
         mood: 'morning',
-        pan: 'right',
         chars: [{ id: 'leo', x: 20, y: 10, scale: 0.95 }],
         props: [
           { emoji: '🌳', label: 'Tall Tree', vi: 'Cái cây cao', x: 74, y: 12, size: 144, role: 'scenery' },
@@ -76,9 +73,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_valley_green.webp',
+        place: 'valley',
         mood: 'sunny',
-        pan: 'center',
         chars: [
           { id: 'leo', x: 18, y: 10, scale: 0.94 },
           { id: 'lulu', x: 66, y: 10, scale: 0.94, flip: true }
@@ -95,9 +91,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_hills.webp',
+        place: 'hills',
         mood: 'sunny',
-        pan: 'center',
         chars: [
           { id: 'leo', x: 20, y: 8, scale: 0.94 },
           { id: 'lulu', x: 68, y: 8, scale: 0.94, flip: true }
@@ -114,9 +109,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_sunset.webp',
+        place: 'sunset',
         mood: 'sunset',
-        pan: 'right',
         chars: [
           { id: 'leo', x: 24, y: 10, scale: 0.94 },
           { id: 'lulu', x: 54, y: 10, scale: 0.92, flip: true }
@@ -168,16 +162,15 @@ const BOOKS_DATA = [
     titleVi: 'Khu Vườn Buổi Sáng Của Mimi',
     subtitle: 'Thiên nhiên & Tập đếm',
     minutes: '2 phút',
-    coverBg: 'assets/art/books/scene_valley_green.webp',
+    coverPlace: 'garden',
     coverChar: 'mimi',
     coverEmoji: '🌻',
     accent: '#16A34A',
     softBg: '#F0FDF4',
     pages: [
       {
-        bg: 'assets/art/books/scene_valley_green.webp',
+        place: 'garden',
         mood: 'morning',
-        pan: 'left',
         chars: [{ id: 'mimi', x: 20, y: 10, scale: 0.98 }],
         props: [
           { emoji: '🌻', label: 'Sunflower', vi: 'Hoa hướng dương', x: 66, y: 10, size: 108, role: 'scenery' },
@@ -192,9 +185,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_hills.webp',
+        place: 'garden',
         mood: 'sunny',
-        pan: 'center',
         chars: [{ id: 'mimi', x: 22, y: 10, scale: 0.95 }],
         props: [
           { emoji: '💧', label: 'Cool Water', vi: 'Tưới nước mát', x: 56, y: 38, size: 62, role: 'badge' },
@@ -209,9 +201,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_valley_green.webp',
+        place: 'garden',
         mood: 'sunny',
-        pan: 'right',
         chars: [{ id: 'mimi', x: 18, y: 10, scale: 0.94 }],
         props: [
           { emoji: '🍓', label: 'Strawberry 1', vi: 'Quả dâu số 1', x: 48, y: 10, size: 70, role: 'object' },
@@ -227,9 +218,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_hills.webp',
+        place: 'garden',
         mood: 'sunny',
-        pan: 'center',
         chars: [{ id: 'mimi', x: 20, y: 10, scale: 0.94 }],
         props: [
           { emoji: '🌻', label: 'Tall Sunflowers', vi: 'Hoa hướng dương cao', x: 66, y: 10, size: 118, role: 'scenery' },
@@ -245,9 +235,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_cottage.webp',
+        place: 'cottage',
         mood: 'cozy',
-        pan: 'center',
         chars: [{ id: 'mimi', x: 22, y: 8, scale: 0.94 }],
         props: [
           { emoji: '🧺', label: 'Woven Basket', vi: 'Chiếc giỏ đan', x: 60, y: 10, size: 92, role: 'object' },
@@ -262,9 +251,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_valley_green.webp',
+        place: 'garden',
         mood: 'sunny',
-        pan: 'center',
         chars: [
           { id: 'mimi', x: 20, y: 10, scale: 0.94 },
           { id: 'leo', x: 54, y: 10, scale: 0.94, flip: true }
@@ -315,16 +303,15 @@ const BOOKS_DATA = [
     titleVi: 'Tiệc Trà Ngày Mưa Của Lulu',
     subtitle: 'Thời tiết & Sẻ chia ấm áp',
     minutes: '2 phút',
-    coverBg: 'assets/art/books/scene_cottage.webp',
+    coverPlace: 'cottage',
     coverChar: 'lulu',
     coverEmoji: '☔',
     accent: '#EC4899',
     softBg: '#FDF2F8',
     pages: [
       {
-        bg: 'assets/art/books/scene_cottage_rainy.webp',
+        place: 'rainyCottage',
         mood: 'rainy',
-        pan: 'center',
         chars: [{ id: 'lulu', x: 24, y: 8, scale: 0.96 }],
         props: [
           { emoji: '🌧️', label: 'Raindrops', vi: 'Mưa bên cửa sổ', x: 52, y: 58, size: 78, role: 'badge' }
@@ -338,9 +325,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_cottage.webp',
+        place: 'cottage',
         mood: 'cozy',
-        pan: 'left',
         chars: [{ id: 'lulu', x: 24, y: 8, scale: 0.96 }],
         props: [
           { emoji: '🫖', label: 'Honey Tea', vi: 'Ấm trà mật ong', x: 52, y: 10, size: 84, role: 'object' },
@@ -355,9 +341,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_cottage.webp',
+        place: 'cottage',
         mood: 'cozy',
-        pan: 'right',
         chars: [
           { id: 'lulu', x: 22, y: 8, scale: 0.94 },
           { id: 'toby', x: 68, y: 8, scale: 0.94, flip: true }
@@ -373,16 +358,15 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_cottage.webp',
+        place: 'cottage',
         mood: 'cozy',
-        pan: 'center',
         chars: [
-          { id: 'lulu', x: 20, y: 8, scale: 0.92 },
-          { id: 'toby', x: 68, y: 8, scale: 0.92, flip: true }
+          { id: 'lulu', x: 18, y: 8, scale: 0.92 },
+          { id: 'toby', x: 81, y: 8, scale: 0.92, flip: true }
         ],
         props: [
-          { emoji: '📖', label: 'Picture Book', vi: 'Cuốn truyện tranh', x: 44, y: 10, size: 84, role: 'object' },
-          { emoji: '🍪', label: 'Crunchy Cookies', vi: 'Bánh quy giòn', x: 56, y: 10, size: 66, role: 'object' }
+          { emoji: '📖', label: 'Picture Book', vi: 'Cuốn truyện tranh', x: 42, y: 10, size: 84, role: 'object' },
+          { emoji: '🍪', label: 'Crunchy Cookies', vi: 'Bánh quy giòn', x: 57, y: 10, size: 66, role: 'object' }
         ],
         en: 'They sip warm tea, eat crunchy cookies, and read a funny picture book together.',
         vi: 'Hai bạn nhâm nhi trà ấm, ăn bánh quy giòn tan và cùng nhau đọc một cuốn truyện tranh thật vui.',
@@ -393,9 +377,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/painted_home_meadow.webp',
+        place: 'meadow',
         mood: 'sunny',
-        pan: 'center',
         chars: [
           { id: 'lulu', x: 24, y: 10, scale: 0.94 },
           { id: 'toby', x: 58, y: 10, scale: 0.94, flip: true }
@@ -412,9 +395,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/painted_home_meadow.webp',
+        place: 'meadow',
         mood: 'sunny',
-        pan: 'right',
         chars: [
           { id: 'lulu', x: 24, y: 10, scale: 0.94 },
           { id: 'toby', x: 56, y: 10, scale: 0.94, flip: true }
@@ -464,19 +446,18 @@ const BOOKS_DATA = [
     titleVi: 'Toby Và Chú Cún Đi Lạc',
     subtitle: 'Lòng tốt & Giúp đỡ',
     minutes: '3 phút',
-    coverBg: 'assets/art/books/scene_forest.webp',
+    coverPlace: 'forest',
     coverChar: 'toby',
     coverEmoji: '🐶',
     accent: '#F97316',
     softBg: '#FFF7ED',
     pages: [
       {
-        bg: 'assets/art/books/scene_forest.webp',
+        place: 'forest',
         mood: 'morning',
-        pan: 'left',
         chars: [{ id: 'toby', x: 22, y: 10, scale: 0.96 }],
         props: [
-          { emoji: '🐕', svg: 'svg:brown_puppy', label: 'Little Puppy', vi: 'Chú cún con sau bụi cây', x: 68, y: 10, size: 104, role: 'actor' }
+          { emoji: '🐕', who: 'brown_puppy', label: 'Little Puppy', vi: 'Chú cún con sau bụi cây', x: 68, y: 10, size: 104, role: 'actor' }
         ],
         en: 'One sunny afternoon, Toby walks through the quiet park. Suddenly, he hears a tiny "Woof, woof!" behind a bush.',
         vi: 'Một buổi chiều nắng đẹp, Toby đi dạo qua công viên yên bình. Bỗng nhiên, cậu nghe thấy tiếng "Gâu, gâu!" khe khẽ sau bụi cây.',
@@ -487,12 +468,11 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_forest.webp',
+        place: 'forest',
         mood: 'sunny',
-        pan: 'center',
         chars: [{ id: 'toby', x: 22, y: 10, scale: 0.96 }],
         props: [
-          { emoji: '🐕', svg: 'svg:brown_puppy', label: 'Brown Puppy', vi: 'Cún nâu tai cụp', x: 62, y: 10, size: 112, role: 'actor' },
+          { emoji: '🐕', who: 'brown_puppy', label: 'Brown Puppy', vi: 'Cún nâu tai cụp', x: 62, y: 10, size: 112, role: 'actor' },
           { emoji: '💧', label: 'Fresh Water', vi: 'Nước mát cho cún', x: 44, y: 16, size: 64, role: 'object' }
         ],
         en: 'It is a little brown puppy with soft floppy ears. He looks scared and lost. Toby gently gives him fresh water.',
@@ -504,15 +484,14 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_path_flip.webp',
+        place: 'path',
         mood: 'sunny',
-        pan: 'left',
         chars: [
           { id: 'toby', x: 18, y: 10, scale: 0.92 },
           { id: 'leo', x: 70, y: 10, scale: 0.92, flip: true }
         ],
         props: [
-          { emoji: '🐕', svg: 'svg:brown_puppy', label: 'Max the Puppy', vi: 'Cún con Max', x: 46, y: 10, size: 104, role: 'actor' },
+          { emoji: '🐕', who: 'brown_puppy', label: 'Max the Puppy', vi: 'Cún con Max', x: 46, y: 10, size: 104, role: 'actor' },
           { emoji: '🏷️', label: 'Red Collar Tag', vi: 'Thẻ tên vòng cổ đỏ', x: 46, y: 48, size: 62, role: 'badge' }
         ],
         en: 'Leo comes to help. They look closely at the puppy\'s red collar. "Look!" says Toby. "His name is Max, and he lives near the bakery!"',
@@ -523,15 +502,14 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_path.webp',
+        place: 'path',
         mood: 'sunny',
-        pan: 'center',
         chars: [
           { id: 'toby', x: 16, y: 8, scale: 0.92 },
           { id: 'leo', x: 38, y: 8, scale: 0.92 }
         ],
         props: [
-          { emoji: '🐕', svg: 'svg:brown_puppy', label: 'Max Wagging Tail', vi: 'Max vẫy đuôi dẫn đường', x: 58, y: 10, size: 96, flip: true, role: 'actor' },
+          { emoji: '🐕', who: 'brown_puppy', label: 'Max Wagging Tail', vi: 'Max vẫy đuôi dẫn đường', x: 58, y: 10, size: 96, flip: true, role: 'actor' },
           { emoji: '🏪', label: 'Warm Bakery', vi: 'Tiệm bánh ấm áp', x: 82, y: 14, size: 124, role: 'scenery' },
           { emoji: '🥐', label: 'Fresh Bread', vi: 'Bánh thơm lừng', x: 82, y: 58, size: 56, role: 'badge' }
         ],
@@ -544,16 +522,15 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_valley_green.webp',
+        place: 'valley',
         mood: 'sunny',
-        pan: 'right',
         chars: [
           { id: 'toby', x: 18, y: 10, scale: 0.92 },
           { id: 'leo', x: 40, y: 10, scale: 0.92 }
         ],
         props: [
-          { emoji: '🐕', svg: 'svg:brown_puppy', label: 'Happy Max', vi: 'Max vui mừng đoàn tụ', x: 60, y: 10, size: 96, flip: true, role: 'actor' },
-          { emoji: '👩', svg: 'svg:mother_woman', label: 'Max\'s Family', vi: 'Gia đình của Max', x: 80, y: 10, size: 118, role: 'actor' },
+          { emoji: '🐕', who: 'brown_puppy', label: 'Happy Max', vi: 'Max vui mừng đoàn tụ', x: 60, y: 10, size: 96, flip: true, role: 'actor' },
+          { emoji: '👩', who: 'mother_woman', label: 'Max\'s Family', vi: 'Gia đình của Max', x: 80, y: 10, size: 118, role: 'actor' },
           { emoji: '❤️', label: 'Safe & Home', vi: 'An toàn về nhà', x: 70, y: 58, size: 54, role: 'badge' }
         ],
         en: 'Max\'s family runs out with big happy smiles. "Max! You are safe! Thank you so much for bringing him home!"',
@@ -565,16 +542,15 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_sunset.webp',
+        place: 'sunset',
         mood: 'sunset',
-        pan: 'center',
         chars: [
-          { id: 'toby', x: 24, y: 10, scale: 0.94 },
-          { id: 'leo', x: 58, y: 10, scale: 0.94, flip: true }
+          { id: 'toby', x: 20, y: 10, scale: 0.94 },
+          { id: 'leo', x: 76, y: 10, scale: 0.94, flip: true }
         ],
         props: [
-          { emoji: '🧁', label: 'Warm Muffins', vi: 'Bánh nướng cảm ơn', x: 42, y: 12, size: 80, role: 'object' },
-          { emoji: '⭐', label: 'Kind Hero', vi: 'Người tốt bụng', x: 78, y: 68, size: 56, role: 'badge' }
+          { emoji: '🧁', label: 'Warm Muffins', vi: 'Bánh nướng cảm ơn', x: 48, y: 12, size: 80, role: 'object' },
+          { emoji: '⭐', label: 'Kind Hero', vi: 'Người tốt bụng', x: 50, y: 68, size: 56, role: 'badge' }
         ],
         en: 'Max\'s owner gives Toby and Leo two warm muffins as a thank-you gift. Helping someone in need makes the heart shine bright.',
         vi: 'Chủ của Max tặng Toby và Leo hai chiếc bánh nướng ấm nóng để cảm ơn. Giúp đỡ người khác lúc khó khăn khiến trái tim mình luôn ấm áp và rạng rỡ.',
@@ -619,16 +595,15 @@ const BOOKS_DATA = [
     titleVi: 'Chuyến Dã Ngoại Trên Đồi Nắng',
     subtitle: 'Ẩm thực & Hợp tác',
     minutes: '3 phút',
-    coverBg: 'assets/art/painted_hub_games.webp',
+    coverPlace: 'park',
     coverChar: 'leo',
     coverEmoji: '🧺',
     accent: '#0EA5E9',
     softBg: '#F0F9FF',
     pages: [
       {
-        bg: 'assets/art/painted_hub_games.webp',
+        place: 'park',
         mood: 'sunny',
-        pan: 'left',
         chars: [
           { id: 'leo', x: 16, y: 10, scale: 0.9 },
           { id: 'mimi', x: 40, y: 10, scale: 0.9 }
@@ -645,16 +620,15 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_valley_green.webp',
+        place: 'valley',
         mood: 'sunny',
-        pan: 'center',
         chars: [
-          { id: 'mimi', x: 20, y: 10, scale: 0.92 },
-          { id: 'lulu', x: 66, y: 10, scale: 0.92, flip: true }
+          { id: 'mimi', x: 18, y: 10, scale: 0.92 },
+          { id: 'lulu', x: 82, y: 10, scale: 0.92, flip: true }
         ],
         props: [
-          { emoji: '🍎', label: 'Crisp Apples', vi: 'Táo đỏ giòn', x: 40, y: 12, size: 74, role: 'object' },
-          { emoji: '🍌', label: 'Sweet Bananas', vi: 'Chuối vàng ngọt', x: 54, y: 12, size: 74, role: 'object' }
+          { emoji: '🍎', label: 'Crisp Apples', vi: 'Táo đỏ giòn', x: 43, y: 12, size: 74, role: 'object' },
+          { emoji: '🍌', label: 'Sweet Bananas', vi: 'Chuối vàng ngọt', x: 59, y: 12, size: 74, role: 'object' }
         ],
         en: 'Everyone brings something yummy to share. Mimi packs crisp red apples, and Lulu brings sweet yellow bananas.',
         vi: 'Ai cũng mang theo món ngon để chia sẻ. Mimi gói những quả táo đỏ giòn, còn Lulu mang chuối vàng ngọt lịm.',
@@ -665,16 +639,15 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_valley_green.webp',
+        place: 'valley',
         mood: 'sunny',
-        pan: 'right',
         chars: [
-          { id: 'toby', x: 20, y: 10, scale: 0.92 },
-          { id: 'leo', x: 66, y: 10, scale: 0.92, flip: true }
+          { id: 'toby', x: 18, y: 10, scale: 0.92 },
+          { id: 'leo', x: 80, y: 10, scale: 0.92, flip: true }
         ],
         props: [
-          { emoji: '🥪', label: 'Sandwiches', vi: 'Bánh mì kẹp tươi', x: 40, y: 12, size: 78, role: 'object' },
-          { emoji: '🍉', label: 'Watermelon', vi: 'Dưa hấu mọng nước', x: 56, y: 12, size: 78, role: 'object' }
+          { emoji: '🥪', label: 'Sandwiches', vi: 'Bánh mì kẹp tươi', x: 42, y: 12, size: 78, role: 'object' },
+          { emoji: '🍉', label: 'Watermelon', vi: 'Dưa hấu mọng nước', x: 57, y: 12, size: 78, role: 'object' }
         ],
         en: 'Toby carries fresh sandwiches, and Leo brings juicy slices of watermelon. They spread a large blanket on the soft grass.',
         vi: 'Toby xách theo bánh mì kẹp tươi ngon, còn Leo mang dưa hấu mọng nước. Các bạn trải một tấm thảm rộng trên bãi cỏ êm.',
@@ -685,9 +658,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/painted_hub_phonics.webp',
+        place: 'meadow',
         mood: 'sunny',
-        pan: 'center',
         chars: [
           { id: 'lulu', x: 18, y: 10, scale: 0.9 },
           { id: 'toby', x: 68, y: 10, scale: 0.9, flip: true }
@@ -705,9 +677,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_hills.webp',
+        place: 'hills',
         mood: 'morning',
-        pan: 'center',
         chars: [
           { id: 'mimi', x: 22, y: 10, scale: 0.92 },
           { id: 'leo', x: 64, y: 10, scale: 0.92, flip: true }
@@ -723,9 +694,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_sunset.webp',
+        place: 'sunset',
         mood: 'sunset',
-        pan: 'right',
         chars: [
           { id: 'leo', x: 14, y: 10, scale: 0.85 },
           { id: 'mimi', x: 36, y: 10, scale: 0.85 },
@@ -777,16 +747,15 @@ const BOOKS_DATA = [
     titleVi: 'Bí Mật Rạn San Hô',
     subtitle: 'Đại dương & Bảo vệ biển xanh',
     minutes: '3 phút',
-    coverBg: 'assets/art/painted_bg_ocean.webp',
+    coverPlace: 'ocean',
     coverChar: 'leo',
     coverEmoji: '🐳',
     accent: '#0284C7',
     softBg: '#E0F2FE',
     pages: [
       {
-        bg: 'assets/art/painted_bg_ocean.webp',
+        place: 'ocean',
         mood: 'ocean',
-        pan: 'center',
         chars: [{ id: 'leo', x: 18, y: 8, scale: 0.94 }],
         props: [
           { emoji: '🤿', label: 'Diving Mask', vi: 'Kính lặn biển', x: 50, y: 54, size: 70, role: 'object' },
@@ -800,9 +769,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/painted_bg_ocean.webp',
+        place: 'ocean',
         mood: 'ocean',
-        pan: 'left',
         chars: [{ id: 'leo', x: 18, y: 8, scale: 0.9 }],
         props: [
           { emoji: '🐳', label: 'Baby Whale', vi: 'Cá voi con hiền lành', x: 64, y: 42, size: 112, role: 'actor' },
@@ -816,9 +784,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/painted_bg_ocean.webp',
+        place: 'ocean',
         mood: 'ocean',
-        pan: 'right',
         chars: [{ id: 'leo', x: 18, y: 8, scale: 0.9 }],
         props: [
           { emoji: '🐢', label: 'Sea Turtle', vi: 'Rùa biển lo lắng', x: 62, y: 34, size: 98, role: 'actor' },
@@ -832,9 +799,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/painted_bg_ocean.webp',
+        place: 'ocean',
         mood: 'ocean',
-        pan: 'center',
         chars: [{ id: 'leo', x: 22, y: 8, scale: 0.94 }],
         props: [
           { emoji: '♻️', label: 'Clean Reef', vi: 'Nhặt rác bảo vệ biển', x: 52, y: 42, size: 74, role: 'badge' },
@@ -848,9 +814,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/painted_bg_ocean.webp',
+        place: 'ocean',
         mood: 'ocean',
-        pan: 'left',
         chars: [{ id: 'leo', x: 18, y: 8, scale: 0.92 }],
         props: [
           { emoji: '🐙', label: 'Shy Octopus', vi: 'Bạch tuộc dễ thương', x: 54, y: 18, size: 92, role: 'actor' },
@@ -864,9 +829,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_beach.webp',
+        place: 'beach',
         mood: 'sunset',
-        pan: 'center',
         chars: [
           { id: 'leo', x: 24, y: 8, scale: 0.94 },
           { id: 'mimi', x: 74, y: 8, scale: 0.94, flip: true }
@@ -917,16 +881,15 @@ const BOOKS_DATA = [
     titleVi: 'Cánh Diều Gió Của Mimi',
     subtitle: 'Khoa học nhỏ & Kiên trì',
     minutes: '3 phút',
-    coverBg: 'assets/art/books/scene_hills.webp',
+    coverPlace: 'hills',
     coverChar: 'mimi',
     coverEmoji: '🪁',
     accent: '#8B5CF6',
     softBg: '#F5F3FF',
     pages: [
       {
-        bg: 'assets/art/painted_bg_montessori.webp',
+        place: 'playroom',
         mood: 'morning',
-        pan: 'left',
         chars: [{ id: 'mimi', x: 20, y: 8, scale: 0.94 }],
         props: [
           { emoji: '🪁', label: 'Diamond Kite', vi: 'Cánh diều hình thoi', x: 62, y: 22, size: 88, role: 'object' },
@@ -940,9 +903,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_hills.webp',
+        place: 'hills',
         mood: 'windy',
-        pan: 'center',
         chars: [
           { id: 'mimi', x: 20, y: 10, scale: 0.92 },
           { id: 'toby', x: 66, y: 10, scale: 0.92, flip: true }
@@ -959,9 +921,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_cottage.webp',
+        place: 'cottage',
         mood: 'cozy',
-        pan: 'right',
         chars: [
           { id: 'mimi', x: 22, y: 8, scale: 0.92 },
           { id: 'toby', x: 66, y: 8, scale: 0.92, flip: true }
@@ -978,9 +939,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_hills.webp',
+        place: 'hills',
         mood: 'windy',
-        pan: 'left',
         chars: [{ id: 'mimi', x: 20, y: 10, scale: 0.94 }],
         props: [
           { emoji: '🪁', label: 'Soaring Kite', vi: 'Diều bay cao', x: 66, y: 58, size: 96, role: 'object' },
@@ -994,9 +954,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_hills_wide.webp',
+        place: 'hills',
         mood: 'sunny',
-        pan: 'center',
         chars: [
           { id: 'mimi', x: 18, y: 10, scale: 0.92 },
           { id: 'toby', x: 66, y: 10, scale: 0.92, flip: true }
@@ -1013,9 +972,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_sunset.webp',
+        place: 'sunset',
         mood: 'sunset',
-        pan: 'center',
         chars: [
           { id: 'mimi', x: 24, y: 10, scale: 0.94 },
           { id: 'toby', x: 58, y: 10, scale: 0.94, flip: true }
@@ -1065,16 +1023,15 @@ const BOOKS_DATA = [
     titleVi: 'Thư Viện Ánh Sao',
     subtitle: 'Trí tưởng tượng & Tri thức',
     minutes: '4 phút',
-    coverBg: 'assets/art/painted_hub_srs.webp',
+    coverPlace: 'library',
     coverChar: 'lulu',
     coverEmoji: '✨',
     accent: '#4F46E5',
     softBg: '#EEF2FF',
     pages: [
       {
-        bg: 'assets/art/painted_hub_srs.webp',
+        place: 'night',
         mood: 'starry',
-        pan: 'center',
         chars: [{ id: 'lulu', x: 18, y: 10, scale: 0.94 }],
         props: [
           { emoji: '🏮', label: 'Golden Lantern', vi: 'Đèn lồng vàng', x: 64, y: 48, size: 74, role: 'object' },
@@ -1088,16 +1045,15 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_cottage.webp',
+        place: 'library',
         mood: 'cozy',
-        pan: 'left',
         chars: [
           { id: 'lulu', x: 18, y: 10, scale: 0.92 },
-          { id: 'mimi', x: 68, y: 10, scale: 0.92, flip: true }
+          { id: 'mimi', x: 80, y: 10, scale: 0.92, flip: true }
         ],
         props: [
           { emoji: '📖', label: 'Silver-Bound Volume', vi: 'Cuốn sách bìa bạc', x: 42, y: 12, size: 84, role: 'object' },
-          { emoji: '🧭', label: 'Brass Compass', vi: 'La bàn bằng đồng', x: 56, y: 14, size: 68, role: 'object' }
+          { emoji: '🧭', label: 'Brass Compass', vi: 'La bàn bằng đồng', x: 57, y: 14, size: 68, role: 'object' }
         ],
         en: 'Lulu and Mimi stepped inside and found shelves curving up like wooden staircases. One silver-bound volume rested on a pedestal with a tiny brass compass.',
         vi: 'Lulu và Mimi bước vào trong và thấy những kệ sách uốn lượn như cầu thang gỗ. Một cuốn sách bìa bạc nằm trên bục cùng chiếc la bàn đồng nhỏ.',
@@ -1107,9 +1063,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/painted_bg_ocean.webp',
+        place: 'ocean',
         mood: 'ocean',
-        pan: 'center',
         chars: [{ id: 'lulu', x: 20, y: 8, scale: 0.9 }],
         props: [
           { emoji: '🐋', label: 'Giant Whale', vi: 'Cá voi đại dương', x: 66, y: 46, size: 104, role: 'actor' },
@@ -1123,12 +1078,11 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_night.webp',
+        place: 'night',
         mood: 'starry',
-        pan: 'center',
         chars: [{ id: 'mimi', x: 20, y: 10, scale: 0.9 }],
         props: [
-          { emoji: '🌌', svg: 'svg:galaxy_swirl', label: 'Distant Galaxy', vi: 'Thiên hà xa xôi', x: 68, y: 46, size: 122, role: 'scenery' },
+          { emoji: '🌌', who: 'galaxy_swirl', label: 'Distant Galaxy', vi: 'Thiên hà xa xôi', x: 68, y: 46, size: 122, role: 'scenery' },
           { emoji: '🌙', label: 'Crescent Moon', vi: 'Trăng lưỡi liềm', x: 44, y: 64, size: 74, role: 'scenery' },
           { emoji: '📖', label: 'Magic of Books', vi: 'Sách mở ra vũ trụ', x: 54, y: 12, size: 80, role: 'object' }
         ],
@@ -1140,9 +1094,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/painted_hub_vocab.webp',
+        place: 'library',
         mood: 'cozy',
-        pan: 'center',
         chars: [
           { id: 'lulu', x: 18, y: 10, scale: 0.92 },
           { id: 'mimi', x: 66, y: 10, scale: 0.92, flip: true }
@@ -1158,9 +1111,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/painted_hub_srs.webp',
+        place: 'night',
         mood: 'starry',
-        pan: 'center',
         chars: [
           { id: 'lulu', x: 24, y: 10, scale: 0.92 },
           { id: 'mimi', x: 58, y: 10, scale: 0.92, flip: true }
@@ -1210,16 +1162,15 @@ const BOOKS_DATA = [
     titleVi: 'Hành Trình Qua Thung Lũng Xanh',
     subtitle: 'Địa lý & Tinh thần đồng đội',
     minutes: '4 phút',
-    coverBg: 'assets/art/books/scene_valley_green.webp',
+    coverPlace: 'valley',
     coverChar: 'toby',
     coverEmoji: '🧭',
     accent: '#059669',
     softBg: '#ECFDF5',
     pages: [
       {
-        bg: 'assets/art/books/scene_valley_green.webp',
+        place: 'valley',
         mood: 'morning',
-        pan: 'left',
         chars: [
           { id: 'leo', x: 18, y: 10, scale: 0.92 },
           { id: 'toby', x: 46, y: 10, scale: 0.92 }
@@ -1236,9 +1187,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_path.webp',
+        place: 'path',
         mood: 'sunny',
-        pan: 'center',
         chars: [
           { id: 'leo', x: 20, y: 10, scale: 0.92 },
           { id: 'toby', x: 64, y: 10, scale: 0.92, flip: true }
@@ -1255,9 +1205,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_forest.webp',
+        place: 'forest',
         mood: 'rainy',
-        pan: 'center',
         chars: [
           { id: 'leo', x: 24, y: 10, scale: 0.92 },
           { id: 'toby', x: 66, y: 10, scale: 0.92, flip: true }
@@ -1273,9 +1222,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/painted_home_meadow.webp',
+        place: 'meadow',
         mood: 'sunny',
-        pan: 'right',
         chars: [
           { id: 'leo', x: 18, y: 10, scale: 0.92 },
           { id: 'toby', x: 66, y: 10, scale: 0.92, flip: true }
@@ -1292,9 +1240,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_sunset.webp',
+        place: 'sunset',
         mood: 'sunset',
-        pan: 'center',
         chars: [
           { id: 'leo', x: 22, y: 10, scale: 0.92 },
           { id: 'toby', x: 64, y: 10, scale: 0.92, flip: true }
@@ -1310,16 +1257,15 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_valley_green.webp',
+        place: 'valley',
         mood: 'sunset',
-        pan: 'center',
         chars: [
-          { id: 'leo', x: 24, y: 10, scale: 0.94 },
-          { id: 'toby', x: 58, y: 10, scale: 0.94, flip: true }
+          { id: 'leo', x: 20, y: 10, scale: 0.94 },
+          { id: 'toby', x: 76, y: 10, scale: 0.94, flip: true }
         ],
         props: [
-          { emoji: '🗺️', label: 'Next Map', vi: 'Bản đồ hành trình mới', x: 42, y: 12, size: 78, role: 'object' },
-          { emoji: '⭐', label: 'Adventure', vi: 'Tinh thần đồng đội', x: 78, y: 68, size: 58, role: 'badge' }
+          { emoji: '🗺️', label: 'Next Map', vi: 'Bản đồ hành trình mới', x: 48, y: 12, size: 78, role: 'object' },
+          { emoji: '⭐', label: 'Adventure', vi: 'Tinh thần đồng đội', x: 50, y: 68, size: 58, role: 'badge' }
         ],
         en: 'Every great journey requires patience, preparation, and a partner you can trust. Leo and Toby were already planning their next map.',
         vi: 'Mọi hành trình tuyệt vời đều cần sự kiên nhẫn, chuẩn bị kỹ lưỡng và một người bạn đồng hành đáng tin cậy. Leo và Toby đã bắt đầu vẽ tấm bản đồ tiếp theo.',
@@ -1363,19 +1309,18 @@ const BOOKS_DATA = [
     titleVi: 'Lời Hứa Của Người Thợ Đồng Hồ',
     subtitle: 'Thời gian, Trách nhiệm & Sáng tạo',
     minutes: '4 phút',
-    coverBg: 'assets/art/books/scene_autumn.webp',
+    coverPlace: 'workshop',
     coverChar: 'mimi',
     coverEmoji: '🕰️',
     accent: '#D97706',
     softBg: '#FFFBEB',
     pages: [
       {
-        bg: 'assets/art/books/scene_autumn.webp',
+        place: 'autumn',
         mood: 'morning',
-        pan: 'left',
         chars: [{ id: 'mimi', x: 20, y: 10, scale: 0.92 }],
         props: [
-          { emoji: '🕰️', svg: 'svg:clock_tower', label: 'Golden Tower Clock', vi: 'Tháp đồng hồ vàng', x: 64, y: 8, w: 156, h: 215, role: 'scenery' },
+          { emoji: '🕰️', who: 'clock_tower', label: 'Golden Tower Clock', vi: 'Tháp đồng hồ vàng', x: 64, y: 8, w: 156, h: 215, role: 'scenery' },
           { emoji: '🍂', label: 'Autumn Morning', vi: 'Buổi sáng mùa thu', x: 84, y: 62, size: 60, role: 'badge' }
         ],
         en: 'For fifty years, the golden tower clock at Meadow Square chimed every sunrise without fail. One autumn morning, however, its great brass hands suddenly fell silent.',
@@ -1386,15 +1331,14 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_cottage.webp',
+        place: 'workshop',
         mood: 'cozy',
-        pan: 'center',
         chars: [
-          { id: 'mimi', x: 20, y: 8, scale: 0.92 },
-          { id: 'leo', x: 68, y: 8, scale: 0.92, flip: true }
+          { id: 'mimi', x: 18, y: 8, scale: 0.92 },
+          { id: 'leo', x: 80, y: 8, scale: 0.92, flip: true }
         ],
         props: [
-          { emoji: '⚙️', label: 'Cogwheels', vi: 'Hệ thống bánh răng', x: 44, y: 12, size: 88, role: 'object' },
+          { emoji: '⚙️', label: 'Cogwheels', vi: 'Hệ thống bánh răng', x: 46, y: 12, size: 88, role: 'object' },
           { emoji: '🔍', label: 'Inspect Carefully', vi: 'Soi kính kiểm tra', x: 52, y: 46, size: 68, role: 'object' }
         ],
         en: 'Mimi, the young apprentice clockmaker, climbed the spiral staircase with Leo. Instead of guessing, she carefully examined every tiny spring and cogwheel under warm lamplight.',
@@ -1405,9 +1349,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_cottage.webp',
+        place: 'workshop',
         mood: 'cozy',
-        pan: 'right',
         chars: [{ id: 'mimi', x: 22, y: 8, scale: 0.94 }],
         props: [
           { emoji: '⚙️', label: 'Main Gear Wheel', vi: 'Bánh răng chính', x: 58, y: 12, size: 98, role: 'object' },
@@ -1421,15 +1364,14 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_cottage.webp',
+        place: 'workshop',
         mood: 'cozy',
-        pan: 'left',
         chars: [
-          { id: 'mimi', x: 20, y: 8, scale: 0.92 },
-          { id: 'leo', x: 66, y: 8, scale: 0.92, flip: true }
+          { id: 'mimi', x: 18, y: 8, scale: 0.92 },
+          { id: 'leo', x: 80, y: 8, scale: 0.92, flip: true }
         ],
         props: [
-          { emoji: '🔧', label: 'Precision Tools', vi: 'Dụng cụ chế tác', x: 42, y: 12, size: 80, role: 'object' },
+          { emoji: '🔧', label: 'Precision Tools', vi: 'Dụng cụ chế tác', x: 44, y: 12, size: 80, role: 'object' },
           { emoji: '⚙️', label: 'New Brass Gear', vi: 'Bánh răng đồng mới', x: 54, y: 36, size: 74, role: 'object' }
         ],
         en: 'Hour after hour, Mimi shaped a replacement brass gear with steady hands while Leo polished the pendulum. Precision demanded patience, and neither of them rushed the craft.',
@@ -1440,15 +1382,14 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_valley_green.webp',
+        place: 'valley',
         mood: 'sunny',
-        pan: 'center',
         chars: [
           { id: 'mimi', x: 18, y: 10, scale: 0.9 },
           { id: 'leo', x: 78, y: 10, scale: 0.9, flip: true }
         ],
         props: [
-          { emoji: '🕰️', svg: 'svg:clock_tower', label: 'Tower Clock Chiming', vi: 'Tháp đồng hồ điểm chuông', x: 48, y: 8, w: 152, h: 210, role: 'scenery' },
+          { emoji: '🕰️', who: 'clock_tower', label: 'Tower Clock Chiming', vi: 'Tháp đồng hồ điểm chuông', x: 48, y: 8, w: 152, h: 210, role: 'scenery' },
           { emoji: '🔔', label: 'Bong! Chime!', vi: 'Tiếng chuông vang vọng', x: 48, y: 74, size: 62, role: 'badge' }
         ],
         en: 'At dawn, the final screw clicked into place. Tick... tock... Bong! A rich, resonant chime echoed across the sunlit square, and townsfolk below burst into applause.',
@@ -1459,15 +1400,14 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_sunset.webp',
+        place: 'sunset',
         mood: 'sunset',
-        pan: 'center',
         chars: [
           { id: 'mimi', x: 22, y: 10, scale: 0.94 },
           { id: 'leo', x: 52, y: 10, scale: 0.94, flip: true }
         ],
         props: [
-          { emoji: '🕰️', svg: 'svg:clock_tower', label: 'Promise Kept', vi: 'Tháp đồng hồ bình yên', x: 80, y: 8, w: 142, h: 196, role: 'scenery' }
+          { emoji: '🕰️', who: 'clock_tower', label: 'Promise Kept', vi: 'Tháp đồng hồ bình yên', x: 80, y: 8, w: 142, h: 196, role: 'scenery' }
         ],
         en: 'Mimi smiled at the golden horizon. Keeping a promise is never about grand speeches—it is built quietly, one careful step at a time.',
         vi: 'Mimi mỉm cười nhìn chân trời rực nắng. Giữ trọn một lời hứa chưa bao giờ nằm ở những lời nói hoa mỹ — mà được xây nên lặng lẽ qua từng bước đi cẩn trọng mỗi ngày.',
@@ -1514,24 +1454,20 @@ const BOOKS_DATA = [
     moralEn: 'Slow and steady wins the race.',
     moralVi: 'Chậm mà chắc, kiên trì không bỏ cuộc sẽ giành chiến thắng.',
     minutes: '2 phút',
-    coverBg: 'assets/art/books/scene_path.webp',
+    coverPlace: 'path',
     coverChar: 'lulu',
-    coverActors: [
-      { emoji: '🐇', x: 26, y: 6, size: 78, flip: true },
-      { emoji: '🐢', x: 56, y: 6, size: 72, flip: true }
-    ],
+    coverActors: [{ who: 'hare', x: 30, y: 6, size: 66 }, { who: 'tortoise', x: 60, y: 4, size: 48 }],
     coverEmoji: '🏁',
     accent: '#10B981',
     softBg: '#ECFDF5',
     pages: [
       {
-        bg: 'assets/art/books/scene_path.webp',
+        place: 'path',
         mood: 'sunny',
-        pan: 'left',
         chars: [],
         props: [
-          { emoji: '🐇', label: 'Fast Hare', vi: 'Thỏ chạy nhanh', x: 24, y: 10, size: 112, flip: true, role: 'actor' },
-          { emoji: '🐢', label: 'Tortoise', vi: 'Bạn Rùa', x: 52, y: 10, size: 96, flip: true, role: 'actor' },
+          { emoji: '🐇', label: 'Fast Hare', vi: 'Thỏ chạy nhanh', x: 24, y: 10, size: 112, role: 'actor' },
+          { emoji: '🐢', who: 'tortoise', label: 'Tortoise', vi: 'Bạn Rùa', x: 52, y: 10, size: 96, role: 'actor' },
           { emoji: '🌳', label: 'Big Tree', vi: 'Cây cổ thụ (Đích)', x: 84, y: 24, size: 120, role: 'scenery' },
           { emoji: '🏁', label: 'Start Race', vi: 'Vạch xuất phát', x: 38, y: 42, size: 58, role: 'badge' }
         ],
@@ -1544,14 +1480,13 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_path.webp',
+        place: 'path',
         mood: 'sunny',
-        pan: 'center',
         chars: [],
         props: [
-          { emoji: '🐢', label: 'Step by Step', vi: 'Đi từng bước', x: 22, y: 10, size: 94, flip: true, role: 'actor' },
+          { emoji: '🐢', who: 'tortoise', label: 'Step by Step', vi: 'Đi từng bước', x: 22, y: 10, size: 94, role: 'actor' },
           { emoji: '💨', label: 'Zoom!', vi: 'Phóng vút đi', x: 54, y: 18, size: 64, role: 'badge' },
-          { emoji: '🐇', label: 'Hare Ahead', vi: 'Thỏ phóng lên trước', x: 76, y: 16, size: 114, flip: true, role: 'actor' }
+          { emoji: '🐇', label: 'Hare Ahead', vi: 'Thỏ phóng lên trước', x: 76, y: 16, size: 114, role: 'actor' }
         ],
         en: 'Ready, set, go! The hare zoomed far ahead in a flash. The little tortoise just smiled and walked step by step.',
         vi: 'Chuẩn bị, bắt đầu! Thỏ phóng vút lên phía trước trong chớp mắt. Rùa nhỏ chỉ mỉm cười và bước đi từng bước một.',
@@ -1561,15 +1496,14 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_hills.webp',
+        place: 'hills',
         mood: 'morning',
-        pan: 'right',
         chars: [],
         props: [
           { emoji: '🌳', label: 'Shady Tree', vi: 'Gốc cây râm mát', x: 64, y: 14, size: 148, role: 'scenery' },
-          { emoji: '🐇', label: 'Sleeping Hare', vi: 'Thỏ nằm ngủ', x: 54, y: 8, size: 106, role: 'actor' },
+          { emoji: '🐇', who: 'harenap', label: 'Sleeping Hare', vi: 'Thỏ nằm ngủ', x: 54, y: 8, size: 106, role: 'actor' },
           { emoji: '💤', label: 'Quick Nap', vi: 'Ngủ trưa khò khò', x: 46, y: 42, size: 60, role: 'badge' },
-          { emoji: '🐢', label: 'Tortoise Coming', vi: 'Rùa đang đi tới', x: 18, y: 12, size: 74, flip: true, role: 'actor' }
+          { emoji: '🐢', who: 'tortoise', label: 'Tortoise Coming', vi: 'Rùa đang đi tới', x: 18, y: 12, size: 74, role: 'actor' }
         ],
         en: 'The hare looked back and saw no one. "I am so fast! I have time for a quick nap," he yawned under a shady tree.',
         vi: 'Thỏ ngoái lại chẳng thấy ai. "Mình chạy nhanh thế này cơ mà! Nghỉ chợp mắt một lát cũng kịp," Thỏ ngáp dài dưới gốc cây mát.',
@@ -1579,15 +1513,14 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_path.webp',
+        place: 'path',
         mood: 'sunny',
-        pan: 'left',
         chars: [],
         props: [
           { emoji: '🌳', label: 'Tree', vi: 'Gốc cây', x: 24, y: 20, size: 128, role: 'scenery' },
-          { emoji: '🐇', label: 'Sound Asleep', vi: 'Thỏ vẫn ngủ say', x: 28, y: 10, size: 96, role: 'actor' },
+          { emoji: '🐇', who: 'harenap', label: 'Sound Asleep', vi: 'Thỏ vẫn ngủ say', x: 28, y: 10, size: 96, role: 'actor' },
           { emoji: '💤', label: 'Zzz', vi: 'Ngủ say', x: 34, y: 42, size: 52, role: 'badge' },
-          { emoji: '🐢', label: 'Passed the Hare!', vi: 'Rùa vượt lên trước', x: 72, y: 10, size: 112, flip: true, role: 'actor' }
+          { emoji: '🐢', who: 'tortoise', label: 'Passed the Hare!', vi: 'Rùa vượt lên trước', x: 72, y: 10, size: 112, role: 'actor' }
         ],
         en: 'While the hare slept soundly, the tortoise kept going. He did not stop, and he did not give up. Quietly, he passed the sleeping hare!',
         vi: 'Trong lúc Thỏ ngủ say giấc, Rùa vẫn bền bỉ tiến về phía trước. Cậu không dừng lại cũng chẳng bỏ cuộc, rồi lặng lẽ vượt qua bạn Thỏ đang ngủ!',
@@ -1597,13 +1530,12 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_path_flip.webp',
+        place: 'path',
         mood: 'sunny',
-        pan: 'center',
         chars: [],
         props: [
-          { emoji: '🐇', label: 'Too Late!', vi: 'Thỏ đuổi theo', x: 20, y: 14, size: 96, flip: true, role: 'actor' },
-          { emoji: '🐢', label: 'Winner!', vi: 'Rùa về đích trước', x: 64, y: 10, size: 118, flip: true, role: 'actor' },
+          { emoji: '🐇', label: 'Too Late!', vi: 'Thỏ đuổi theo', x: 20, y: 14, size: 96, role: 'actor' },
+          { emoji: '🐢', who: 'tortoise', label: 'Winner!', vi: 'Rùa về đích trước', x: 64, y: 10, size: 118, role: 'actor' },
           { emoji: '🏁', label: 'Finish Line', vi: 'Vạch đích', x: 80, y: 14, size: 104, role: 'scenery' },
           { emoji: '🎉', label: 'Cheer!', vi: 'Reo hò cổ vũ', x: 64, y: 52, size: 62, role: 'badge' }
         ],
@@ -1615,14 +1547,13 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_sunset.webp',
+        place: 'sunset',
         mood: 'sunset',
-        pan: 'center',
         chars: [],
         props: [
-          { emoji: '🐇', label: 'Humble Hare', vi: 'Thỏ mỉm cười', x: 30, y: 10, size: 108, flip: true, role: 'actor' },
+          { emoji: '🐇', label: 'Humble Hare', vi: 'Thỏ mỉm cười', x: 30, y: 10, size: 108, role: 'actor' },
           { emoji: '🏆', label: 'Winner Trophy', vi: 'Cúp chiến thắng', x: 50, y: 12, size: 92, role: 'object' },
-          { emoji: '🐢', label: 'Steady Tortoise', vi: 'Rùa kiên trì', x: 70, y: 10, size: 104, role: 'actor' }
+          { emoji: '🐢', who: 'tortoise', label: 'Steady Tortoise', vi: 'Rùa kiên trì', x: 70, y: 10, size: 104, role: 'actor' }
         ],
         en: 'The hare smiled and shook the tortoise\'s hand. "You taught me a great lesson today: slow and steady wins the race!"',
         vi: 'Thỏ mỉm cười bắt tay chúc mừng Rùa. "Hôm nay bạn đã dạy mình một bài học thật quý: chậm mà chắc sẽ giành chiến thắng!"',
@@ -1669,23 +1600,19 @@ const BOOKS_DATA = [
     moralEn: 'Work hard today so you are ready for tomorrow.',
     moralVi: 'Chăm chỉ chuẩn bị từ hôm nay để luôn vững vàng cho ngày mai.',
     minutes: '3 phút',
-    coverBg: 'assets/art/books/scene_valley_green.webp',
+    coverPlace: 'valley',
     coverChar: 'mimi',
-    coverActors: [
-      { emoji: '🐜', x: 26, y: 6, size: 76, flip: true },
-      { emoji: '🦗', x: 58, y: 8, size: 78 }
-    ],
+    coverActors: [{ who: 'ant', x: 28, y: 5, size: 58 }, { who: 'hopper', x: 58, y: 5, size: 66 }],
     coverEmoji: '🌾',
     accent: '#EA580C',
     softBg: '#FFF7ED',
     pages: [
       {
-        bg: 'assets/art/books/scene_valley_green.webp',
+        place: 'valley',
         mood: 'sunny',
-        pan: 'left',
         chars: [],
         props: [
-          { emoji: '🐜', label: 'Little Ant', vi: 'Kiến nhỏ chăm chỉ', x: 26, y: 10, size: 106, flip: true, role: 'actor' },
+          { emoji: '🐜', label: 'Little Ant', vi: 'Kiến nhỏ chăm chỉ', x: 26, y: 10, size: 106, role: 'actor' },
           { emoji: '🌾', label: 'Grain of Wheat', vi: 'Bó lúa mì', x: 38, y: 20, size: 84, role: 'object' },
           { emoji: '🦗', label: 'Grasshopper', vi: 'Châu Chấu ca hát', x: 74, y: 12, size: 112, role: 'actor' },
           { emoji: '☀️', label: 'Summer Sun', vi: 'Nắng mùa hè', x: 84, y: 66, size: 68, role: 'badge' }
@@ -1699,15 +1626,14 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_hills.webp',
+        place: 'hills',
         mood: 'sunny',
-        pan: 'center',
         chars: [],
         props: [
-          { emoji: '🐜', label: 'Store Food', vi: 'Kiến tích trữ lương thực', x: 26, y: 10, size: 104, flip: true, role: 'actor' },
+          { emoji: '🐜', label: 'Store Food', vi: 'Kiến tích trữ lương thực', x: 26, y: 10, size: 104, role: 'actor' },
           { emoji: '🧺', label: 'Food Basket', vi: 'Giỏ lương thực', x: 42, y: 10, size: 80, role: 'object' },
           { emoji: '🦗', label: 'Sing & Dance', vi: 'Châu Chấu hát múa', x: 72, y: 12, size: 114, role: 'actor' },
-          { emoji: '🎻', label: 'Violin Music', vi: 'Đàn vĩ cầm', x: 64, y: 34, size: 74, role: 'object' },
+          { emoji: '🎻', label: 'Violin Music', vi: 'Đàn vĩ cầm', x: 50, y: 44, size: 74, role: 'object' },
           { emoji: '🎵', label: 'Song', vi: 'Khúc nhạc', x: 80, y: 56, size: 56, role: 'badge' }
         ],
         en: '"Why do you work so hard, Ant? Come sing and dance with me!" laughed the grasshopper. "Winter is coming, and I must store food," replied the ant.',
@@ -1718,12 +1644,11 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_autumn.webp',
+        place: 'autumn',
         mood: 'morning',
-        pan: 'right',
         chars: [],
         props: [
-          { emoji: '🐜', label: 'Busy Ant', vi: 'Kiến gom hạt mùa thu', x: 30, y: 10, size: 108, flip: true, role: 'actor' },
+          { emoji: '🐜', label: 'Busy Ant', vi: 'Kiến gom hạt mùa thu', x: 30, y: 10, size: 108, role: 'actor' },
           { emoji: '🌰', label: 'Acorns & Nuts', vi: 'Hạt dẻ tích trữ', x: 52, y: 10, size: 84, role: 'object' },
           { emoji: '🏡', label: 'Cozy Nest', vi: 'Tổ Kiến ấm áp', x: 78, y: 16, size: 118, role: 'scenery' },
           { emoji: '🍂', label: 'Autumn Leaves', vi: 'Lá vàng mùa thu', x: 24, y: 58, size: 68, role: 'badge' }
@@ -1736,12 +1661,11 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_winter.webp',
+        place: 'winter',
         mood: 'snowy',
-        pan: 'center',
         chars: [],
         props: [
-          { emoji: '🦗', label: 'Cold Grasshopper', vi: 'Châu Chấu lạnh và đói', x: 38, y: 10, size: 114, flip: true, role: 'actor' },
+          { emoji: '🦗', label: 'Cold Grasshopper', vi: 'Châu Chấu lạnh và đói', x: 38, y: 10, size: 114, role: 'actor' },
           { emoji: '⛄', label: 'Snowy Field', vi: 'Cánh đồng tuyết trắng', x: 74, y: 14, size: 106, role: 'scenery' },
           { emoji: '❄️', label: 'Freezing Wind', vi: 'Gió đông lạnh buốt', x: 24, y: 60, size: 66, role: 'badge' }
         ],
@@ -1753,12 +1677,11 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_cottage.webp',
+        place: 'cottage',
         mood: 'cozy',
-        pan: 'center',
         chars: [],
         props: [
-          { emoji: '🐜', label: 'Kind Ant', vi: 'Kiến tốt bụng', x: 26, y: 8, size: 108, flip: true, role: 'actor' },
+          { emoji: '🐜', label: 'Kind Ant', vi: 'Kiến tốt bụng', x: 26, y: 8, size: 108, role: 'actor' },
           { emoji: '🍲', label: 'Warm Soup', vi: 'Bát súp nóng hổi', x: 50, y: 12, size: 96, role: 'object' },
           { emoji: '🦗', label: 'Grateful Friend', vi: 'Châu Chấu cảm động', x: 74, y: 10, size: 108, role: 'actor' }
         ],
@@ -1770,12 +1693,11 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_valley_green.webp',
+        place: 'valley',
         mood: 'sunny',
-        pan: 'center',
         chars: [],
         props: [
-          { emoji: '🐜', label: 'Ant', vi: 'Kiến chăm chỉ', x: 30, y: 10, size: 106, flip: true, role: 'actor' },
+          { emoji: '🐜', label: 'Ant', vi: 'Kiến chăm chỉ', x: 30, y: 10, size: 106, role: 'actor' },
           { emoji: '🌾', label: 'Work Together', vi: 'Cùng thu hoạch', x: 50, y: 12, size: 86, role: 'object' },
           { emoji: '🦗', label: 'Grasshopper', vi: 'Châu Chấu giữ lời hứa', x: 70, y: 10, size: 108, role: 'actor' },
           { emoji: '🎵', label: 'Joyful Song', vi: 'Tiếng nhạc vui', x: 52, y: 58, size: 58, role: 'badge' }
@@ -1825,17 +1747,17 @@ const BOOKS_DATA = [
     moralEn: 'No act of kindness, no matter how small, is ever wasted.',
     moralVi: 'Không có lòng tốt nào là nhỏ bé — ai cũng có thể giúp ích khi bạn cần.',
     minutes: '3 phút',
-    coverBg: 'assets/art/books/scene_forest.webp',
+    coverPlace: 'forest',
+    coverActors: [{ who: 'leo', x: 30, y: 4, size: 74 }, { who: 'littlemouse', x: 62, y: 5, size: 36 }],
     coverChar: 'leo',
     coverEmoji: '🐁',
     accent: '#D97706',
     softBg: '#FFFBEB',
     pages: [
       {
-        bg: 'assets/art/books/scene_path.webp',
+        place: 'path',
         mood: 'sunny',
-        pan: 'left',
-        chars: [{ id: 'leo', x: 30, y: 8, scale: 1.0 }],
+        chars: [{ id: 'leo', x: 30, y: 8, scale: 1.0, asleep: true }],
         props: [
           { emoji: '🐁', label: 'Tiny Mouse', vi: 'Chú Chuột nhắt', x: 54, y: 8, size: 84, role: 'actor' },
           { emoji: '💤', label: 'Napping Lion', vi: 'Sư Tử đang ngủ trưa', x: 20, y: 62, size: 58, role: 'badge' }
@@ -1848,9 +1770,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_path.webp',
+        place: 'path',
         mood: 'morning',
-        pan: 'center',
         chars: [{ id: 'leo', x: 28, y: 8, scale: 0.98 }],
         props: [
           { emoji: '🐁', label: 'Little Mouse', vi: 'Chuột nhỏ xin tha', x: 64, y: 10, size: 88, role: 'actor' },
@@ -1864,12 +1785,11 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_forest.webp',
+        place: 'forest',
         mood: 'sunset',
-        pan: 'right',
         chars: [{ id: 'leo', x: 44, y: 8, scale: 0.95 }],
         props: [
-          { emoji: '🕸️', svg: 'svg:rope_net', label: 'Rope Net', vi: 'Lưới dây thừng', x: 44, y: 6, size: 185, role: 'object', z: 5 },
+          { emoji: '🕸️', who: 'rope_net', label: 'Rope Net', vi: 'Lưới dây thừng', x: 44, y: 6, size: 185, role: 'object', z: 5 },
           { emoji: '🔊', label: 'Loud Roar!', vi: 'Tiếng gầm cứu viện', x: 74, y: 62, size: 62, role: 'badge' }
         ],
         en: 'A few days later, the lion stepped into a thick rope net left in the forest. No matter how hard he pulled, he could not escape, so he let out a loud roar.',
@@ -1880,12 +1800,11 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_forest.webp',
+        place: 'forest',
         mood: 'morning',
-        pan: 'center',
         chars: [{ id: 'leo', x: 34, y: 8, scale: 0.95 }],
         props: [
-          { emoji: '🕸️', svg: 'svg:rope_net', label: 'Thick Ropes', vi: 'Lưới dây thừng', x: 34, y: 8, size: 170, role: 'object', z: 5 },
+          { emoji: '🕸️', who: 'rope_net', label: 'Thick Ropes', vi: 'Lưới dây thừng', x: 34, y: 8, size: 170, role: 'object', z: 5 },
           { emoji: '🐁', label: 'Chew the Ropes', vi: 'Chuột gặm đứt dây', x: 64, y: 12, size: 96, role: 'actor', z: 6 }
         ],
         en: 'Hearing the roar, the little mouse hurried straight through the bushes. "Don\'t worry, my friend! I will chew through these ropes!" she called out bravely.',
@@ -1896,9 +1815,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_forest.webp',
+        place: 'forest',
         mood: 'sunny',
-        pan: 'center',
         chars: [{ id: 'leo', x: 30, y: 10, scale: 0.98 }],
         props: [
           { emoji: '🐁', label: 'Hero Mouse', vi: 'Chuột nhỏ anh hùng', x: 66, y: 10, size: 96, role: 'actor' },
@@ -1913,9 +1831,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_sunset.webp',
+        place: 'sunset',
         mood: 'sunset',
-        pan: 'right',
         chars: [{ id: 'leo', x: 32, y: 10, scale: 0.98 }],
         props: [
           { emoji: '🐁', label: 'Lifelong Friend', vi: 'Đôi bạn thân thiết', x: 64, y: 12, size: 94, role: 'actor' },
@@ -1966,23 +1883,21 @@ const BOOKS_DATA = [
     moralEn: 'Careful work and smart planning keep you safe and strong.',
     moralVi: 'Làm việc cẩn thận và chu đáo sẽ giúp ta luôn vững vàng và an toàn.',
     minutes: '3 phút',
-    coverBg: 'assets/art/books/pigs_p1.webp',
-    fullCoverArt: true,
+    coverPlace: 'valley',
+    coverActors: [{ who: 'pigstraw', x: 22, y: 5, size: 56 }, { who: 'pigstick', x: 46, y: 8, size: 56 }, { who: 'pigbrick', x: 69, y: 5, size: 56 }],
     coverChar: 'toby',
     coverEmoji: '🐷',
     accent: '#EC4899',
     softBg: '#FDF2F8',
     pages: [
       {
-        bg: 'assets/art/books/pigs_p1.webp',
-        fullArt: true,
+        place: 'path',
         mood: 'sunny',
-        pan: 'center',
         chars: [],
         props: [
-          { emoji: '🌾', label: 'Straw', vi: 'Bó rơm vàng', x: 22, y: 74, role: 'hotspot' },
-          { emoji: '🪵', label: 'Sticks', vi: 'Cành cây gỗ', x: 50, y: 74, role: 'hotspot' },
-          { emoji: '🧱', label: 'Bricks', vi: 'Gạch đỏ chắc chắn', x: 76, y: 74, role: 'hotspot' }
+          { emoji: '🐷', who: 'pigstraw', label: 'Straw', vi: 'Bó rơm vàng', x: 20, y: 8, size: 136, role: 'actor' },
+          { emoji: '🐷', who: 'pigstick', label: 'Sticks', vi: 'Cành cây gỗ', x: 50, y: 8, size: 136, role: 'actor' },
+          { emoji: '🐷', who: 'pigbrick', label: 'Bricks', vi: 'Gạch đỏ chắc chắn', x: 80, y: 8, size: 136, role: 'actor' }
         ],
         en: 'Once upon a time, three little pigs set out into the sunny valley to build their very own houses. Each pig chose a different material.',
         vi: 'Ngày xửa ngày xưa, có ba chú heo con cùng đi tới thung lũng ngập nắng để tự xây ngôi nhà cho riêng mình. Mỗi chú chọn một vật liệu khác nhau.',
@@ -1992,14 +1907,14 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/pigs_p2.webp',
-        fullArt: true,
+        place: 'valley',
         mood: 'sunny',
-        pan: 'center',
         chars: [],
         props: [
-          { emoji: '🌾', label: 'Straw House', vi: 'Ngôi nhà rơm', x: 24, y: 74, role: 'hotspot' },
-          { emoji: '🪵', label: 'Stick House', vi: 'Ngôi nhà cành gỗ', x: 76, y: 74, role: 'hotspot' }
+          { emoji: '🌾', who: 'strawhouse', label: 'Straw House', vi: 'Ngôi nhà rơm', x: 26, y: 18, size: 168, role: 'scenery' },
+          { emoji: '🪵', who: 'stickhouse', label: 'Stick House', vi: 'Ngôi nhà cành gỗ', x: 74, y: 18, size: 168, role: 'scenery' },
+          { emoji: '🐷', who: 'pigstraw', label: 'First Pig', vi: 'Heo anh cả', x: 38, y: 4, size: 88, role: 'actor' },
+          { emoji: '🐷', who: 'pigstick', label: 'Second Pig', vi: 'Heo anh hai', x: 60, y: 4, size: 88, role: 'actor' }
         ],
         en: 'The first pig quickly built a house of golden straw. The second pig built a house of wooden sticks so they could both finish early and play.',
         vi: 'Heo anh cả dựng vội một ngôi nhà bằng rơm vàng. Heo anh hai làm nhà bằng những cành cây nhỏ để cả hai xong sớm còn đi chơi.',
@@ -2009,14 +1924,13 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/pigs_p3.webp',
-        fullArt: true,
+        place: 'hills',
         mood: 'morning',
-        pan: 'center',
         chars: [],
         props: [
-          { emoji: '🐷', label: 'Careful Pig', vi: 'Heo út cẩn thận', x: 34, y: 72, role: 'hotspot' },
-          { emoji: '🧱', label: 'Red Bricks', vi: 'Nhà gạch đỏ kiên cố', x: 70, y: 78, role: 'hotspot' }
+          { emoji: '🏡', who: 'brickhouse', label: 'Brick House', vi: 'Nhà gạch đỏ kiên cố', x: 68, y: 14, size: 190, role: 'scenery' },
+          { emoji: '🐷', who: 'pigbrick', label: 'Careful Pig', vi: 'Heo út cẩn thận', x: 25, y: 8, size: 140, role: 'actor' },
+          { emoji: '🧱', label: 'Red Bricks', vi: 'Gạch đỏ', x: 45, y: 6, size: 62, role: 'object' }
         ],
         en: 'The third little pig took his time and carefully laid heavy red bricks, one on top of another. His sturdy brick house had a strong wooden door.',
         vi: 'Riêng chú heo út không hề vội vàng mà cẩn thận xếp từng viên gạch đỏ chắc chắn. Ngôi nhà gạch kiên cố của cậu có cánh cửa gỗ thật vững.',
@@ -2026,15 +1940,15 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/pigs_p4.webp',
-        fullArt: true,
+        place: 'path',
         mood: 'windy',
-        pan: 'center',
         chars: [],
         props: [
-          { emoji: '🐺', label: 'Big Wolf', vi: 'Lão Sói to lớn', x: 24, y: 74, role: 'hotspot' },
-          { emoji: '💨', label: 'Huff & Puff', vi: 'Thổi phù phù', x: 56, y: 80, role: 'hotspot' },
-          { emoji: '🐖', label: 'Run Safely', vi: 'Hai anh em chạy trốn', x: 80, y: 40, role: 'hotspot' }
+          { emoji: '🐺', who: 'wolf', label: 'Big Wolf', vi: 'Lão Sói to lớn', x: 20, y: 6, size: 160, role: 'actor' },
+          { emoji: '💨', label: 'Huff & Puff', vi: 'Thổi phù phù', x: 43, y: 38, size: 74, role: 'object' },
+          { emoji: '🌾', who: 'strawhouse', label: 'Straw House', vi: 'Nhà rơm đổ sập', x: 66, y: 26, size: 128, tilt: 14, role: 'scenery' },
+          { emoji: '🐖', who: 'pigstick', label: 'Run Safely', vi: 'Chạy trốn an toàn', x: 62, y: 4, size: 86, role: 'actor' },
+          { emoji: '🐷', who: 'pigstraw', label: 'Run Fast', vi: 'Chạy thật nhanh', x: 85, y: 6, size: 92, role: 'actor' }
         ],
         en: 'One windy day, a big wolf arrived and puffed with all his might! Whoosh! Down blew the straw house, and soon down blew the stick house too!',
         vi: 'Một ngày nhiều gió, lão Sói to lớn kéo tới và lấy hết sức thổi phù một hơi! Vù! Ngôi nhà rơm đổ sập, và chẳng mấy chốc nhà gỗ cũng bay mất!',
@@ -2044,15 +1958,14 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/pigs_p5.webp',
-        fullArt: true,
+        place: 'sunset',
         mood: 'windy',
-        pan: 'center',
         chars: [],
         props: [
-          { emoji: '🐺', label: 'Out of Breath', vi: 'Sói thổi đến hụt hơi', x: 24, y: 66, role: 'hotspot' },
-          { emoji: '🧱', label: 'Strong Brick Wall', vi: 'Tường gạch vững chãi', x: 76, y: 76, role: 'hotspot' },
-          { emoji: '🐷', label: 'Safe Inside', vi: 'An toàn bên trong', x: 80, y: 20, role: 'hotspot' }
+          { emoji: '🐺', who: 'wolf', label: 'Out of Breath', vi: 'Sói thổi đến hụt hơi', x: 20, y: 6, size: 156, role: 'actor' },
+          { emoji: '💨', label: 'Huff & Puff', vi: 'Thổi phù phù', x: 41, y: 36, size: 66, role: 'object' },
+          { emoji: '🧱', who: 'brickhouse', label: 'Strong Brick Wall', vi: 'Tường gạch vững chãi', x: 70, y: 14, size: 190, role: 'scenery' },
+          { emoji: '🐷', who: 'pigbrick', label: 'Safe Inside', vi: 'An toàn bên trong', x: 88, y: 4, size: 84, role: 'actor' }
         ],
         en: 'The two brothers ran safely to the brick house. The wolf huffed and puffed as hard as he could, but the strong brick walls did not budge an inch!',
         vi: 'Hai người anh chạy kịp sang nhà gạch an toàn. Lão Sói hít hơi thổi mạnh hết cỡ nhưng những bức tường gạch vững chắc vẫn không hề lung lay!',
@@ -2062,15 +1975,15 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/pigs_p6.webp',
-        fullArt: true,
+        place: 'valley',
         mood: 'sunny',
-        pan: 'center',
         chars: [],
         props: [
-          { emoji: '🏡', label: 'Brick Cottage', vi: 'Ngôi nhà gạch ấm áp', x: 24, y: 78, role: 'hotspot' },
-          { emoji: '🎉', label: 'Dance with Joy', vi: 'Nhảy múa mừng rỡ', x: 54, y: 64, role: 'hotspot' },
-          { emoji: '🐺', label: 'Wolf Leaves', vi: 'Sói bỏ chạy biệt tăm', x: 82, y: 72, role: 'hotspot' }
+          { emoji: '🏡', who: 'brickhouse', label: 'Brick Cottage', vi: 'Ngôi nhà gạch ấm áp', x: 20, y: 22, size: 160, role: 'scenery' },
+          { emoji: '🐷', who: 'pigstraw', label: 'Dance with Joy', vi: 'Nhảy múa mừng rỡ', x: 38, y: 5, size: 112, role: 'actor' },
+          { emoji: '🐷', who: 'pigstick', label: 'Happy Brothers', vi: 'Anh em vui vẻ', x: 60, y: 8, size: 112, role: 'actor' },
+          { emoji: '🐷', who: 'pigbrick', label: 'Work Together', vi: 'Cùng nhau xây nhà', x: 82, y: 5, size: 112, role: 'actor' },
+          { emoji: '🐺', who: 'wolf', label: 'Wolf Leaves', vi: 'Sói bỏ chạy biệt tăm', x: 88, y: 40, size: 62, flip: true, z: 1, role: 'actor' }
         ],
         en: 'Tired and out of breath, the wolf hurried away for good. The three little pigs danced with joy and worked together to build strong brick homes.',
         vi: 'Mệt lử và hụt hơi, lão Sói đành bỏ chạy biệt tăm. Ba chú heo con nhảy múa mừng rỡ rồi cùng nhau xây thêm những ngôi nhà gạch thật vững chắc.',
@@ -2117,23 +2030,22 @@ const BOOKS_DATA = [
     moralEn: 'Stay on the safe path and be careful when talking to strangers.',
     moralVi: 'Luôn đi đúng con đường an toàn và biết cảnh giác trước người lạ.',
     minutes: '3 phút',
-    coverBg: 'assets/art/books/red_p2.webp',
-    fullCoverArt: true,
+    coverPlace: 'forest',
+    coverActors: [{ who: 'redhood', x: 30, y: 5, size: 66 }, { who: 'wolf', x: 62, y: 6, size: 70 }],
     coverChar: 'lulu',
     coverEmoji: '🧺',
     accent: '#DC2626',
     softBg: '#FEF2F2',
     pages: [
       {
-        bg: 'assets/art/books/scene_valley_green.webp',
+        place: 'valley',
         mood: 'morning',
-        pan: 'left',
         chars: [],
         props: [
           { emoji: '🏡', label: 'Home Cottage', vi: 'Ngôi nhà của hai mẹ con', x: 20, y: 14, size: 128, role: 'scenery' },
-          { emoji: '👩', svg: 'svg:mother_woman', label: 'Mother', vi: 'Mẹ dặn dò', x: 44, y: 8, size: 124, role: 'actor' },
+          { emoji: '👩', who: 'mother_woman', label: 'Mother', vi: 'Mẹ dặn dò', x: 44, y: 8, size: 124, role: 'actor' },
           { emoji: '🧺', label: 'Basket of Muffins', vi: 'Giỏ bánh biếu bà', x: 58, y: 10, size: 72, role: 'object', z: 5 },
-          { emoji: '👧', svg: 'svg:red_hood_girl', label: 'Little Red Riding Hood', vi: 'Cô bé Quàng Khăn Đỏ', x: 74, y: 8, size: 118, role: 'actor' }
+          { emoji: '👧', who: 'red_hood_girl', label: 'Little Red Riding Hood', vi: 'Cô bé Quàng Khăn Đỏ', x: 74, y: 8, size: 118, role: 'actor' }
         ],
         en: 'Once upon a time, a cheerful girl wore a bright red cape wherever she went. One morning, her mother packed a basket of warm muffins for her grandmother.',
         vi: 'Ngày xửa ngày xưa, có một cô bé vui tươi luôn khoác chiếc áo choàng màu đỏ rực. Một buổi sáng, mẹ gói một giỏ bánh nướng ấm nóng để cô mang sang thăm bà ngoại.',
@@ -2143,15 +2055,13 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/red_p2.webp',
-        fullArt: true,
+        place: 'forest',
         mood: 'sunny',
-        pan: 'center',
         chars: [],
         props: [
-          { emoji: '👧', label: 'Little Red', vi: 'Cô bé Quàng Khăn Đỏ', x: 42, y: 66, role: 'hotspot' },
-          { emoji: '🧺', label: 'Muffin Basket', vi: 'Giỏ bánh thơm', x: 58, y: 20, role: 'hotspot' },
-          { emoji: '🐺', label: 'Sneaky Wolf', vi: 'Con sói ranh mãnh', x: 80, y: 74, role: 'hotspot' }
+          { emoji: '👧', who: 'redhood', label: 'Little Red', vi: 'Cô bé Quàng Khăn Đỏ', x: 34, y: 8, size: 142, role: 'actor' },
+          { emoji: '🐺', who: 'wolf', label: 'Sneaky Wolf', vi: 'Con sói ranh mãnh', x: 73, y: 8, size: 160, role: 'actor' },
+          { emoji: '🧺', label: 'Muffin Basket', vi: 'Giỏ bánh thơm', x: 53, y: 5, size: 60, role: 'object' }
         ],
         en: 'Along the forest path, a sneaky wolf stepped out and asked where she was going. Forgetting her mother\'s advice, she told him about Grandmother\'s cottage.',
         vi: 'Dọc con đường rừng, một con sói ranh mãnh bước ra hỏi cô bé đi đâu. Quên mất lời mẹ dặn, cô bé thật thà kể về ngôi nhà nhỏ của bà ngoại.',
@@ -2161,14 +2071,13 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/red_p3.webp',
-        fullArt: true,
+        place: 'cottage',
         mood: 'cozy',
-        pan: 'center',
         chars: [],
         props: [
-          { emoji: '👵', label: 'Clever Grandmother', vi: 'Bà ngoại nhanh trí trốn trong tủ', x: 24, y: 74, role: 'hotspot' },
-          { emoji: '🐺', label: 'Wolf Enters', vi: 'Sói lẻn vào cửa trước', x: 80, y: 74, role: 'hotspot' }
+          { emoji: '👵', who: 'grandmother', label: 'Clever Grandmother', vi: 'Bà ngoại nhanh trí trốn đi', x: 24, y: 8, size: 132, role: 'actor' },
+          { emoji: '🚪', label: 'Wooden Closet', vi: 'Chiếc tủ gỗ', x: 46, y: 18, size: 128, role: 'scenery' },
+          { emoji: '🐺', who: 'wolf', label: 'Wolf Enters', vi: 'Sói lẻn vào cửa trước', x: 78, y: 6, size: 158, role: 'actor' }
         ],
         en: 'The wolf took a shortcut and reached the cottage first. Hearing his heavy footsteps, clever Grandmother quickly hid safely inside the wooden closet!',
         vi: 'Con sói đi đường tắt và tới nhà bà trước. Nghe thấy tiếng bước chân nặng nề, bà ngoại thông minh liền nhanh trí trốn an toàn vào trong tủ gỗ!',
@@ -2178,13 +2087,12 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_cottage.webp',
+        place: 'cottage',
         mood: 'cozy',
-        pan: 'left',
         chars: [],
         props: [
-          { emoji: '👧', svg: 'svg:red_hood_girl', label: 'Careful Little Red', vi: 'Khăn Đỏ nhận ra điểm lạ', x: 24, y: 8, size: 122, role: 'actor' },
-          { emoji: '🐺', svg: 'svg:wolf_in_bed', label: 'Wolf in Disguise', vi: 'Sói giả làm bà ngoại trên giường', x: 68, y: 8, w: 174, h: 152, role: 'actor', z: 5 }
+          { emoji: '👧', who: 'red_hood_girl', label: 'Careful Little Red', vi: 'Khăn Đỏ nhận ra điểm lạ', x: 24, y: 8, size: 122, role: 'actor' },
+          { emoji: '🐺', who: 'wolf_in_bed', label: 'Wolf in Disguise', vi: 'Sói giả làm bà ngoại trên giường', x: 68, y: 8, w: 174, h: 152, role: 'actor', z: 5 }
         ],
         en: 'When Little Red arrived, she noticed something strange right away. "Grandmother, what big ears and bright eyes you have!" she said, stepping carefully toward the door.',
         vi: 'Khi Khăn Đỏ tới nơi, cô bé lập tức nhận ra điều bất thường. "Bà ơi, sao hôm nay tai bà to và mắt bà sáng thế ạ?" cô vừa hỏi vừa lùi cẩn thận về phía cửa.',
@@ -2194,15 +2102,14 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_forest.webp',
+        place: 'forest',
         mood: 'sunny',
-        pan: 'center',
         chars: [],
         props: [
-          { emoji: '🧔', svg: 'svg:woodcutter', label: 'Friendly Woodcutter', vi: 'Bác tiều phu tốt bụng', x: 22, y: 8, size: 128, role: 'actor' },
+          { emoji: '🧔', who: 'woodcutter', label: 'Friendly Woodcutter', vi: 'Bác tiều phu tốt bụng', x: 22, y: 8, size: 128, role: 'actor' },
           { emoji: '🪓', label: 'Woodcutter\'s Axe', vi: 'Chiếc rìu đốn củi', x: 35, y: 22, size: 70, role: 'object', z: 5 },
-          { emoji: '👧', svg: 'svg:red_hood_girl', label: 'Safe Little Red', vi: 'Khăn Đỏ an toàn', x: 50, y: 8, size: 112, role: 'actor' },
-          { emoji: '🐺', svg: 'svg:big_wolf', label: 'Wolf Bolted Away!', vi: 'Sói hoảng sợ bỏ chạy', x: 80, y: 10, size: 118, flip: true, role: 'actor' }
+          { emoji: '👧', who: 'red_hood_girl', label: 'Safe Little Red', vi: 'Khăn Đỏ an toàn', x: 50, y: 8, size: 112, role: 'actor' },
+          { emoji: '🐺', who: 'big_wolf', label: 'Wolf Bolted Away!', vi: 'Sói hoảng sợ bỏ chạy', x: 80, y: 10, size: 118, flip: true, role: 'actor' }
         ],
         en: 'Just then, a friendly woodcutter working nearby heard Little Red call for help. He rushed in, and the startled wolf bolted out the back door into the woods forever.',
         vi: 'Đúng lúc ấy, bác tiều phu tốt bụng làm việc gần đó nghe thấy tiếng Khăn Đỏ gọi giúp đỡ. Bác vội chạy vào, khiến con sói hoảng hốt phóng ra cửa sau chạy biệt vào rừng sâu.',
@@ -2212,15 +2119,14 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_cottage.webp',
+        place: 'cottage',
         mood: 'cozy',
-        pan: 'center',
         chars: [],
         props: [
-          { emoji: '👵', svg: 'svg:grandmother', label: 'Grandmother', vi: 'Bà ngoại ôm cháu', x: 24, y: 8, size: 124, role: 'actor' },
-          { emoji: '👧', svg: 'svg:red_hood_girl', label: 'Little Red', vi: 'Cô bé Quàng Khăn Đỏ', x: 46, y: 8, size: 116, role: 'actor' },
+          { emoji: '👵', who: 'grandmother', label: 'Grandmother', vi: 'Bà ngoại ôm cháu', x: 24, y: 8, size: 124, role: 'actor' },
+          { emoji: '👧', who: 'red_hood_girl', label: 'Little Red', vi: 'Cô bé Quàng Khăn Đỏ', x: 46, y: 8, size: 116, role: 'actor' },
           { emoji: '🧁', label: 'Warm Muffins', vi: 'Bánh nướng ấm nóng', x: 61, y: 10, size: 68, role: 'object', z: 5 },
-          { emoji: '🧔', svg: 'svg:woodcutter', label: 'Woodcutter Guest', vi: 'Bác tiều phu cùng dự tiệc trà', x: 78, y: 8, size: 122, role: 'actor' }
+          { emoji: '🧔', who: 'woodcutter', label: 'Woodcutter Guest', vi: 'Bác tiều phu cùng dự tiệc trà', x: 78, y: 8, size: 122, role: 'actor' }
         ],
         en: 'Grandmother stepped out with a big hug, and they shared warm muffins and tea with the woodcutter. Little Red promised to always stay on the safe path.',
         vi: 'Bà ngoại bước ra ôm chầm lấy cháu, rồi cả nhà cùng mời bác tiều phu thưởng thức trà và bánh ấm. Cô bé Quàng Khăn Đỏ tự hứa từ nay sẽ luôn đi đúng đường an toàn.',
@@ -2267,24 +2173,19 @@ const BOOKS_DATA = [
     moralEn: 'Courage and quick thinking help us overcome even giant challenges.',
     moralVi: 'Lòng dũng cảm và sự nhanh trí giúp ta vượt qua cả những thử thách khổng lồ.',
     minutes: '4 phút',
-    coverBg: 'assets/art/books/scene_sky.webp',
+    coverPlace: 'sky',
     coverChar: 'leo',
-    coverActors: [
-      { emoji: '🏰', x: 74, y: 24, size: 88 },
-      { emoji: '🌱', svg: 'svg:beanstalk', x: 50, y: 0, w: 78, h: 175 },
-      { emoji: '👦', svg: 'svg:jack_boy', x: 26, y: 4, size: 92 }
-    ],
+    coverActors: [{ who: 'beanstalk', x: 52, y: 2, size: 96 }, { who: 'jack_boy', x: 28, y: 4, size: 60 }],
     coverEmoji: '🏰',
     accent: '#059669',
     softBg: '#ECFDF5',
     pages: [
       {
-        bg: 'assets/art/books/scene_valley_green.webp',
+        place: 'garden',
         mood: 'morning',
-        pan: 'left',
         chars: [],
         props: [
-          { emoji: '👦', svg: 'svg:jack_boy', label: 'Curious Jack', vi: 'Cậu bé Jack', x: 26, y: 8, size: 124, role: 'actor' },
+          { emoji: '👦', who: 'jack_boy', label: 'Curious Jack', vi: 'Cậu bé Jack', x: 26, y: 8, size: 124, role: 'actor' },
           { emoji: '🫘', label: 'Five Magic Beans', vi: 'Năm hạt đậu thần', x: 52, y: 12, size: 84, role: 'object' },
           { emoji: '🏡', label: 'Garden Wall', vi: 'Vườn nhà Jack', x: 78, y: 14, size: 124, role: 'scenery' },
           { emoji: '✨', label: 'Shimmering', vi: 'Lấp lánh phép màu', x: 52, y: 50, size: 58, role: 'badge' }
@@ -2297,13 +2198,12 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_hills.webp',
+        place: 'hills',
         mood: 'sunny',
-        pan: 'center',
         chars: [],
         props: [
-          { emoji: '🌱', svg: 'svg:beanstalk', label: 'Enormous Beanstalk', vi: 'Cây đậu thần khổng lồ', x: 54, y: 0, w: 158, h: 355, role: 'scenery' },
-          { emoji: '👦', svg: 'svg:jack_boy', label: 'Jack Climbing', vi: 'Jack leo lên cao', x: 40, y: 34, size: 108, role: 'actor', z: 5 },
+          { emoji: '🌱', who: 'beanstalk', label: 'Enormous Beanstalk', vi: 'Cây đậu thần khổng lồ', x: 54, y: 0, w: 158, h: 355, role: 'scenery' },
+          { emoji: '👦', who: 'jack_boy', label: 'Jack Climbing', vi: 'Jack leo lên cao', x: 40, y: 34, size: 108, role: 'actor', z: 5 },
           { emoji: '☁️', label: 'Drifting Clouds', vi: 'Những đám mây trắng', x: 64, y: 74, size: 96, role: 'scenery', z: 4 }
         ],
         en: 'By sunrise, an enormous green beanstalk spiraled all the way up past the drifting white clouds! Taking a deep breath, Jack began to climb higher and higher.',
@@ -2314,14 +2214,13 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_sky.webp',
+        place: 'sky',
         mood: 'morning',
-        pan: 'center',
         chars: [],
         props: [
           { emoji: '🏰', label: 'Cloud Castle', vi: 'Lâu đài đá trên mây', x: 52, y: 14, size: 174, role: 'scenery' },
-          { emoji: '👦', svg: 'svg:jack_boy', label: 'Jack', vi: 'Jack khám phá lâu đài', x: 22, y: 10, size: 114, role: 'actor' },
-          { emoji: '🎵', svg: 'svg:golden_harp', label: 'Golden Harp', vi: 'Đàn hạc vàng kỳ diệu', x: 80, y: 14, size: 108, role: 'object' }
+          { emoji: '👦', who: 'jack_boy', label: 'Jack', vi: 'Jack khám phá lâu đài', x: 22, y: 10, size: 114, role: 'actor' },
+          { emoji: '🎵', who: 'golden_harp', label: 'Golden Harp', vi: 'Đàn hạc vàng kỳ diệu', x: 80, y: 14, size: 108, role: 'object' }
         ],
         en: 'Above the clouds stood a towering stone castle where a grumpy giant lived. Inside the great hall, Jack discovered a magical golden harp that played sweet lullabies all by itself.',
         vi: 'Phía trên tầng mây sừng sững một tòa lâu đài đá nơi gã khổng lồ cáu kỉnh sinh sống. Trong đại sảnh, Jack phát hiện một cây đàn hạc vàng kỳ diệu tự chơi những khúc hát ru êm ái.',
@@ -2331,13 +2230,12 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_cottage.webp',
+        place: 'cottage',
         mood: 'cozy',
-        pan: 'center',
         chars: [],
         props: [
-          { emoji: '👦', svg: 'svg:jack_boy', label: 'Jack', vi: 'Jack nâng đàn hạc', x: 26, y: 8, size: 120, role: 'actor' },
-          { emoji: '🎵', svg: 'svg:golden_harp', label: 'Singing Golden Harp', vi: 'Đàn hạc vàng biết hát', x: 54, y: 12, size: 120, role: 'object' },
+          { emoji: '👦', who: 'jack_boy', label: 'Jack', vi: 'Jack nâng đàn hạc', x: 26, y: 8, size: 120, role: 'actor' },
+          { emoji: '🎵', who: 'golden_harp', label: 'Singing Golden Harp', vi: 'Đàn hạc vàng biết hát', x: 54, y: 12, size: 120, role: 'object' },
           { emoji: '🥚', label: 'Golden Egg', vi: 'Quả trứng vàng', x: 78, y: 12, size: 84, role: 'object' },
           { emoji: '🎶', label: 'Sweet Lullaby', vi: 'Khúc hát ru êm ái', x: 56, y: 62, size: 58, role: 'badge' }
         ],
@@ -2349,14 +2247,13 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_sunset.webp',
+        place: 'sunset',
         mood: 'sunset',
-        pan: 'left',
         chars: [],
         props: [
-          { emoji: '👹', svg: 'svg:giant_ogre', label: 'Grumpy Giant', vi: 'Gã khổng lồ đuổi theo', x: 76, y: 34, size: 152, role: 'actor' },
-          { emoji: '🌱', svg: 'svg:beanstalk', label: 'Twisting Vines', vi: 'Thân cây đậu xoắn', x: 50, y: 0, w: 150, h: 345, role: 'scenery' },
-          { emoji: '👦', svg: 'svg:jack_boy', label: 'Swift Jack', vi: 'Jack tụt nhanh xuống', x: 34, y: 8, size: 112, role: 'actor', z: 5 }
+          { emoji: '👹', who: 'giant_ogre', label: 'Grumpy Giant', vi: 'Gã khổng lồ đuổi theo', x: 76, y: 34, size: 152, role: 'actor' },
+          { emoji: '🌱', who: 'beanstalk', label: 'Twisting Vines', vi: 'Thân cây đậu xoắn', x: 50, y: 0, w: 150, h: 345, role: 'scenery' },
+          { emoji: '👦', who: 'jack_boy', label: 'Swift Jack', vi: 'Jack tụt nhanh xuống', x: 34, y: 8, size: 112, role: 'actor', z: 5 }
         ],
         en: 'Boom, boom, boom! The giant woke up and chased after him, shaking the clouds. Jack stayed calm, slid swiftly down the twisting vines, and reached his garden first!',
         vi: 'Rầm, rầm, rầm! Gã khổng lồ tỉnh dậy đuổi theo làm rung chuyển cả tầng mây. Jack giữ bình tĩnh, trượt thật nhanh theo dây đậu xoắn và chạm xuống khu vườn trước tiên!',
@@ -2366,14 +2263,13 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_valley_green.webp',
+        place: 'valley',
         mood: 'sunny',
-        pan: 'center',
         chars: [],
         props: [
-          { emoji: '👦', svg: 'svg:jack_boy', label: 'Brave Jack', vi: 'Jack dũng cảm', x: 26, y: 8, size: 122, role: 'actor' },
+          { emoji: '👦', who: 'jack_boy', label: 'Brave Jack', vi: 'Jack dũng cảm', x: 26, y: 8, size: 122, role: 'actor' },
           { emoji: '🪓', label: 'Trimmed Beanstalk', vi: 'Chiếc rìu chặt cây đậu', x: 42, y: 12, size: 78, role: 'object' },
-          { emoji: '🎵', svg: 'svg:golden_harp', label: 'Golden Harp', vi: 'Đàn hạc ngân vang', x: 68, y: 12, size: 116, role: 'object' },
+          { emoji: '🎵', who: 'golden_harp', label: 'Golden Harp', vi: 'Đàn hạc ngân vang', x: 68, y: 12, size: 116, role: 'object' },
           { emoji: '🎉', label: 'Happy Village', vi: 'Dân làng mở hội', x: 82, y: 58, size: 62, role: 'badge' }
         ],
         en: 'Quickly, Jack trimmed the beanstalk so the giant could never climb down to trouble the village again. The golden harp filled the valley with joyful music for everyone.',
@@ -2416,16 +2312,15 @@ const BOOKS_DATA = [
     titleVi: 'Thành Phố Xanh Tương Lai',
     subtitle: 'Đô Thị Sinh Thái, Năng Lượng & Đổi Mới',
     minutes: '4 phút',
-    coverBg: 'assets/art/books/scene_sky.webp',
+    coverPlace: 'future',
     coverChar: 'toby',
     coverEmoji: '🏙️',
     accent: '#2563EB',
     softBg: '#EFF6FF',
     pages: [
       {
-        bg: 'assets/art/books/scene_sky.webp',
+        place: 'future',
         mood: 'morning',
-        pan: 'center',
         chars: [{ id: 'toby', x: 18, y: 10, scale: 0.9 }],
         props: [
           { emoji: '🏙️', label: 'Green Skyline', vi: 'Đường chân trời xanh', x: 56, y: 20, size: 120, role: 'scenery' },
@@ -2439,9 +2334,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_valley_green.webp',
+        place: 'eco',
         mood: 'sunny',
-        pan: 'left',
         chars: [{ id: 'toby', x: 22, y: 10, scale: 0.92 }],
         props: [
           { emoji: '🚲', label: 'Bike Lane', vi: 'Làn đường xe đạp', x: 56, y: 14, size: 96, role: 'object' },
@@ -2455,9 +2349,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_beach.webp',
+        place: 'beach',
         mood: 'sunny',
-        pan: 'right',
         chars: [{ id: 'mimi', x: 24, y: 10, scale: 0.92 }],
         props: [
           { emoji: '💧', label: 'Rainwater System', vi: 'Hệ thống hứng nước mưa', x: 58, y: 22, size: 88, role: 'object' },
@@ -2471,9 +2364,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_night.webp',
+        place: 'city',
         mood: 'night',
-        pan: 'center',
         chars: [{ id: 'toby', x: 20, y: 10, scale: 0.9 }],
         props: [
           { emoji: '💡', label: 'Smart Sensors', vi: 'Cảm biến thông minh', x: 54, y: 60, size: 84, role: 'object' },
@@ -2487,9 +2379,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_sunset.webp',
+        place: 'future',
         mood: 'sunset',
-        pan: 'center',
         chars: [{ id: 'toby', x: 30, y: 10, scale: 0.92 }, { id: 'mimi', x: 70, y: 10, scale: 0.9 }],
         props: [
           { emoji: '🌱', label: 'Shared Vision', vi: 'Tầm nhìn chung', x: 50, y: 18, size: 96, role: 'badge' }
@@ -2536,16 +2427,15 @@ const BOOKS_DATA = [
     titleVi: 'Sức Mạnh Tư Duy Phản Biện',
     subtitle: 'Tâm Lý, Bằng Chứng & Quyết Định Sáng Suốt',
     minutes: '4 phút',
-    coverBg: 'assets/art/books/scene_forest.webp',
+    coverPlace: 'library',
     coverChar: 'mimi',
     coverEmoji: '🧠',
     accent: '#7C3AED',
     softBg: '#F5F3FF',
     pages: [
       {
-        bg: 'assets/art/books/scene_forest.webp',
+        place: 'forest',
         mood: 'morning',
-        pan: 'left',
         chars: [{ id: 'mimi', x: 20, y: 10, scale: 0.92 }],
         props: [
           { emoji: '🧠', label: 'Curious Mind', vi: 'Trí tò mò sáng suốt', x: 58, y: 26, size: 102, role: 'object' },
@@ -2559,9 +2449,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_cottage.webp',
+        place: 'classroom',
         mood: 'cozy',
-        pan: 'center',
         chars: [{ id: 'mimi', x: 24, y: 10, scale: 0.9 }, { id: 'lulu', x: 76, y: 10, scale: 0.88 }],
         props: [
           { emoji: '⚖️', label: 'Balanced View', vi: 'Góc nhìn cân bằng', x: 50, y: 22, size: 96, role: 'object' }
@@ -2574,9 +2463,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_hills.webp',
+        place: 'library',
         mood: 'sunny',
-        pan: 'right',
         chars: [{ id: 'lulu', x: 22, y: 10, scale: 0.9 }],
         props: [
           { emoji: '🔍', label: 'Verify Sources', vi: 'Kiểm chứng nguồn tin', x: 56, y: 20, size: 92, role: 'object' },
@@ -2590,9 +2478,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_autumn.webp',
+        place: 'autumn',
         mood: 'cozy',
-        pan: 'center',
         chars: [{ id: 'mimi', x: 24, y: 10, scale: 0.92 }],
         props: [
           { emoji: '💬', label: 'Respectful Debate', vi: 'Tranh luận tôn trọng', x: 58, y: 24, size: 96, role: 'object' },
@@ -2606,9 +2493,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_valley_green.webp',
+        place: 'valley',
         mood: 'sunny',
-        pan: 'center',
         chars: [{ id: 'mimi', x: 30, y: 10, scale: 0.92 }, { id: 'leo', x: 70, y: 10, scale: 0.92 }],
         props: [
           { emoji: '🌟', label: 'Clear Decisions', vi: 'Quyết định sáng suốt', x: 50, y: 22, size: 92, role: 'badge' }
@@ -2655,16 +2541,15 @@ const BOOKS_DATA = [
     titleVi: 'Tiếng Nói Toàn Cầu',
     subtitle: 'Cộng Đồng, Kinh Tế Chia Sẻ & Lãnh Đạo',
     minutes: '4 phút',
-    coverBg: 'assets/art/books/scene_hills_wide.webp',
+    coverPlace: 'world',
     coverChar: 'leo',
     coverEmoji: '🌍',
     accent: '#0D9488',
     softBg: '#F0FDFA',
     pages: [
       {
-        bg: 'assets/art/books/scene_hills_wide.webp',
+        place: 'world',
         mood: 'morning',
-        pan: 'center',
         chars: [{ id: 'leo', x: 20, y: 10, scale: 0.92 }],
         props: [
           { emoji: '🌍', label: 'Connected World', vi: 'Thế giới kết nối', x: 56, y: 24, size: 106, role: 'object' },
@@ -2678,9 +2563,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_path.webp',
+        place: 'summit',
         mood: 'sunny',
-        pan: 'left',
         chars: [{ id: 'leo', x: 24, y: 10, scale: 0.9 }, { id: 'toby', x: 76, y: 10, scale: 0.88 }],
         props: [
           { emoji: '🤝', label: 'Empathy First', vi: 'Thấu cảm trước tiên', x: 50, y: 22, size: 96, role: 'object' }
@@ -2693,9 +2577,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_cottage.webp',
+        place: 'workshop',
         mood: 'cozy',
-        pan: 'right',
         chars: [{ id: 'mimi', x: 24, y: 10, scale: 0.9 }],
         props: [
           { emoji: '📚', label: 'Open Library', vi: 'Thư viện cộng đồng mở', x: 56, y: 18, size: 94, role: 'object' },
@@ -2709,9 +2592,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_hills.webp',
+        place: 'summit',
         mood: 'sunny',
-        pan: 'center',
         chars: [{ id: 'lulu', x: 22, y: 10, scale: 0.9 }],
         props: [
           { emoji: '⚖️', label: 'Transparent Rules', vi: 'Quy tắc minh bạch', x: 54, y: 20, size: 96, role: 'object' },
@@ -2725,9 +2607,8 @@ const BOOKS_DATA = [
         ]
       },
       {
-        bg: 'assets/art/books/scene_sunset.webp',
+        place: 'summit',
         mood: 'sunset',
-        pan: 'center',
         chars: [{ id: 'leo', x: 28, y: 10, scale: 0.92 }, { id: 'lulu', x: 72, y: 10, scale: 0.9 }],
         props: [
           { emoji: '🏆', label: 'Global Unity', vi: 'Đoàn kết toàn cầu', x: 50, y: 22, size: 94, role: 'badge' }
