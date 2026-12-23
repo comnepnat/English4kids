@@ -63,7 +63,3 @@ node tests/run-tests.js
 Bao gồm: kiểm tra cú pháp `node --check`, đồng bộ `index.html` ↔ `sw.js`, toàn vẹn dữ liệu & tài nguyên (2.500 từ, 19 sách, 18 talk, 24 truyện, 50 chặng lộ trình, `art.js`), engine **Caro/Cờ Vua AI**, và unit test VM cho **visual dedup, SM-2 SRS, Pronunciation Coach, Khóa nghỉ mắt, Little Kids Mode, Android Back, Phonics & Free Writing**.
 
 GitHub Actions tự động chạy `node tests/run-tests.js` mỗi khi `push` hoặc mở `pull_request` vào nhánh `main`.
-
-## 🙏 Ghi công
-- Hình minh họa 3D: [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) © Microsoft Corporation ([MIT](https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE)).
-- Hình minh họa dự phòng vector: [Twemoji](https://github.com/jdecked/twemoji) © Twitter, Inc. ([CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/)).

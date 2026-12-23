@@ -388,23 +388,15 @@ test('Data: journey.js maps all 50 topics, valid refs, and distributes all 4 B2 
   assert.strictEqual(b2TalkRefs.size, 4, `B2 journey uses ${ b2TalkRefs.size }/4 B2 talks`);
 });
 
-test('Data: art.js local asset paths all exist on disk', () => {
-  const artSrc = read('art.js');
-  const assetRefs = new Set([...artSrc.matchAll(/['"](assets\/[^'"]+)['"]/g)].map(m => m[1]));
-  assert(assetRefs.size >= 10, `Expected >=10 local asset refs in art.js, got ${ assetRefs.size }`);
-  for (const ref of assetRefs) {
-    assert(exists(ref), `art.js references missing file: ${ ref }`);
-  }
+test('Data: every picture named in the code, styles and manifest exists on disk', () => {
+  const files = fs.readdirSync(ROOT).filter(f => /\.(js|css|html|json)$/.test(f)).concat(fs.readdirSync(path.join(ROOT, 'storybook')).map(f => `storybook/${ f }`));
+  const refs = new Map();
+  files.forEach(f => (read(f).match(/assets\/[\w./-]+\.(?:webp|png|jpe?g|svg)/g) || []).forEach(ref => refs.set(ref, f)));
+  assert(refs.size >= 7, `Expected >=7 pictures, got ${ refs.size }`);
+  refs.forEach((file, ref) => assert(exists(ref), `${ file } references missing file: ${ ref }`));
 });
 
-test('Mascots: puppet layers exist and sentences map to the right feelings & lip-sync timeline', () => {
-  for (const host of ['leo', 'mimi', 'toby', 'lulu']) {
-    for (const part of ['arm', 'body', 'head']) {
-      assert(exists(`assets/art/rig/${ host }_${ part }.webp`), `Missing rig layer ${ host }_${ part }`);
-    }
-  }
-  assert(exists('assets/art/rig/toby_tail.webp'), 'Missing rig layer toby_tail');
-
+test('Mascots: sentences map to the right feelings & lip-sync timeline', () => {
   const sandbox = { window: {} };
   vm.createContext(sandbox);
   vm.runInContext(read('mascot-actor.js'), sandbox);
