@@ -307,6 +307,11 @@ const road = (y, w = 560) => p(`M0 ${ y }H${ w }V${ y + 44 }H0Z`, '#8E9BB8') + i
 const night = (w = 560, h = 260) => [[.12, .2, 11], [.3, .08, 8], [.52, .16, 9], [.72, .06, 8], [.9, .22, 11], [.8, .5, 7], [.06, .56, 7]].map(([x, y, r], i) => starAt(+(w * x).toFixed(0), +(h * y).toFixed(0), r, i % 3 ? '#fff' : '#FFE27A')).join('');
 const bolt = (x, y, s, c = '#FFC83D') => at(x, y, s, p('M10-60L-34 10H-6L-18 64L36-14H6L26-60Z', c));
 const flake = (x, y, r, c = '#fff', w = 6) => ink([0, 60, 120].map(a => { const [q, z] = poly(0, 0, r, 1, a)[0]; return `M${ x - q } ${ y - z }L${ x + +q } ${ y + +z }`; }).join(''), w, c);
+/** Heads of a cat and a dog, ~210 wide, any colour pair; `o` as for a face. */
+const catF = (x, y, s, c, o = {}) => at(x, y, s, p('M-92-40L-84-124L-24-88ZM92-40L84-124L24-88Z', c[1]) + p('M-78-60L-74-98L-44-84ZM78-60L74-98L44-84Z', PINK[0]) + Art.draw.ball(0, 0, 108, 94, ...c) + el(2, 40, 44, 30, '#fff') + ink('M-60 34L-118 24M-60 46L-116 54M64 34L122 24M64 46L120 54', 4, '#fff') + p('M-8 22H12L2 32Z', PINK[1]) + mug(2, -4, 1.12, { mouth: 'smile', brow: 'up', look: [5, 0], c: c[0], ...o }));
+const dogF = (x, y, s, c, o = {}) => at(x, y, s, el(-100, -10, 28, 60, c[1], 12) + el(100, -10, 28, 60, c[1], -12) + Art.draw.ball(0, 0, 106, 96, ...c) + el(2, 46, 48, 36, '#fff') + mug(2, -4, 1.12, { mouth: 'smile', brow: 'up', look: [5, 0], c: c[0], ...o }) + el(3, 24, 17, 12, INK));
+/** A face that stays still, so only the hero of the picture talks. */
+const quiet = art => `<g class="sb-guest">${ art }</g>`;
 /** Heads of a crowd seen from behind, over the whole width. */
 const crowd = (y, w, n, k = 34) => Array.from({ length: n }, (_, i) => el((i + .5) * w / n, y + (i % 2) * 14, k, k, ['#2F2838', '#7A3E2A', '#E0742E', '#5A2A1C', '#FFC83D'][i % 5]) + p(rr((i + .5) * w / n - k * 1.2, y + (i % 2) * 14 + k * .8, k * 2.4, 60, k * .7), [RED, BLUE, GREEN, PUR, ORG][i % 5][0])).join('');
 /** How the legs go: `stride: GO.run`. */
@@ -328,6 +333,6 @@ Art.topic = (topicId, prefix = topicId) => {
 
 Object.assign(Art.draw, { RED, BLUE, SKY, GREEN, LIME, YEL, ORG, PUR, LILAC, TEAL, PINK, BRN, WOOD, GRY, WHT, BLK, NVY, CRM, MINT, NAM, MAI, BI, SU, TOM, ANA, KEN, ZOE, DAD, MUM, ONG, BA, MAN, LADY, BOSS, SH,
   stand, cheer, akimbo, fluff, person, faceOf: face, guest, word, says, thinks, disc, tick, nope, asks, wow, arrow, zaps, zed, tune, puff, speed, ...things, things,
-  ring, lawn, ground, tide, soil, road, night, bolt, flake, crowd, GO });
+  ring, lawn, ground, tide, soil, road, night, bolt, flake, crowd, quiet, catF, dogF, GO });
 if (typeof module !== 'undefined') module.exports = Art;
 })();

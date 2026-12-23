@@ -17,7 +17,7 @@ let mediaPutCount = 0;
 const TOPIC_ART = [
   'pre_a1_montessori_sensory', 'pre_a1_practical_life', 'food_drinks', 'clothes', 'home', 'toys_play',
   'vehicles', 'nature_weather', 'actions_daily', 'a1_sports_music', 'a1_nature_botany', 'a1_crafts_diy',
-  'sea_bugs', 'places', 'actions_play'
+  'sea_bugs', 'places', 'actions_play', 'feelings', 'opposites'
 ].map(topic => `storybook/${ topic }.js`);
 
 const SHELL_FILES = [
