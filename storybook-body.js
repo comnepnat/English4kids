@@ -445,6 +445,6 @@ const BODY = {
 
 Object.keys(BODY).forEach(id => Art.add(id, BODY[id]));
 // storybook-shapes.js draws with these too
-Object.assign(Art.draw, { ring, mug, limb, fist, twoLegs, drop, bubble, plaster, cross, flower, digit });
+Object.assign(Art.draw, { ring, mug, limb, fist, twoLegs, drop, bubble, plaster, cross, flower, digit, kidBody, bigHand });
 if (typeof module !== 'undefined') module.exports = Art;
 })();

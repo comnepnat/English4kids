@@ -324,5 +324,6 @@ const SCHOOL = {
 };
 
 Object.keys(SCHOOL).forEach(id => Art.add(id, SCHOOL[id]));
+Object.assign(Art.draw, { rr, slab, upL, upR, hipL, hipR, reach, lines, miniPencil, walker }); // storybook-everyday.js draws with these too
 if (typeof module !== 'undefined') module.exports = Art;
 })();

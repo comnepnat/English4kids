@@ -1309,6 +1309,57 @@ body.sb-look .top-header {
 [data-ch="tablet"] { --sb-tint: #DDE6FC; --sb-word: #2F3A8C; }
 [data-ch="question"] { --sb-tint: #FFF0CC; --sb-word: #6A34AC; }
 [data-ch="answer"] { --sb-tint: #E4E8FC; --sb-word: #1F7A2E; }
+/* Greetings and everyday things */
+[data-ch="hello"] { --sb-tint: #FFF0D0; --sb-word: #1F5FB4; }
+[data-ch="goodbye"] { --sb-tint: #DDEFFB; --sb-word: #C2356A; }
+[data-ch="please"] { --sb-tint: #FFE6D2; --sb-word: #3A7A1E; }
+[data-ch="thankyou"] { --sb-tint: #DDF1E8; --sb-word: #C22240; }
+[data-ch="sorry"] { --sb-tint: #FFEFD2; --sb-word: #0E6A9A; }
+[data-ch="welcome"] { --sb-tint: #DCEBFB; --sb-word: #C22240; }
+[data-ch="yes"] { --sb-tint: #FFE4EC; --sb-word: #1F7A2E; }
+[data-ch="no"] { --sb-tint: #E2F1DE; --sb-word: #B04E00; }
+[data-ch="goodmorning"] { --sb-tint: #CFEBFB; --sb-word: #A34A00; }
+[data-ch="goodafternoon"] { --sb-tint: #DDF0E4; --sb-word: #8A4A10; }
+[data-ch="goodevening"] { --sb-tint: #FFE9CF; --sb-word: #372E80; }
+[data-ch="goodnight"] { --sb-tint: #DDE0FA; --sb-word: #5A2EA6; }
+[data-ch="excuseme"] { --sb-tint: #FFF0D6; --sb-word: #1F5FB4; }
+[data-ch="seeyou"] { --sb-tint: #D6ECFA; --sb-word: #C22240; }
+[data-ch="howareyou"] { --sb-tint: #FFE8DC; --sb-word: #0B6A66; }
+[data-ch="nicetomeetyou"] { --sb-tint: #E6E2FA; --sb-word: #2C6A2E; }
+[data-ch="name"] { --sb-tint: #DFF0E0; --sb-word: #C22240; }
+[data-ch="age"] { --sb-tint: #FFF0CC; --sb-word: #6A34AC; }
+[data-ch="address"] { --sb-tint: #D8EDF8; --sb-word: #B03420; }
+[data-ch="phonenumber"] { --sb-tint: #FFEBD8; --sb-word: #1B6A5C; }
+[data-ch="present"] { --sb-tint: #FFE9C9; --sb-word: #1F4FA0; }
+[data-ch="keychain"] { --sb-tint: #DDEFF6; --sb-word: #7A4A18; }
+[data-ch="coin"] { --sb-tint: #D6EEF6; --sb-word: #7F5600; }
+[data-ch="hanger"] { --sb-tint: #FFE6EE; --sb-word: #7A4A18; }
+[data-ch="doormat"] { --sb-tint: #FFEBD2; --sb-word: #1B6A44; }
+[data-ch="clothespin"] { --sb-tint: #D9EDFA; --sb-word: #7A4A18; }
+[data-ch="tissue"] { --sb-tint: #FFE9E2; --sb-word: #1F6A8C; }
+[data-ch="toothpaste"] { --sb-tint: #DCE9FC; --sb-word: #C22240; }
+[data-ch="shampoo"] { --sb-tint: #FBE6F0; --sb-word: #2F6A1E; }
+[data-ch="sponge"] { --sb-tint: #DDF1F6; --sb-word: #B82E62; }
+[data-ch="dustpan"] { --sb-tint: #FFEFD0; --sb-word: #1F4FA0; }
+[data-ch="mop"] { --sb-tint: #FFEBDD; --sb-word: #1F5FB4; }
+[data-ch="thermos"] { --sb-tint: #E2ECFC; --sb-word: #1F5FB4; }
+[data-ch="pitcher"] { --sb-tint: #D3ECD8; --sb-word: #1F5FA0; }
+[data-ch="jar"] { --sb-tint: #FFE8D0; --sb-word: #C22240; }
+[data-ch="lid"] { --sb-tint: #DDF0F4; --sb-word: #7F5600; }
+[data-ch="straw"] { --sb-tint: #D9EEDD; --sb-word: #C22240; }
+[data-ch="napkin"] { --sb-tint: #D8E8FA; --sb-word: #B81E38; }
+[data-ch="tray"] { --sb-tint: #DFF0F8; --sb-word: #A84400; }
+[data-ch="teapot"] { --sb-tint: #FFEACB; --sb-word: #22408F; }
+[data-ch="mug"] { --sb-tint: #FFEEDB; --sb-word: #1F4A7A; }
+[data-ch="flashlight"] { --sb-tint: #E8E4FA; --sb-word: #C22240; }
+[data-ch="padlock"] { --sb-tint: #DCEAF8; --sb-word: #7F5600; }
+[data-ch="stamp"] { --sb-tint: #FFF0D0; --sb-word: #B81E38; }
+[data-ch="rope"] { --sb-tint: #DFF1DA; --sb-word: #7A4A18; }
+[data-ch="string"] { --sb-tint: #FFF0D0; --sb-word: #0B6A66; }
+[data-ch="needle"] { --sb-tint: #FFE9DA; --sb-word: #4A5A86; }
+[data-ch="thread"] { --sb-tint: #DFEEFB; --sb-word: #C22240; }
+[data-ch="hammer"] { --sb-tint: #FFEBCF; --sb-word: #4A5A86; }
+[data-ch="ladder"] { --sb-tint: #FFEFD0; --sb-word: #1F5FB4; }
 
 @media (min-width: 701px) {
   /* Quiz: the host and the question on the left, the pictures on the right */
@@ -1342,12 +1393,17 @@ body.sb-look .top-header {
 }
 /* Phone held sideways: one slim toolbar, then the card */
 @media (min-width: 701px) and (max-height: 520px) {
+  /* One row however many stars there are; narrow phones show only the lion, not the name */
+  body.sb-look .top-header { flex-wrap: nowrap; }
+  .sb-look .top-header .header-stats { flex: none; flex-wrap: nowrap; margin-left: auto; }
   #view-flashcard.view-section.active.sb-deck { display: flex; flex-flow: row wrap; align-items: center; gap: 6px 10px; }
-  .sb-deck > * { flex: 1 1 100%; margin: 0; }
+  .sb-deck > * { flex: 1 1 100%; min-width: 0; margin: 0; }
   .sb-deck .deck-top-bar { flex-wrap: nowrap; gap: 8px; }
   #view-flashcard.sb-deck .btn-back { padding: 6px 14px; font-size: 0; }
   .sb-deck .back-arrow { font-size: 1.1rem; }
-  .sb-deck .topic-badge-header { padding: 6px 14px; font-size: 0.86rem; white-space: nowrap; }
+  #view-flashcard.sb-deck .topic-badge-header { flex: 0 1 auto; min-width: 0; padding: 6px 14px; font-size: 0.86rem; white-space: nowrap; }
+  .sb-deck #current-topic-title { overflow: hidden; text-overflow: ellipsis; }
+  .sb-deck .deck-top-bar > :is(.btn-back, .mode-switcher) { flex: none; }
   .sb-deck .mode-tab { padding: 5px 12px; font-size: 0.86rem; white-space: nowrap; }
   .sb-deck .lesson-sets-bar { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
   .sb-deck .lesson-sets-bar button { flex: none; padding: 5px 10px; font-size: 0.8rem; }
@@ -1371,19 +1427,19 @@ body.sb-look .top-header {
   .sb-deck .english-word { --word-size: 2.7rem; }
   .sb-deck .card-word-block { margin: 0; }
 
-  .sb-deck .quiz-card-box { grid-template-columns: 25% minmax(0, 1fr); padding: 8px 14px 12px; border-radius: 28px; }
+  .sb-deck .quiz-card-box { grid-template-columns: 25% minmax(0, 1fr); grid-template-rows: auto auto 1fr; padding: 8px 14px 12px; border-radius: 28px; }
   .sb-deck .quiz-header-bar { margin-bottom: 6px; }
   .sb-deck :is(.quiz-round-pill, .quiz-streak-pill) { padding: 3px 12px; font-size: 0.86rem; }
   .sb-deck .quiz-options-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .sb-deck .quiz-option-btn { padding: 8px 4px 10px; border-radius: 22px; }
   .sb-deck .quiz-option-btn .opt-vi-label { font-size: 0.92rem; }
-  .sb-deck .opt-art-wrap { --pic: 106px; }
+  .sb-deck .opt-art-wrap { --pic: min(106px, 100vh - 284px); } /* leaves room for a label of two lines and the next button */
   .sb-deck .quiz-prompt-area.has-buddy { gap: 6px; }
   .sb-deck .quiz-prompt-area.has-buddy > .card-buddy-slot:has(.is-story) { width: auto; }
   .sb-deck .quiz-prompt-area .card-buddy .sb-ch > svg { width: auto; height: 84px; }
   .sb-deck .quiz-instruction { display: none; }
   .sb-deck .btn-quiz-listen .big-speaker { width: 54px; height: 54px; }
-  .sb-deck .quiz-feedback-banner { margin-top: 10px; padding: 6px 8px 6px 14px; }
+  .sb-deck .quiz-feedback-banner { align-self: start; margin-top: 10px; padding: 6px 8px 6px 14px; }
   .sb-deck .btn-next-question { padding: 8px 16px; font-size: 0.95rem; }
   .sb-deck .feedback-msg { font-size: 0.84rem; line-height: 1.2; }
 
@@ -1515,6 +1571,9 @@ body.sb-look .top-header {
   .sb-deck .back-vi-word { font-size: 1.3rem; }
   /* The widest animals and their host still fit side by side */
   .sb-deck .flashcard-front > .card-stage { --stage-h: 212px; }
+}
+@media (min-width: 701px) and (max-width: 900px) and (max-height: 520px) {
+  .sb-look .brand-titles { display: none; }
 }
 @media (max-height: 480px) {
   .sb-look .top-header { padding: 4px 12px; margin-bottom: 8px; border-radius: 26px; }
