@@ -1539,6 +1539,11 @@ function buildLivelyArtHTML(card, html = window.StoryLook?.cardArt(card) || buil
   return window.CardLife ? window.CardLife.art(card, html) : html;
 }
 
+/** Rough width of a text in letters; m and w count as one and a half. Long words shrink to fit with it. */
+function textWidth(text) {
+  return text.length + (text.match(/[mw]/gi) || []).length * 0.5;
+}
+
 function buildCardIllustrationHTML(card) {
   if (typeof window.renderCardArtHTML === 'function') {
     return window.renderCardArtHTML(card, 'card');
@@ -1772,7 +1777,7 @@ function renderCurrentFlashcard(autoSpeak = false) {
   // Longest single word: phones use it to keep long words on one line
   const wordLetters = Math.max(...card.en.split(' ').map(word => word.length));
   document.getElementById('flashcard-3d').style.setProperty('--word-letters', wordLetters);
-  document.getElementById('flashcard-3d').style.setProperty('--word-chars', card.en.length + (card.en.match(/[mw]/gi) || []).length * 0.5); // m and w are wide
+  document.getElementById('flashcard-3d').style.setProperty('--word-chars', textWidth(card.en));
   if (typeof window.renderColorfulWord === 'function') {
     enWordEl.innerHTML = window.renderColorfulWord(card.en);
     enWordEl.setAttribute('aria-label', card.en);
@@ -1947,6 +1952,7 @@ function renderQuizQuestion() {
   wordReveal.classList.add('hidden');
 
   document.getElementById('quiz-feedback-banner').classList.add('hidden');
+  window.StoryLook?.sync();
 
   // Build 4 options (1 target + 3 distractors with distinct visual keys from the same topic/CEFR level)
   const curTopic = getCurrentTopic();
@@ -1974,6 +1980,8 @@ function renderQuizQuestion() {
   };
 
   pickFrom(preferredPool, true);
+  // Storybook pictures all differ, even for "dog" and "puppy", so the round never needs cards from outside
+  if (preferredPool.every(c => window.StoryLook?.characterFor(c))) pickFrom(preferredPool, false);
   if (distractors.length < 3) pickFrom(sameLevelCards, true);
   if (distractors.length < 3) pickFrom(preferredPool, false);
   if (distractors.length < 3) pickFrom(sameLevelCards, false);
@@ -1983,7 +1991,7 @@ function renderQuizQuestion() {
   const grid = document.getElementById('quiz-options-grid');
   grid.innerHTML = '';
   grid.classList.remove('is-solved');
-  window.CardLife?.join(document.getElementById('quiz-prompt-area'), 'curious', state.quiz.pool);
+  window.CardLife?.join(document.getElementById('quiz-prompt-area'), 'curious', state.quiz.pool, 'toby');
   window.CardLife?.expect(null);
 
   options.forEach(opt => {
@@ -1991,8 +1999,10 @@ function renderQuizQuestion() {
     btn.type = 'button';
     btn.className = 'quiz-option-btn';
     btn.dataset.cardId = opt.id;
+    const storyArt = window.StoryLook?.cardArt(opt);
+    if (storyArt) btn.dataset.ch = window.StoryLook.characterFor(opt); // brings the colours of the character
     const visualHTML = typeof window.renderCardArtHTML === 'function'
-      ? `<span class="opt-art-wrap">${ buildLivelyArtHTML(opt, window.renderCardArtHTML(opt, 'compact')) }</span>`
+      ? `<span class="opt-art-wrap">${ buildLivelyArtHTML(opt, storyArt || window.renderCardArtHTML(opt, 'compact')) }</span>`
       : opt.colorHex
         ? `<span class="opt-swatch" style="background:${ opt.colorHex }"></span>`
         : typeof opt.numberVal === 'number'

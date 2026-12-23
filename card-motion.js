@@ -1,5 +1,5 @@
 /**
- * English4Kids - Lively vocabulary cards (flashcards, Montessori lesson, listening quiz)
+ * English4Kids - Lively vocabulary cards (flashcards, Montessori lesson, listening quiz, review)
  *
  * - A mascot stands next to the picture, reads the word with lip-sync and acts out its feeling
  *   ("Sleepy" yawns, "Angry" frowns), listens while the child speaks and cheers or comforts.
@@ -7,7 +7,7 @@
  * - Letters, syllables and the words of the example sentence light up in time with the voice.
  * - Cards are dealt in and out instead of being swapped in place.
  *
- * app.js calls window.CardLife at each step; every call is optional, so the lessons still work
+ * app.js and srs.js call window.CardLife at each step; every call is optional, so the lessons still work
  * without this file. Movement is switched off by "prefers-reduced-motion".
  */
 (function () {
@@ -126,7 +126,7 @@
   }
 
   /* ------------------------------------------------------------------
-     The mascot. One actor is shared by all three modes and changes seats.
+     The mascot. One actor is shared by all modes and changes seats.
      ------------------------------------------------------------------ */
   let buddyEl = null;
   let actor = null;
@@ -251,11 +251,14 @@
   /* ------------------------------------------------------------------
      Montessori lesson & listening quiz
      ------------------------------------------------------------------ */
-  /** Seat the mascot inside a freshly rendered lesson step that shows `cards`. */
-  function join(container, mood, cards = []) {
+  /**
+   * Seat the mascot inside a freshly rendered lesson step that shows `cards`.
+   * `lead` is the storybook friend who runs this part, unless that friend is on the cards.
+   */
+  function join(container, mood, cards = [], lead = 'leo') {
     if (!container) return;
-    hostId = hostFor(cards);
-    storyHost = document.body.classList.contains('sb-look') && cards.length > 0 && cards.every(hasStoryArt);
+    storyHost = document.body.classList.contains('sb-look');
+    hostId = hostFor(cards, storyHost ? HOSTS.indexOf(lead) : 0);
     let slot = container.querySelector(':scope > .card-buddy-slot');
     if (!slot) {
       slot = document.createElement('div');
@@ -350,9 +353,8 @@
   }
 
   let sentence = { words: [], line: '', at: -1 };
-  function markSentence(card) {
-    const el = $('card-example-en');
-    if (!el || sentence.line === card.exampleEn) return;
+  function markSentence(card, el = $('card-example-en')) {
+    if (!el || (sentence.line === card.exampleEn && el.contains(sentence.words[0] || null))) return;
     el.textContent = '';
     el.append('"');
     sentence = { words: [], line: card.exampleEn, at: -1 };
@@ -378,17 +380,17 @@
     hop(words[i], 0, 320, 4, 1.06);
   }
 
+  const isOnScreen = el => !!el && el.isConnected && el.offsetParent !== null;
+
   function onWord(raw, info) {
-    if (!info || !$('view-flashcard').classList.contains('active')) return;
+    if (!info) return;
     const word = norm(raw);
-    const learning = !$('subview-learn').classList.contains('hidden');
-    if (learning && shown) {
-      if (/^[A-Z]\. /.test(info.line) && raw.length === 1) { sayLetter(info.index); return; }
-      const reading = info.line.length > 3 && sentence.line.includes(info.line.trim());
-      if (reading) sayInSentence(word, info);
-      else sayTitle(word, info.ms);
-    }
-    if (target && target.el.isConnected && target.words.some(w => sameWord(word, w))) {
+    const learning = shown && isOnScreen($('subview-learn'));
+    if (learning && /^[A-Z]\. /.test(info.line) && raw.length === 1) { sayLetter(info.index); return; }
+    const reading = info.line.length > 3 && sentence.line.includes(info.line.trim()) && isOnScreen(sentence.words[0]);
+    if (reading) sayInSentence(word, info);
+    else if (learning) sayTitle(word, info.ms);
+    if (target && isOnScreen(target.el) && target.words.some(w => sameWord(word, w))) {
       const now = performance.now();
       if (now - target.at < 750) return;
       target.at = now;
@@ -398,5 +400,5 @@
   }
   if (typeof window.onMascotWord === 'function') window.onMascotWord(onWord);
 
-  window.CardLife = { art, show, deal, flip, mastered, join, right, wrong, react, rest, listening, expect, jump, replay };
+  window.CardLife = { art, show, deal, flip, mastered, join, right, wrong, react, rest, listening, expect, jump, replay, markSentence };
 })();

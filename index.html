@@ -1500,14 +1500,14 @@
             </div>
 
             <div class="quiz-prompt-area" id="quiz-prompt-area">
-              <p class="quiz-instruction">👂 Bé hãy lắng nghe và chọn hình đúng với từ tiếng Anh nhé!</p>
+              <p class="quiz-instruction"><span class="bi" aria-hidden="true">👂</span> Bé hãy lắng nghe và chọn hình đúng với từ tiếng Anh nhé!</p>
               <div class="quiz-audio-row">
                 <button class="btn-quiz-listen" id="btn-quiz-replay" type="button">
                   <span class="big-speaker">🔊</span>
                   <span>Nghe lại từ</span>
                 </button>
                 <button class="btn-quiz-hint" id="btn-quiz-show-word" type="button">
-                  👀 Xem gợi ý chữ
+                  <span class="bi" aria-hidden="true">👀</span> Xem gợi ý chữ
                 </button>
               </div>
               <div class="quiz-word-reveal hidden" id="quiz-word-reveal">Lion</div>
@@ -2111,7 +2111,7 @@
               <span>Ôn Tập Ghi Nhớ Ngắt Quãng (SM-2)</span>
             </div>
             <button class="btn-secondary-pill" id="btn-srs-cram" type="button">
-              ⚡ Ôn tự do (20 thẻ)
+              <span class="bi" aria-hidden="true">⚡</span> Ôn tự do (20 thẻ)
             </button>
           </div>
 
@@ -2119,42 +2119,42 @@
           <div class="srs-stats-strip">
             <div class="srs-stat-box is-new">
               <strong id="srs-stat-new">20</strong>
-              <span>🔵 Thẻ mới hôm nay</span>
+              <span><span class="bi" aria-hidden="true">🔵</span> Thẻ mới hôm nay</span>
             </div>
             <div class="srs-stat-box is-learn">
               <strong id="srs-stat-learn">0</strong>
-              <span>🔴 Đang học</span>
+              <span><span class="bi" aria-hidden="true">🔴</span> Đang học</span>
             </div>
             <div class="srs-stat-box is-due">
               <strong id="srs-stat-due">0</strong>
-              <span>🟢 Đến hạn ôn</span>
+              <span><span class="bi" aria-hidden="true">🟢</span> Đến hạn ôn</span>
             </div>
             <div class="srs-stat-box is-streak">
               <strong id="srs-stat-streak">0 ngày</strong>
-              <span>🔥 Chuỗi ôn tập</span>
+              <span><span class="bi" aria-hidden="true">🔥</span> Chuỗi ôn tập</span>
             </div>
             <div class="srs-stat-box is-today">
               <strong id="srs-stat-today">0 thẻ</strong>
-              <span>✅ Đã ôn hôm nay</span>
+              <span><span class="bi" aria-hidden="true">✅</span> Đã ôn hôm nay</span>
             </div>
             <div class="srs-stat-box is-mature">
               <strong id="srs-stat-mature">0 / 2.500</strong>
-              <span>🏆 Thuộc lâu (≥21n)</span>
+              <span><span class="bi" aria-hidden="true">🏆</span> Thuộc lâu (≥21n)</span>
             </div>
           </div>
 
           <!-- Study Settings & Topic Picker -->
           <div class="srs-controls-card">
             <div class="srs-control-group">
-              <span class="srs-ctrl-label">🔄 Kiểu mặt thẻ:</span>
+              <span class="srs-ctrl-label"><span class="bi" aria-hidden="true">🔄</span> Kiểu mặt thẻ:</span>
               <div class="srs-dir-bar" id="srs-direction-bar">
-                <button class="filter-pill active" data-dir="en-vi" type="button">🇬🇧 Anh ➔ 🇻🇳 Việt</button>
-                <button class="filter-pill" data-dir="vi-en" type="button">🇻🇳 Việt ➔ 🇬🇧 Anh</button>
-                <button class="filter-pill" data-dir="audio" type="button">🎧 Chỉ Nghe</button>
+                <button class="filter-pill active" data-dir="en-vi" type="button"><span class="bi" aria-hidden="true">🇬🇧</span> Anh ➔ <span class="bi" aria-hidden="true">🇻🇳</span> Việt</button>
+                <button class="filter-pill" data-dir="vi-en" type="button"><span class="bi" aria-hidden="true">🇻🇳</span> Việt ➔ <span class="bi" aria-hidden="true">🇬🇧</span> Anh</button>
+                <button class="filter-pill" data-dir="audio" type="button"><span class="bi" aria-hidden="true">🎧</span> Chỉ Nghe</button>
               </div>
             </div>
             <div class="srs-control-group">
-              <label class="srs-ctrl-label" for="srs-daily-limit">🎯 Thẻ mới/ngày:</label>
+              <label class="srs-ctrl-label" for="srs-daily-limit"><span class="bi" aria-hidden="true">🎯</span> Thẻ mới/ngày:</label>
               <select id="srs-daily-limit" class="srs-select">
                 <option value="10">10 từ / ngày</option>
                 <option value="20" selected>20 từ / ngày</option>
@@ -2169,7 +2169,7 @@
 
           <!-- SRS Deck List -->
           <div class="srs-deck-header-legend">
-            <span>📂 Danh sách Bộ thẻ (Decks)</span>
+            <span><span class="bi" aria-hidden="true">📂</span> Danh sách Bộ thẻ (Decks)</span>
             <div class="srs-legend-cols">
               <span class="lg-new">Mới</span>
               <span class="lg-learn">Đang học</span>
@@ -2209,44 +2209,46 @@
             </div>
 
             <div class="srs-front-area">
-              <div class="srs-front-visual" id="srs-front-visual"></div>
-              <h2 class="srs-front-prompt" id="srs-front-prompt">Lion</h2>
-              <p class="srs-front-sub" id="srs-front-sub">/ˈlaɪ.ən/</p>
-              <div class="srs-audio-row" id="srs-front-audio-row">
-                <button class="btn-speak-primary" id="btn-srs-speak" type="button">🔊 Nghe phát âm</button>
-                <button class="btn-speak-slow" id="btn-srs-speak-slow" type="button">🐢 Đọc chậm</button>
-              </div>
-              <div class="quick-speed-bar is-compact" aria-label="Thanh điều chỉnh tốc độ đọc ôn tập">
-                <span class="qs-label">⏱️ Tốc độ</span>
-                <button type="button" class="qs-step-btn" data-speed-step="-0.05" aria-label="Đọc chậm hơn" title="Đọc chậm hơn">🐢</button>
-                <input type="range" class="speed-range-input" data-speed-slider min="0.55" max="1.40" step="0.05" value="1" aria-label="Tốc độ đọc thẻ ôn tập" />
-                <button type="button" class="qs-step-btn" data-speed-step="0.05" aria-label="Đọc nhanh hơn" title="Đọc nhanh hơn">🐇</button>
-                <span class="qs-value-pill" data-speed-badge>1.00×</span>
-              </div>
-            </div>
-
-            <!-- Answer Revealed Panel -->
-            <div class="srs-answer-panel hidden" id="srs-answer-panel">
-              <div class="srs-answer-divider"><span>ĐÁP ÁN</span></div>
-              <div class="srs-ans-main">
-                <div class="srs-ans-en-line">
-                  <strong id="srs-ans-en">Lion</strong>
-                  <span id="srs-ans-ipa">/ˈlaɪ.ən/</span>
+              <div class="srs-front-visual card-stage" id="srs-front-visual"></div>
+              <div class="srs-words">
+                <h2 class="srs-front-prompt" id="srs-front-prompt">Lion</h2>
+                <p class="srs-front-sub" id="srs-front-sub">/ˈlaɪ.ən/</p>
+                <div class="srs-audio-row card-audio-controls" id="srs-front-audio-row">
+                  <button class="btn-speak-primary" id="btn-srs-speak" type="button"><span class="bi" aria-hidden="true">🔊</span> Nghe phát âm</button>
+                  <button class="btn-speak-slow" id="btn-srs-speak-slow" type="button"><span class="bi" aria-hidden="true">🐢</span> Đọc chậm</button>
                 </div>
-                <div class="srs-ans-vi" id="srs-ans-vi">Con Sư Tử</div>
+                <div class="quick-speed-bar is-compact" aria-label="Thanh điều chỉnh tốc độ đọc ôn tập">
+                  <span class="qs-label">⏱️ Tốc độ</span>
+                  <button type="button" class="qs-step-btn" data-speed-step="-0.05" aria-label="Đọc chậm hơn" title="Đọc chậm hơn">🐢</button>
+                  <input type="range" class="speed-range-input" data-speed-slider min="0.55" max="1.40" step="0.05" value="1" aria-label="Tốc độ đọc thẻ ôn tập" />
+                  <button type="button" class="qs-step-btn" data-speed-step="0.05" aria-label="Đọc nhanh hơn" title="Đọc nhanh hơn">🐇</button>
+                  <span class="qs-value-pill" data-speed-badge>1.00×</span>
+                </div>
+
+                <!-- Answer Revealed Panel -->
+                <div class="srs-answer-panel hidden" id="srs-answer-panel">
+                  <div class="srs-answer-divider"><span>ĐÁP ÁN</span></div>
+                  <div class="srs-ans-main">
+                    <div class="srs-ans-en-line">
+                      <strong id="srs-ans-en">Lion</strong>
+                      <span id="srs-ans-ipa">/ˈlaɪ.ən/</span>
+                    </div>
+                    <div class="srs-ans-vi" id="srs-ans-vi">Con Sư Tử</div>
+                  </div>
+                  <div class="srs-ans-example">
+                    <p class="srs-ans-ex-en" id="srs-ans-ex-en">"Look! That is a lion in the picture."</p>
+                    <p class="srs-ans-ex-vi" id="srs-ans-ex-vi">Nhìn kìa! Đó là con sư tử trong bức tranh.</p>
+                    <button class="btn-speak-sentence" id="btn-srs-speak-ex" type="button"><span class="bi" aria-hidden="true">🔊</span> Nghe cả câu</button>
+                  </div>
+                  <div class="srs-ans-stats" id="srs-ans-stats">📊 Đã ôn: 0 lần</div>
+                </div>
               </div>
-              <div class="srs-ans-example">
-                <p class="srs-ans-ex-en" id="srs-ans-ex-en">"Look! That is a lion in the picture."</p>
-                <p class="srs-ans-ex-vi" id="srs-ans-ex-vi">Nhìn kìa! Đó là con sư tử trong bức tranh.</p>
-                <button class="btn-speak-sentence" id="btn-srs-speak-ex" type="button">🔊 Nghe cả câu</button>
-              </div>
-              <div class="srs-ans-stats" id="srs-ans-stats">📊 Đã ôn: 0 lần</div>
             </div>
 
             <!-- Reveal Button -->
             <div class="srs-bottom-controls">
               <button class="btn-srs-show" id="btn-srs-show-answer" type="button">
-                👁️ Hiện Đáp Án <span class="kbd-hint">(Space)</span>
+                <span class="bi" aria-hidden="true">👁️</span> Hiện Đáp Án <span class="kbd-hint">(Space)</span>
               </button>
 
               <!-- 4 Spaced Repetition Rating Buttons -->
@@ -2289,8 +2291,8 @@
             </div>
             <p class="srs-done-forecast" id="srs-done-forecast"></p>
             <div class="srs-done-actions">
-              <button class="btn-action-flip" id="btn-srs-done-decks" type="button">📂 Về danh sách bộ thẻ</button>
-              <button class="btn-action-mastered" id="btn-srs-study-more" type="button">➕ Học thêm 10 thẻ mới</button>
+              <button class="btn-action-flip" id="btn-srs-done-decks" type="button"><span class="bi" aria-hidden="true">📂</span> Về danh sách bộ thẻ</button>
+              <button class="btn-action-mastered" id="btn-srs-study-more" type="button"><span class="bi" aria-hidden="true">➕</span> Học thêm 10 thẻ mới</button>
             </div>
           </div>
         </div>

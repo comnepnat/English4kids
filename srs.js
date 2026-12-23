@@ -457,6 +457,8 @@
     const ag = typeof window.getActiveAgeGroup === 'function' ? window.getActiveAgeGroup() : null;
     const ageLevelsLabel = ag ? ag.levels.join('–') : 'Pre-A1–A1';
     const capturedDeckCount = getCardsForDeck('captured').length;
+    // A drawn friend for every deck, growing with the level; the emoji stays when the drawings are missing
+    const DECK_FRIENDS = { age: 'lulu', captured: 'toby', 'Pre-A1': 'chick', A1: 'duck', A2: 'monkey', B1: 'owl', B2: 'tiger', all: 'leo' };
     const deckDefs = [
       { key: 'age', icon: ag ? (ag.icon || '🌱') : '🌱', title: `Bộ Thẻ Hợp Tuổi Bé (${ ageLevelsLabel })`, sub: 'Gợi ý chuẩn theo lứa tuổi • Không trộn từ quá khó', color: '#10B981' },
       ...(capturedDeckCount > 0 ? [{ key: 'captured', icon: '📸', title: 'Từ Chụp Camera AI Của Bé', sub: `Bộ thẻ tự chụp quanh nhà (${ capturedDeckCount } từ) • Ôn lặp lại thông minh`, color: '#D97706' }] : []),
@@ -479,7 +481,7 @@
       const readyCount = c.totalDueNow;
       row.innerHTML = `
         <div class="srs-deck-left">
-          <div class="srs-deck-icon">${ deck.icon }</div>
+          <div class="srs-deck-icon">${ window.StoryLook?.face(DECK_FRIENDS[deck.key]) || deck.icon }</div>
           <div class="srs-deck-info">
             <h3>${ deck.title }</h3>
             <p>${ deck.sub } • Đã ôn: <strong>${ c.tracked }</strong></p>
@@ -599,6 +601,22 @@
     renderSrsStudyCard();
   }
 
+  /**
+   * Picture and mascot on the study card. In the listening deck the picture would give the answer
+   * away, so until the answer is shown Mimi stands there alone with her headphones.
+   */
+  function showSrsPicture(card) {
+    const box = $('srs-front-visual');
+    const secret = srsSession.direction === 'audio' && !srsSession.revealed;
+    box.closest('.srs-card-shell').dataset.ch = (!secret && window.StoryLook?.characterFor(card)) || '';
+    box.classList.toggle('is-secret', secret);
+    box.innerHTML = `
+      ${ secret ? '<div class="srs-audio-mystery">?</div>' : `<div class="card-illustration-box">${ buildLivelyArtHTML(card) }</div>` }
+      <div class="card-buddy-slot"></div>`;
+    window.CardLife?.join(box, 'curious', secret ? [] : [card], srsSession.direction === 'audio' ? 'mimi' : 'leo');
+    window.CardLife?.expect(secret ? null : card, box.querySelector('.card-illustration-box'));
+  }
+
   function renderSrsStudyCard() {
     const item = srsSession.currentItem;
     if (!item) return;
@@ -616,33 +634,29 @@
     $('srs-card-meta-right').textContent = posMap[card.pos] || 'Từ vựng';
 
     const dir = srsSession.direction;
-    const frontVisual = $('srs-front-visual');
     const frontPrompt = $('srs-front-prompt');
     const frontSub = $('srs-front-sub');
     const frontAudioRow = $('srs-front-audio-row');
 
+    showSrsPicture(card);
     if (dir === 'en-vi') {
-      frontVisual.innerHTML = buildCardIllustrationHTML(card);
-      frontVisual.classList.remove('hidden');
       frontPrompt.textContent = card.en;
       frontSub.textContent = card.phonetic;
       frontAudioRow.classList.remove('hidden');
       setTimeout(() => speakEnglish(card.en, 0.88), 160);
     } else if (dir === 'vi-en') {
-      frontVisual.innerHTML = buildCardIllustrationHTML(card);
-      frontVisual.classList.remove('hidden');
       frontPrompt.textContent = card.vi;
       frontSub.textContent = '🤔 Từ tiếng Anh là gì nhỉ? Nhớ lại rồi bấm Hiện đáp án!';
       frontAudioRow.classList.add('hidden');
     } else {
       // Listening mode
-      frontVisual.innerHTML = '<div class="srs-audio-mystery">🎧</div>';
-      frontVisual.classList.remove('hidden');
       frontPrompt.textContent = 'Nghe & Đoán Nghĩa';
       frontSub.textContent = '👂 Bấm loa để nghe lại rồi tự nhớ từ và nghĩa Tiếng Việt!';
       frontAudioRow.classList.remove('hidden');
       setTimeout(() => speakEnglish(card.en, 0.85), 160);
     }
+
+    frontPrompt.style.setProperty('--word-chars', Math.max(...frontPrompt.textContent.split(' ').map(textWidth)));
 
     if (typeof window.prefetchWordAudio === 'function' && srsSession.queue.length > 0) {
       const nextCard = window.getVocabCardById(srsSession.queue[0].cardId);
@@ -656,6 +670,7 @@
     if (ansEnLine) ansEnLine.classList.toggle('hidden', dir === 'en-vi');
     $('srs-ans-vi').textContent = card.vi;
     $('srs-ans-ex-en').textContent = `"${ card.exampleEn }"`;
+    window.CardLife?.markSentence(card, $('srs-ans-ex-en'));
     $('srs-ans-ex-vi').textContent = card.exampleVi;
     const easePct = Math.round((rec.ease || 2.5) * 100);
     $('srs-ans-stats').textContent = `📊 Đã ôn: ${ rec.reps || 0 } lần • Hệ số nhớ (Ease): ${ easePct }% • Khoảng cách: ${ rec.interval >= 1 ? formatIntervalVi(rec.interval) : 'Thẻ mới/đang học' }`;
@@ -671,9 +686,15 @@
     $('srs-iv-3').textContent = preview3.label;
     $('srs-iv-4').textContent = preview4.label;
 
-    $('srs-answer-panel').classList.add('hidden');
-    $('srs-rating-bar').classList.add('hidden');
-    $('btn-srs-show-answer').classList.remove('hidden');
+    showSrsAnswer(false);
+  }
+
+  function showSrsAnswer(on) {
+    $('srs-answer-panel').classList.toggle('hidden', !on);
+    $('srs-rating-bar').classList.toggle('hidden', !on);
+    $('btn-srs-show-answer').classList.toggle('hidden', on);
+    $('srs-answer-panel').closest('.srs-card-shell').classList.toggle('is-revealed', on);
+    $('srs-front-prompt').classList.toggle('hidden', on && srsSession.direction === 'audio'); // "listen and guess" is over
   }
 
   function revealSrsAnswer() {
@@ -682,9 +703,10 @@
     playSoundEffect('flip');
 
     const card = window.getVocabCardById(srsSession.currentItem.cardId);
-    $('srs-answer-panel').classList.remove('hidden');
-    $('srs-rating-bar').classList.remove('hidden');
-    $('btn-srs-show-answer').classList.add('hidden');
+    showSrsAnswer(true);
+    if (card && srsSession.direction === 'audio') showSrsPicture(card);
+    window.CardLife?.rest('happy');
+    $('srs-answer-panel').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); // low screens
 
     if (card && srsSession.direction === 'vi-en') {
       speakEnglish(card.en, 0.9);
@@ -754,6 +776,7 @@
     saveProgress();
     updateHeaderAndMissionUI();
     nextSrsCard();
+    window.CardLife?.react(rating >= 3 ? 'celebrate' : 'encourage', 1100);
   }
 
   function undoLastSrsRating() {
@@ -807,6 +830,12 @@
     const tomorrowEnd = Date.now() + DAY_MS;
     const dueTomorrow = Object.values(srs.cards).filter(r => r.state === 'review' && r.due <= tomorrowEnd).length;
     $('srs-done-forecast').textContent = `📅 Dự kiến ngày mai có khoảng ${ dueTomorrow } thẻ đến hạn ôn tập lại.`;
+
+    const cast = document.querySelector('#srs-done .srs-done-emoji');
+    if (window.StoryLook && cast) {
+      cast.innerHTML = ['mimi', 'leo', 'lulu', 'toby'].map(id => window.StoryLook.figure(id)).join('');
+      cast.querySelectorAll('.sb-ch').forEach((el, i) => setTimeout(() => window.StoryLook.act(el), 250 + i * 260));
+    }
 
     playSoundEffect('star');
     launchConfettiBurst();
