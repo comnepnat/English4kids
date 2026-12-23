@@ -52,7 +52,7 @@
     'b1_lifestyle_travel', 'b1_communication', 'b1_media_arts', 'b1_health_medicine', 'b1_work_finance',
     'b1_history_culture', 'b1_ecology_biology', 'b1_inventors_engineering', 'b2_critical_thinking',
     'b2_society_community', 'b2_future_innovation', 'b2_academic_debate', 'b2_psychology_mind',
-    'b2_economics_law'
+    'b2_economics_law', 'b2_earth_cosmos', 'b2_academic_verbs', 'b2_literature_rhetoric', 'b2_global_leadership'
   ];
   window.StorybookData = { CARD_CHARACTERS, WHO, TOPIC_FILES, characterFor };
 
