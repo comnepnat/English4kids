@@ -292,7 +292,7 @@
   function jump(el) {
     const pic = el.matches('.card-art') ? el : el.querySelector('.card-art') || el;
     const character = pic.querySelector('.sb-ch');
-    if (character) { window.StoryLook.act(character); return; }
+    if (character) { window.StoryLook.act(character); window.AnimalSounds?.call(character); return; }
     replay(pic, 'is-named', 1000);
   }
 

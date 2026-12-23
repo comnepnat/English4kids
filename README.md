@@ -63,3 +63,6 @@ node tests/run-tests.js
 Bao gồm: kiểm tra cú pháp `node --check`, đồng bộ `index.html` ↔ `sw.js`, toàn vẹn dữ liệu & tài nguyên (2.500 từ, 19 sách, 18 talk, 24 truyện, 50 chặng lộ trình, `art.js`), engine **Caro/Cờ Vua AI**, và unit test VM cho **visual dedup, SM-2 SRS, Pronunciation Coach, Khóa nghỉ mắt, Little Kids Mode, Android Back, Phonics & Free Writing**.
 
 GitHub Actions tự động chạy `node tests/run-tests.js` mỗi khi `push` hoặc mở `pull_request` vào nhánh `main`.
+
+## 🔊 Ghi công
+Tiếng kêu của các con vật (`assets/audio/animals/`) lấy từ các bản ghi âm miễn phí trên freesound.org (CC0, CC BY 4.0) và bộ Tux Paint Stamps (GPL-2). Nguồn, tác giả và giấy phép của từng tiếng nằm trong [assets/audio/animals/CREDITS.md](assets/audio/animals/CREDITS.md).

@@ -512,6 +512,7 @@
     if (typeof window.speakEnglish === 'function') window.speakEnglish(text, who.rate, { pitch: who.pitch });
     showBubble(el, text, shortest + 1200);
     act(el);
+    if (id === 'duck') window.AnimalSounds?.call(el); // the four friends only talk
   }
 
   /** Leo waves the child in once, without sound (browsers block sound before the first tap). */
@@ -733,6 +734,7 @@
     if (!one) return;
     speaker = one.dataset.ch;
     act(one);
+    window.AnimalSounds?.call(one);
   }
 
   window.StoryLook = {
