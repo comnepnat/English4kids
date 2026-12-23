@@ -787,7 +787,7 @@ test('Storybook: every card of a drawn topic has a character and the artwork is 
   assert(css.includes('prefers-reduced-motion'), 'storybook.css must respect reduced motion');
 });
 
-test('Books and talks: every place, character and thing on stage is drawn', () => {
+test('Books, talks and films: every place, character and thing on stage is drawn', () => {
   global.window = {};
   ['art', 'animals', 'fruits', 'people', 'body', 'shapes', 'numbers', 'school', 'everyday', 'kit', 'signs', 'scenes', 'places', 'tales']
     .forEach(part => { delete require.cache[require.resolve(`../storybook-${ part }.js`)]; require(`../storybook-${ part }.js`); });
@@ -831,6 +831,21 @@ test('Books and talks: every place, character and thing on stage is drawn', () =
     (svg.match(/ d="[^"]*"/g) || []).forEach(d => assert(/^ d="\s*M/i.test(d), `${ id } has a line that is not drawn`));
     ['sb-mo', 'sb-ey', 'sb-ez', 'sb-pu'].forEach(part => assert(svg.includes(part), `${ id } has no ${ part }`));
     assert.strictEqual((svg.match(/<g[ >]/g) || []).length, (svg.match(/<\/g>/g) || []).length, `${ id } has unbalanced groups`);
+  });
+  const episodes = vm.runInContext('STORY_EPISODES', dataSandbox);
+  assert.strictEqual(episodes.length, 24);
+  episodes.forEach(ep => {
+    place(ep.place, ep.id);
+    onStage(ep.host || 'leo', '', ep.id);
+    assert(Art.sign(ep.icon), `No sign for the cover of ${ ep.id }`);
+    ep.scenes.forEach((scene, i) => {
+      const where = `${ ep.id } scene ${ i + 1 }`;
+      [...(scene.props || []), ...(scene.items || [])].forEach(thing => {
+        onStage(thing.who, thing.emoji, where);
+        assert(thing.x >= 0 && thing.x <= 100 && thing.y >= 0 && thing.y <= 100, `${ thing.emoji } stands outside the stage (${ where })`);
+      });
+      (scene.options || []).forEach(option => assert(Art.sign(option.emoji), `No sign for ${ option.emoji } (${ where })`));
+    });
   });
 });
 

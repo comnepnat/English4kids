@@ -117,7 +117,7 @@ add('fish', [40, 50, 270], 'sway look', 'ice', 'orange', () => reefFish('#FF9B3D
 add('bluefish', [40, 50, 270], 'sway look', 'lemon', 'blue', () => reefFish('#FFD24A', '#E8A81C', p('M250 64Q286 190 250 326Q276 322 296 306Q326 190 296 84Q274 68 250 64Z', '#4C8FE0'), { mouth: 'oh', brow: 'one', look: [-6, 0] }));
 
 /* ---- Which picture stands for an emoji of the books and films ---- */
-const CAST = { '🐕': 'dogpup', '🐶': 'dogpup', '🐁': 'littlemouse', '🐭': 'littlemouse', '🐇': 'hare', '🐢': 'seaturtle', '🐜': 'ant', '🦗': 'hopper', '🐳': 'whale', '🐋': 'whale', '🐙': 'octopus', '🐠': 'fish', '🐡': 'bluefish', '🐟': 'fish', '🐺': 'wolf', '🐷': 'pigbrick', '🐖': 'pigstick',
+const CAST = { '🐕': 'dogpup', '🐶': 'dogpup', '🐁': 'littlemouse', '🐭': 'littlemouse', '🐇': 'hare', '🐢': 'seaturtle', '🐜': 'ant', '🦗': 'hopper', '🐳': 'whale', '🐋': 'whale', '🐙': 'octopus', '🐠': 'fish', '🐡': 'bluefish', '🐟': 'fish', '🐺': 'wolf', '🐷': '=pig', '🐖': 'pigstick',
   '👧': 'redhood', '👦': 'jack', '🧔': 'woodcutter', '👹': 'giant', '🐰': '=lulu', '🐘': '=ele', '🐱': '=cat', '🐵': '=monkey', '🦆': '=duck', '🐸': '=frog', '🐮': '=cow', '🐑': '=sheep', '🐥': '=chick', '🦒': '=giraffe', '🦜': '=parrot', '🦌': '=deer', '👩': '=mother', '👵': '=grandma', '👩‍🍳': '=chef', '🧑‍🚀': '=astronaut' };
 const NAMED = { brown_puppy: 'dogpup', mother_woman: '=mother', galaxy_swirl: 'galaxy', clock_tower: 'clocktower', red_hood_girl: 'redhood', wolf_in_bed: 'wolfbed', big_wolf: 'wolf', woodcutter: 'woodcutter', grandmother: '=grandma', jack_boy: 'jack', giant_ogre: 'giant', golden_harp: 'harp', beanstalk: 'beanstalk' };
 /** The character for an emoji of a story; `key` names one directly (the `svg` of the book data). '' = it is an object, use Art.sign. */

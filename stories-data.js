@@ -22,6 +22,7 @@ const STORY_EPISODES = [
     icon: '🦁',
     duration: '2 phút • 4 thử thách',
     theme: 'zoo',
+    place: 'path',
     color: '#22C55E',
     bgSoft: '#DCFCE7',
     scenes: [
@@ -103,6 +104,7 @@ const STORY_EPISODES = [
     icon: '🎨',
     duration: '2 phút • 3 thử thách',
     theme: 'art',
+    place: 'studio',
     color: '#EC4899',
     bgSoft: '#FCE7F3',
     scenes: [
@@ -184,6 +186,7 @@ const STORY_EPISODES = [
     icon: '🍎',
     duration: '2 phút • 3 thử thách',
     theme: 'market',
+    place: 'fair',
     color: '#F97316',
     bgSoft: '#FFEDD5',
     scenes: [
@@ -266,6 +269,7 @@ const STORY_EPISODES = [
     icon: '🐥',
     duration: '2.5 phút • 4 thử thách',
     theme: 'farm',
+    place: 'farm',
     color: '#84CC16',
     bgSoft: '#ECFCCB',
     scenes: [
@@ -366,6 +370,7 @@ const STORY_EPISODES = [
     icon: '🚗',
     duration: '2 phút • 3 thử thách',
     theme: 'city',
+    place: 'city',
     color: '#EF4444',
     bgSoft: '#FEE2E2',
     scenes: [
@@ -447,6 +452,7 @@ const STORY_EPISODES = [
     icon: '🏡',
     duration: '2 phút • 3 thử thách',
     theme: 'home',
+    place: 'bedroom',
     color: '#F59E0B',
     bgSoft: '#FEF3C7',
     scenes: [
@@ -471,7 +477,7 @@ const STORY_EPISODES = [
         successEn: 'Sparkling clean! What a bright smile!',
         successVi: 'Răng sạch sáng bóng rồi! Nụ cười thật tươi!',
         items: [
-          { id: 'pillow', emoji: '🛋️', label: 'Pillow', x: 26, y: 60 },
+          { id: 'pillow', emoji: '🛌', label: 'Pillow', x: 26, y: 60 },
           { id: 'toothbrush', emoji: '🪥', label: 'Toothbrush', x: 54, y: 58 },
           { id: 'clock', emoji: '⏰', label: 'Clock', x: 82, y: 60 }
         ]
@@ -528,6 +534,7 @@ const STORY_EPISODES = [
     icon: '⛅',
     duration: '2.5 phút • 3 thử thách',
     theme: 'weather',
+    place: 'hills',
     color: '#0EA5E9',
     bgSoft: '#E0F2FE',
     scenes: [
@@ -610,6 +617,7 @@ const STORY_EPISODES = [
     icon: '🎸',
     duration: '2.5 phút • 3 thử thách',
     theme: 'music',
+    place: 'stage',
     color: '#A855F7',
     bgSoft: '#F3E8FF',
     scenes: [
@@ -694,6 +702,7 @@ const STORY_EPISODES = [
     icon: '🚀',
     duration: '2.5 phút • 4 thử thách',
     theme: 'space',
+    place: 'space',
     color: '#7C3AED',
     bgSoft: '#EDE9FE',
     scenes: [
@@ -777,6 +786,7 @@ const STORY_EPISODES = [
     icon: '🐳',
     duration: '2.5 phút • 3 thử thách',
     theme: 'ocean',
+    place: 'ocean',
     color: '#0284C7',
     bgSoft: '#E0F2FE',
     scenes: [
@@ -839,7 +849,7 @@ const STORY_EPISODES = [
         type: 'story',
         leoMood: 'celebrate',
         props: [
-          { emoji: '🐬', x: 24, y: 48, size: 3.2, anim: 'float' },
+          { emoji: '🐬', x: 38, y: 32, size: 4.2, anim: 'float' },
           { emoji: '🐢', x: 54, y: 58, size: 3.1, anim: 'bob' },
           { emoji: '🪸', x: 82, y: 62, size: 3.1 }
         ],
@@ -859,6 +869,7 @@ const STORY_EPISODES = [
     icon: '🧁',
     duration: '2.5 phút • 3 thử thách',
     theme: 'bakery',
+    place: 'bakery',
     color: '#F43F5E',
     bgSoft: '#FFE4E6',
     scenes: [
@@ -941,6 +952,7 @@ const STORY_EPISODES = [
     icon: '💖',
     duration: '2.5 phút • 3 thử thách',
     theme: 'park',
+    place: 'park',
     color: '#EC4899',
     bgSoft: '#FCE7F3',
     scenes: [
@@ -1024,6 +1036,7 @@ const STORY_EPISODES = [
     icon: '♻️',
     duration: '3 phút • 3 thử thách',
     theme: 'eco',
+    place: 'eco',
     color: '#059669',
     bgSoft: '#D1FAE5',
     scenes: [
@@ -1106,6 +1119,7 @@ const STORY_EPISODES = [
     icon: '✈️',
     duration: '3 phút • 3 thử thách',
     theme: 'city',
+    place: 'world',
     color: '#2563EB',
     bgSoft: '#DBEAFE',
     scenes: [
@@ -1187,6 +1201,7 @@ const STORY_EPISODES = [
     icon: '🔬',
     duration: '3 phút • 3 thử thách',
     theme: 'lab',
+    place: 'lab',
     color: '#0891B2',
     bgSoft: '#CFFAFE',
     scenes: [
@@ -1270,6 +1285,7 @@ const STORY_EPISODES = [
     icon: '🤖',
     duration: '3 phút • 3 thử thách',
     theme: 'future',
+    place: 'future',
     color: '#4F46E5',
     bgSoft: '#E0E7FF',
     scenes: [
@@ -1351,6 +1367,7 @@ const STORY_EPISODES = [
     icon: '🕵️',
     duration: '3 phút • 3 thử thách',
     theme: 'detective',
+    place: 'office',
     color: '#7C3AED',
     bgSoft: '#F3E8FF',
     scenes: [
@@ -1359,7 +1376,7 @@ const STORY_EPISODES = [
         leoMood: 'wave',
         props: [
           { emoji: '🔍', x: 28, y: 52, size: 3.4, anim: 'bob' },
-          { emoji: '🕵️', x: 54, y: 52, size: 3.6, anim: 'float' },
+          { emoji: '👣', x: 54, y: 58, size: 2.8 },
           { emoji: '📋', x: 80, y: 56, size: 3.0 }
         ],
         en: 'Case open! The golden trophy vanished from school. Let us use critical thinking!',
@@ -1432,6 +1449,7 @@ const STORY_EPISODES = [
     icon: '🌍',
     duration: '3 phút • 3 thử thách',
     theme: 'summit',
+    place: 'summit',
     color: '#0D9488',
     bgSoft: '#CCFBF1',
     scenes: [
@@ -1515,6 +1533,7 @@ const STORY_EPISODES = [
     icon: '🧸',
     duration: '2.5 phút • 3 thử thách',
     theme: 'room',
+    place: 'playroom',
     color: '#D97706',
     bgSoft: '#FEF3C7',
     scenes: [
@@ -1540,7 +1559,7 @@ const STORY_EPISODES = [
         successEn: 'Wonderful sensory work! Both the Pillow and the Feather are soft and gentle!',
         successVi: 'Cảm nhận giác quan tuyệt vời! Cả Chiếc Gối (Pillow) và Lông Vũ (Feather) đều rất mềm mại!',
         items: [
-          { id: 'pillow', emoji: '🛋️', label: 'Soft Pillow', x: 20, y: 56 },
+          { id: 'pillow', emoji: '🛌', label: 'Soft Pillow', x: 20, y: 56 },
           { id: 'rock', emoji: '🪨', label: 'Hard Rock', x: 43, y: 58 },
           { id: 'feather', emoji: '🪶', label: 'Soft Feather', x: 66, y: 54 },
           { id: 'brick', emoji: '🧱', label: 'Hard Brick', x: 86, y: 58 }
@@ -1598,6 +1617,7 @@ const STORY_EPISODES = [
     icon: '🧹',
     duration: '2.5 phút • 3 thử thách',
     theme: 'room',
+    place: 'cottage',
     color: '#059669',
     bgSoft: '#D1FAE5',
     scenes: [
@@ -1681,6 +1701,7 @@ const STORY_EPISODES = [
     icon: '🌻',
     duration: '2.5 phút • 3 thử thách',
     theme: 'park',
+    place: 'garden',
     color: '#16A34A',
     bgSoft: '#DCFCE7',
     scenes: [
@@ -1765,6 +1786,7 @@ const STORY_EPISODES = [
     icon: '🌍',
     duration: '2.5 phút • 3 thử thách',
     theme: 'city',
+    place: 'classroom',
     color: '#0284C7',
     bgSoft: '#E0F2FE',
     scenes: [
@@ -1791,7 +1813,7 @@ const STORY_EPISODES = [
         items: [
           { id: 'compass', emoji: '🧭', label: 'Compass', x: 26, y: 56 },
           { id: 'toaster', emoji: '🍞', label: 'Toaster', x: 54, y: 58 },
-          { id: 'pillow', emoji: '🛏️', label: 'Pillow', x: 82, y: 58 }
+          { id: 'pillow', emoji: '🛌', label: 'Pillow', x: 82, y: 58 }
         ]
       },
       {
@@ -1848,6 +1870,7 @@ const STORY_EPISODES = [
     icon: '🌿',
     duration: '3 phút • 3 thử thách',
     theme: 'eco',
+    place: 'forest',
     color: '#0D9488',
     bgSoft: '#CCFBF1',
     scenes: [
@@ -1931,6 +1954,7 @@ const STORY_EPISODES = [
     icon: '💡',
     duration: '3 phút • 3 thử thách',
     theme: 'future',
+    place: 'workshop',
     color: '#6366F1',
     bgSoft: '#E0E7FF',
     scenes: [

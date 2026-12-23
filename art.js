@@ -4,22 +4,13 @@
  * 1. Local 70-asset Studio 3D Pixar/Clay WebP Kit (Microsoft Fluent Emoji 3D, MIT)
  *    + Global Fluent 3D CDN engine (~98.8% hit rate across all 2,500 cards) with
  *    seamless automatic cascade (Local WebP -> Fluent 3D -> Twemoji SVG -> Emoji).
- * 2. Expressive 3D Mascot Rigs (Leo, Mimi, Toby, Lulu) with bounce, speech ripples,
- *    celebratory star bursts & curious thought bubbles.
- * 3. Full-Bleed Sunlit Storybook Treehouse Meadow World on Home Dashboard with all
- *    4 interactive 3D animal friends standing on the meadow.
- * 4. 6 Full-Bleed Scenic 3D Storybook Hub Cards + 6 Illustrated Mini-Game Banners.
- * 5. 18 Multi-Gradient Atmospheric Storybook Video Backdrops (unique gradient IDs).
- * 6. Plush 3D-Shaded Pedagogical Montessori SVGs for Geometry, Sensory Textures & Opposites.
+ * 2. Plush 3D-Shaded Pedagogical Montessori SVGs for Geometry, Sensory Textures & Opposites.
+ * 3. One place that picks the drawing of a card or an emoji: storybook character, sign, then the pictures above.
+ *
+ * The characters, places and signs themselves are drawn in the storybook-*.js files.
  */
 (function () {
   'use strict';
-
-  let uidCounter = 0;
-  function nextUid(prefix) {
-    uidCounter += 1;
-    return `${ prefix }${ uidCounter }_`;
-  }
 
   /* ==========================================================================
      1. LOCAL BUNDLED STUDIO 3D ASSET MAP (70 WebP files, instant 0ms load!)
@@ -194,429 +185,18 @@
   };
 
   /* ==========================================================================
-     2. HAND-PAINTED STORYBOOK CHARACTERS (Leo, Mimi, Toby, Lulu)
+     2. FRIENDS (Leo, Mimi, Toby, Lulu)
         Full-body transparent watercolor/gouache characters standing freely on
         meadow & stage, plus crisp zoomed face portraits for circular badges!
      ========================================================================== */
-  const MASCOT_META = {
-    leo:  { img: 'assets/art/painted_leo.webp',  face: 'assets/art/face_leo.webp',  name: 'Leo',  bg: 'radial-gradient(circle at 35% 28%, #FFFBEB 0%, #FDE68A 75%, #F59E0B 100%)', ring: '#F59E0B', greetEn: "Hi! I'm Leo! Let's learn new English words together!", greetVi: 'Chào bé! Cùng Sư Tử Leo học tiếng Anh thật vui nhé!' },
-    mimi: { img: 'assets/art/painted_mimi.webp', face: 'assets/art/face_mimi.webp', name: 'Mimi', bg: 'radial-gradient(circle at 35% 28%, #F0FDF4 0%, #BBF7D0 75%, #22C55E 100%)', ring: '#16A34A', greetEn: "Hello! I'm Mimi! Ready for a Montessori adventure?", greetVi: 'Xin chào! Gấu Trúc Mimi sẽ cùng bé khám phá Montessori!' },
-    toby: { img: 'assets/art/painted_toby.webp', face: 'assets/art/face_toby.webp', name: 'Toby', bg: 'radial-gradient(circle at 35% 28%, #FFF7ED 0%, #FED7AA 75%, #FB923C 100%)', ring: '#EA580C', greetEn: "Yay! I'm Toby! Let's count and play games!", greetVi: 'Tuyệt vời! Cáo Toby rủ bé chơi trò chơi và tập đếm nhé!' },
-    lulu: { img: 'assets/art/painted_lulu.webp', face: 'assets/art/face_lulu.webp', name: 'Lulu', bg: 'radial-gradient(circle at 35% 28%, #FDF2F8 0%, #FBCFE8 75%, #F472B6 100%)', ring: '#DB2777', greetEn: "Hooray! I'm Lulu! Let's sing and practice phonics!", greetVi: 'Hoan hô! Thỏ Lulu cùng bé hát ABC và tập phát âm chuẩn nào!' }
-  };
-
+  /** A friend standing still, or only the head (`compact`). Moving friends come from StoryLook.mountActor. */
   window.renderMascotSvg = function (hostId = 'leo', mood = 'wave', compact = false) {
-    const id = MASCOT_META[hostId] ? hostId : 'leo';
-    const meta = MASCOT_META[id];
-    const moodCls = mood === 'celebrate' ? 'mood-celebrate' : mood === 'ask' ? 'mood-ask' : 'mood-wave';
-
-    if (compact) {
-      return `
-        <div class="mascot-3d-rig is-painted host-${ id } ${ moodCls } is-compact" aria-hidden="true">
-          <span class="m3d-aura" style="background:${ meta.bg }; border-color:${ meta.ring };"></span>
-          <img class="m3d-portrait is-face" src="${ meta.face }" alt="${ meta.name }" draggable="false" />
-        </div>
-      `;
-    }
-
-    const extras = mood === 'celebrate'
-      ? `<img class="m3d-star m3d-star-1" src="assets/art/hub_star.webp" alt="" aria-hidden="true" />
-         <img class="m3d-star m3d-star-2" src="assets/art/hub_sparkles.webp" alt="" aria-hidden="true" />`
-      : (mood === 'ask' ? `<span class="m3d-ask-bubble" aria-hidden="true">?</span>` : '');
-
-    return `
-      <div class="mascot-3d-rig is-painted is-fullbody host-${ id } ${ moodCls } is-full" aria-hidden="true">
-        <span class="m3d-speech-ring"></span>
-        <img class="m3d-portrait is-fullbody-img" src="${ meta.img }" alt="${ meta.name }" draggable="false" />
-        ${ extras }
-        <span class="m3d-shadow"></span>
-      </div>
-    `;
+    const id = ['leo', 'mimi', 'toby', 'lulu'].includes(hostId) ? hostId : 'leo';
+    return compact ? `<span class="sb-face">${ window.StorybookArt.face(id) }</span>` : window.StoryLook.figure(id, { still: true });
   };
 
   /* ==========================================================================
-     3. KHAN-KIDS-STYLE HAND-PAINTED HOME TREEHOUSE MEADOW WORLD
-     ========================================================================== */
-  function renderHomeTreehouseSceneSvg() {
-    return `<img class="home-world-painted" src="assets/art/painted_home_meadow.webp" alt="" draggable="false" aria-hidden="true" />`;
-  }
-
-  /* ==========================================================================
-     4. 6 FULL-BLEED HAND-PAINTED STORYBOOK HUB CARD ILLUSTRATIONS
-     ========================================================================== */
-  const PAINTED_HUB_ART = {
-    vocab:      'assets/art/painted_hub_vocab.webp',
-    srs:        'assets/art/painted_hub_srs.webp',
-    milestones: 'assets/art/painted_hub_milestones.webp',
-    stories:    'assets/art/painted_hub_stories.webp',
-    games:      'assets/art/painted_hub_games.webp',
-    phonics:    'assets/art/painted_hub_phonics.webp'
-  };
-
-  const COMPOSITE_HUB_SCENES = {
-    writing:    { bg: 'assets/art/painted_bg_montessori.webp', main: 'assets/art/word_pencil.webp',  left: 'assets/art/word_book.webp',  right: 'assets/art/hub_sparkles.webp' },
-    boardgames: { bg: 'assets/art/painted_hub_games.webp',     main: 'assets/art/hub_crown.webp',    left: 'assets/art/hub_trophy.webp', right: 'assets/art/hub_star.webp' },
-    treehouse:  { bg: 'assets/art/painted_home_meadow.webp',   main: 'assets/art/painted_leo.webp',  left: 'assets/art/ui_gift.webp',    right: 'assets/art/word_tree.webp' },
-    bedtime:    { bg: 'assets/art/books/scene_night.webp',     main: 'assets/art/word_moon.webp',    left: 'assets/art/hub_music.webp',  right: 'assets/art/hub_star.webp' },
-    scavenger:  { bg: 'assets/art/painted_bg_zoo.webp',        main: 'assets/art/word_compass.webp', left: 'assets/art/hub_target.webp', right: 'assets/art/hub_bulb.webp' }
-  };
-
-  window.renderHubIconSvg = function (hubKey) {
-    const comp = COMPOSITE_HUB_SCENES[hubKey];
-    if (comp) {
-      return `
-        <div class="hub-scenic-banner is-game-painted hub-scene-${ hubKey }">
-          <img class="hub-painted-img is-soft-game-bg" src="${ comp.bg }" alt="" loading="lazy" decoding="async" draggable="false" aria-hidden="true" />
-          <div class="hub-3d-cluster" aria-hidden="true">
-            <img class="hub-3d-side is-left" src="${ comp.left }" alt="" loading="lazy" decoding="async" draggable="false" />
-            <img class="hub-3d-main" src="${ comp.main }" alt="" loading="lazy" decoding="async" draggable="false" />
-            <img class="hub-3d-side is-right" src="${ comp.right }" alt="" loading="lazy" decoding="async" draggable="false" />
-            <span class="hub-3d-shadow"></span>
-          </div>
-          <span class="hub-painted-sheen" aria-hidden="true"></span>
-        </div>
-      `;
-    }
-    const src = PAINTED_HUB_ART[hubKey] || PAINTED_HUB_ART.vocab;
-    return `
-      <div class="hub-scenic-banner is-painted-banner hub-scene-${ hubKey }">
-        <img class="hub-painted-img" src="${ src }" alt="" draggable="false" aria-hidden="true" />
-        <span class="hub-painted-sheen" aria-hidden="true"></span>
-      </div>
-    `;
-  };
-
-  /* ==========================================================================
-     5. FULL-BLEED HAND-PAINTED STORYBOOK VIDEO BACKDROPS (All 24 Episodes)
-     ========================================================================== */
-  const PAINTED_STORY_BG = {
-    zoo:       'assets/art/painted_bg_zoo.webp',
-    room:      'assets/art/painted_bg_montessori.webp',
-    home:      'assets/art/painted_bg_montessori.webp',
-    lab:       'assets/art/painted_bg_montessori.webp',
-    ocean:     'assets/art/painted_bg_ocean.webp',
-    farm:      'assets/art/painted_home_meadow.webp',
-    weather:   'assets/art/painted_home_meadow.webp',
-    park:      'assets/art/painted_home_meadow.webp',
-    eco:       'assets/art/painted_hub_srs.webp',
-    music:     'assets/art/painted_hub_phonics.webp',
-    art:       'assets/art/painted_hub_vocab.webp',
-    bakery:    'assets/art/painted_hub_stories.webp',
-    market:    'assets/art/painted_hub_games.webp',
-    city:      'assets/art/painted_hub_milestones.webp',
-    summit:    'assets/art/painted_hub_milestones.webp',
-    detective: 'assets/art/painted_hub_srs.webp',
-    future:    'assets/art/painted_hub_milestones.webp'
-  };
-
-  window.renderStoryBackdropSvg = function (theme = 'zoo') {
-    if (PAINTED_STORY_BG[theme]) {
-      return `<img class="story-bg-painted" src="${ PAINTED_STORY_BG[theme] }" alt="" loading="lazy" decoding="async" draggable="false" aria-hidden="true" />`;
-    }
-    const g = nextUid('bg');
-    const scenes = {
-      zoo: `
-        <defs>
-          <linearGradient id="${ g }s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60C8FF"/><stop offset="65%" stop-color="#CBEFFF"/><stop offset="100%" stop-color="#FEF3C7"/></linearGradient>
-          <linearGradient id="${ g }h" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#86EFAC"/><stop offset="100%" stop-color="#22C55E"/></linearGradient>
-        </defs>
-        <rect width="800" height="380" fill="url(#${ g }s)"/>
-        <circle cx="695" cy="74" r="56" fill="#FEF08A" opacity="0.45"/>
-        <circle cx="695" cy="74" r="34" fill="#FDE047" stroke="#F59E0B" stroke-width="3"/>
-        <g class="bg-clouds-drift" fill="#FFFFFF" opacity="0.92">
-          <ellipse cx="145" cy="76" rx="54" ry="20"/><circle cx="122" cy="64" r="22"/><circle cx="158" cy="58" r="26"/>
-          <ellipse cx="470" cy="62" rx="46" ry="16"/><circle cx="452" cy="52" r="18"/><circle cx="484" cy="48" r="22"/>
-        </g>
-        <path d="M0 242 Q190 176 410 230 T800 212 L800 380 L0 380 Z" fill="#A7F3B8"/>
-        <path d="M0 272 Q260 228 530 266 T800 250 L800 380 L0 380 Z" fill="url(#${ g }h)"/>
-        <!-- Savanna Acacia & Wooden Zoo Fence -->
-        <rect x="64" y="168" width="16" height="92" rx="6" fill="#92400E"/>
-        <ellipse cx="72" cy="156" rx="68" ry="24" fill="#16A34A"/>
-        <ellipse cx="72" cy="148" rx="50" ry="15" fill="#4ADE80" opacity="0.65"/>
-        <g fill="#D97706" stroke="#92400E" stroke-width="2">
-          <rect x="0" y="254" width="800" height="8"/><rect x="0" y="274" width="800" height="8"/>
-          <rect x="85" y="242" width="14" height="54" rx="4"/><rect x="225" y="242" width="14" height="54" rx="4"/>
-          <rect x="385" y="242" width="14" height="54" rx="4"/><rect x="545" y="242" width="14" height="54" rx="4"/>
-          <rect x="705" y="242" width="14" height="54" rx="4"/>
-        </g>
-        <path d="M295 380 Q395 316 535 380 Z" fill="#FDE68A" opacity="0.72"/>`,
-
-      art: `
-        <defs>
-          <linearGradient id="${ g }s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFE4F1"/><stop offset="100%" stop-color="#FFF7ED"/></linearGradient>
-        </defs>
-        <rect width="800" height="380" fill="url(#${ g }s)"/>
-        <rect y="266" width="800" height="114" fill="#FDE68A"/>
-        <rect x="520" y="42" width="215" height="145" rx="18" fill="#E0F2FE" stroke="#F472B6" stroke-width="6"/>
-        <path d="M542 155 A76 76 0 0 1 712 155" fill="none" stroke="#F43F5E" stroke-width="10"/>
-        <path d="M554 155 A64 64 0 0 1 700 155" fill="none" stroke="#FACC15" stroke-width="10"/>
-        <path d="M566 155 A52 52 0 0 1 688 155" fill="none" stroke="#38BDF8" stroke-width="10"/>
-        <path d="M0 32 Q200 72 400 32 T800 32" fill="none" stroke="#EC4899" stroke-width="3"/>
-        <polygon points="72,44 96,49 81,74" fill="#FB7185"/><polygon points="154,53 178,54 165,80" fill="#FACC15"/>
-        <polygon points="244,50 268,46 258,74" fill="#38BDF8"/><polygon points="338,40 362,38 351,64" fill="#4ADE80"/>
-        <polygon points="444,44 468,48 454,74" fill="#A78BFA"/>
-        <line x1="120" y1="108" x2="88" y2="292" stroke="#92400E" stroke-width="8" stroke-linecap="round"/>
-        <line x1="158" y1="108" x2="190" y2="292" stroke="#92400E" stroke-width="8" stroke-linecap="round"/>
-        <rect x="86" y="114" width="106" height="106" rx="12" fill="#FFFFFF" stroke="#F59E0B" stroke-width="5"/>`,
-
-      market: `
-        <defs>
-          <linearGradient id="${ g }s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFFBEB"/><stop offset="100%" stop-color="#FED7AA"/></linearGradient>
-        </defs>
-        <rect width="800" height="380" fill="url(#${ g }s)"/>
-        <g>
-          <rect x="0" y="0" width="80" height="72" rx="16" fill="#EF4444"/><rect x="80" y="0" width="80" height="72" rx="16" fill="#FFFFFF"/>
-          <rect x="160" y="0" width="80" height="72" rx="16" fill="#EF4444"/><rect x="240" y="0" width="80" height="72" rx="16" fill="#FFFFFF"/>
-          <rect x="320" y="0" width="80" height="72" rx="16" fill="#EF4444"/><rect x="400" y="0" width="80" height="72" rx="16" fill="#FFFFFF"/>
-          <rect x="480" y="0" width="80" height="72" rx="16" fill="#EF4444"/><rect x="560" y="0" width="80" height="72" rx="16" fill="#FFFFFF"/>
-          <rect x="640" y="0" width="80" height="72" rx="16" fill="#EF4444"/><rect x="720" y="0" width="80" height="72" rx="16" fill="#FFFFFF"/>
-        </g>
-        <rect y="262" width="800" height="118" fill="#D97706"/>
-        <rect y="256" width="800" height="16" fill="#B45309"/>
-        <rect x="55" y="182" width="128" height="76" rx="14" fill="#FDE68A" stroke="#92400E" stroke-width="4"/>
-        <rect x="615" y="182" width="128" height="76" rx="14" fill="#FDE68A" stroke="#92400E" stroke-width="4"/>`,
-
-      farm: `
-        <defs>
-          <linearGradient id="${ g }s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60C8FF"/><stop offset="100%" stop-color="#FEF9C3"/></linearGradient>
-          <linearGradient id="${ g }g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#86EFAC"/><stop offset="100%" stop-color="#16A34A"/></linearGradient>
-        </defs>
-        <rect width="800" height="380" fill="url(#${ g }s)"/>
-        <circle cx="115" cy="74" r="52" fill="#FEF08A" opacity="0.45"/>
-        <circle cx="115" cy="74" r="32" fill="#FDE047" stroke="#F59E0B" stroke-width="3"/>
-        <g class="bg-clouds-drift" fill="#FFFFFF" opacity="0.9">
-          <ellipse cx="420" cy="64" rx="52" ry="18"/><circle cx="402" cy="54" r="20"/><circle cx="436" cy="50" r="22"/>
-        </g>
-        <path d="M0 245 Q220 182 470 235 T800 218 L800 380 L0 380 Z" fill="#BEF264"/>
-        <path d="M0 280 Q320 240 640 278 T800 264 L800 380 L0 380 Z" fill="url(#${ g }g)"/>
-        <!-- Storybook Red Barn -->
-        <polygon points="555,155 645,98 735,155" fill="#B91C1C"/>
-        <rect x="570" y="155" width="150" height="106" fill="#EF4444" stroke="#991B1B" stroke-width="3"/>
-        <rect x="618" y="192" width="54" height="68" fill="#7F1D1D" stroke="#FFFFFF" stroke-width="3.5"/>
-        <line x1="618" y1="192" x2="672" y2="260" stroke="#FFFFFF" stroke-width="3"/>
-        <line x1="672" y1="192" x2="618" y2="260" stroke="#FFFFFF" stroke-width="3"/>
-        <!-- Spinning Windmill -->
-        <polygon points="164,256 178,136 196,136 210,256" fill="#D97706"/>
-        <g class="bg-spin-slow" transform="translate(187,138)">
-          <rect x="-5" y="-56" width="10" height="112" rx="4" fill="#FEF3C7" stroke="#92400E" stroke-width="2"/>
-          <rect x="-56" y="-5" width="112" height="10" rx="4" fill="#FEF3C7" stroke="#92400E" stroke-width="2"/>
-          <circle cx="0" cy="0" r="9" fill="#B45309"/>
-        </g>`,
-
-      city: `
-        <defs>
-          <linearGradient id="${ g }s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7DD3FC"/><stop offset="100%" stop-color="#E0F2FE"/></linearGradient>
-        </defs>
-        <rect width="800" height="380" fill="url(#${ g }s)"/>
-        <g class="bg-clouds-drift" fill="#FFFFFF" opacity="0.88">
-          <ellipse cx="195" cy="58" rx="46" ry="16"/><circle cx="176" cy="48" r="18"/><circle cx="210" cy="46" r="20"/>
-          <ellipse cx="635" cy="68" rx="50" ry="18"/><circle cx="618" cy="56" r="18"/><circle cx="652" cy="54" r="22"/>
-        </g>
-        <rect x="44" y="128" width="96" height="148" rx="10" fill="#93C5FD"/>
-        <rect x="158" y="88" width="108" height="188" rx="10" fill="#A5B4FC"/>
-        <rect x="536" y="102" width="112" height="174" rx="10" fill="#F9A8D4"/>
-        <rect x="668" y="140" width="96" height="136" rx="10" fill="#FDBA74"/>
-        <g fill="#FEF9C3">
-          <rect x="62" y="148" width="20" height="24" rx="4"/><rect x="102" y="148" width="20" height="24" rx="4"/>
-          <rect x="178" y="110" width="22" height="24" rx="4"/><rect x="224" y="110" width="22" height="24" rx="4"/>
-          <rect x="558" y="124" width="22" height="24" rx="4"/><rect x="606" y="124" width="22" height="24" rx="4"/>
-        </g>
-        <rect y="274" width="800" height="106" fill="#475569"/>
-        <line x1="0" y1="326" x2="800" y2="326" stroke="#FACC15" stroke-width="8" stroke-dasharray="38 26"/>`,
-
-      home: `
-        <defs>
-          <linearGradient id="${ g }w" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFFBEB"/><stop offset="100%" stop-color="#FEF3C7"/></linearGradient>
-        </defs>
-        <rect width="800" height="380" fill="url(#${ g }w)"/>
-        <rect y="266" width="800" height="114" fill="#FDBA74"/>
-        <rect x="556" y="48" width="176" height="148" rx="18" fill="#BAE6FD" stroke="#D97706" stroke-width="7"/>
-        <circle cx="678" cy="96" r="24" fill="#FDE047"/>
-        <line x1="644" y1="48" x2="644" y2="196" stroke="#D97706" stroke-width="5"/>
-        <line x1="556" y1="122" x2="732" y2="122" stroke="#D97706" stroke-width="5"/>
-        <ellipse cx="400" cy="322" rx="225" ry="38" fill="#FB7185" opacity="0.45"/>`,
-
-      room: `
-        <defs>
-          <linearGradient id="${ g }w" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FEFCE8"/><stop offset="100%" stop-color="#FDE68A"/></linearGradient>
-          <linearGradient id="${ g }f" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F3D5A5"/><stop offset="100%" stop-color="#D9A05B"/></linearGradient>
-        </defs>
-        <rect width="800" height="380" fill="url(#${ g }w)"/>
-        <rect y="256" width="800" height="124" fill="url(#${ g }f)"/>
-        <!-- Sunny Classroom Window -->
-        <rect x="580" y="36" width="166" height="132" rx="16" fill="#E0F2FE" stroke="#B45309" stroke-width="6"/>
-        <circle cx="685" cy="76" r="20" fill="#FDE047"/>
-        <path d="M580 144 Q640 120 746 144 L746 168 L580 168 Z" fill="#86EFAC"/>
-        <line x1="663" y1="36" x2="663" y2="168" stroke="#B45309" stroke-width="4.5"/>
-        <line x1="580" y1="102" x2="746" y2="102" stroke="#B45309" stroke-width="4.5"/>
-        <!-- Authentic Natural Wood Montessori Shelves -->
-        <rect x="44" y="142" width="234" height="114" rx="10" fill="#FDE68A" stroke="#B45309" stroke-width="5"/>
-        <line x1="46" y1="198" x2="276" y2="198" stroke="#B45309" stroke-width="5"/>
-        <rect x="68" y="160" width="44" height="32" rx="6" fill="#F97316"/>
-        <rect x="128" y="166" width="52" height="26" rx="6" fill="#3B82F6"/>
-        <rect x="196" y="164" width="52" height="28" rx="6" fill="#22C55E"/>
-        <!-- Iconic Montessori Pink Tower -->
-        <g fill="#F472B6" stroke="#BE185D" stroke-width="2.5">
-          <rect x="678" y="226" width="52" height="30" rx="4"/><rect x="686" y="202" width="36" height="24" rx="4"/>
-          <rect x="693" y="182" width="22" height="20" rx="3"/><rect x="698" y="168" width="12" height="14" rx="2"/>
-        </g>
-        <!-- Woven Green Montessori Floor Work Mat -->
-        <rect x="215" y="276" width="370" height="72" rx="14" fill="#DCFCE7" stroke="#22C55E" stroke-width="4.5"/>`,
-
-      weather: `
-        <defs>
-          <linearGradient id="${ g }s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#E0F2FE"/></linearGradient>
-        </defs>
-        <rect width="800" height="380" fill="url(#${ g }s)"/>
-        <path d="M105 280 A295 230 0 0 1 695 280" fill="none" stroke="#EF4444" stroke-width="15" opacity="0.72"/>
-        <path d="M120 280 A280 215 0 0 1 680 280" fill="none" stroke="#F97316" stroke-width="15" opacity="0.72"/>
-        <path d="M135 280 A265 200 0 0 1 665 280" fill="none" stroke="#FACC15" stroke-width="15" opacity="0.72"/>
-        <path d="M150 280 A250 185 0 0 1 650 280" fill="none" stroke="#22C55E" stroke-width="15" opacity="0.72"/>
-        <path d="M165 280 A235 170 0 0 1 635 280" fill="none" stroke="#3B82F6" stroke-width="15" opacity="0.72"/>
-        <circle cx="132" cy="82" r="36" fill="#FDE047" stroke="#F59E0B" stroke-width="3"/>
-        <path d="M0 264 Q240 220 480 260 T800 248 L800 380 L0 380 Z" fill="#4ADE80"/>`,
-
-      music: `
-        <defs>
-          <linearGradient id="${ g }s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#312E81"/><stop offset="100%" stop-color="#6D28D9"/></linearGradient>
-        </defs>
-        <rect width="800" height="380" fill="url(#${ g }s)"/>
-        <polygon points="180,0 50,285 310,285" fill="#FDE047" opacity="0.16"/>
-        <polygon points="620,0 490,285 750,285" fill="#F472B6" opacity="0.16"/>
-        <path d="M0 44 Q200 94 400 44 T800 44" fill="none" stroke="#FDE047" stroke-width="3"/>
-        <g class="bg-stars-twinkle" fill="#FEF08A">
-          <circle cx="95" cy="64" r="6"/><circle cx="235" cy="70" r="6"/><circle cx="400" cy="48" r="6"/>
-          <circle cx="565" cy="70" r="6"/><circle cx="705" cy="64" r="6"/>
-        </g>
-        <path d="M0 258 Q400 222 800 258 L800 380 L0 380 Z" fill="#4C1D95"/>`,
-
-      space: `
-        <defs>
-          <radialGradient id="${ g }neb" cx="55%" cy="40%" r="65%"><stop offset="0%" stop-color="#4338CA"/><stop offset="55%" stop-color="#1E1B4B"/><stop offset="100%" stop-color="#090B24"/></radialGradient>
-        </defs>
-        <rect width="800" height="380" fill="url(#${ g }neb)"/>
-        <g class="bg-stars-twinkle" fill="#FFFFFF">
-          <circle cx="80" cy="52" r="3"/><circle cx="170" cy="96" r="2.2"/><circle cx="290" cy="42" r="3.4"/>
-          <circle cx="445" cy="78" r="2.4"/><circle cx="560" cy="40" r="3"/><circle cx="715" cy="68" r="3.2"/>
-          <circle cx="655" cy="148" r="2.4"/><circle cx="140" cy="182" r="2.5"/><circle cx="365" cy="128" r="2"/>
-        </g>
-        <circle cx="650" cy="112" r="46" fill="#F59E0B"/>
-        <circle cx="636" cy="98" r="14" fill="#FDE047" opacity="0.5"/>
-        <ellipse cx="650" cy="112" rx="88" ry="18" transform="rotate(-16 650 112)" fill="none" stroke="#FDE68A" stroke-width="9" opacity="0.88"/>
-        <circle cx="134" cy="94" r="26" fill="#38BDF8"/>
-        <path d="M0 278 Q400 232 800 278 L800 380 L0 380 Z" fill="#312E81"/>`,
-
-      ocean: `
-        <defs>
-          <linearGradient id="${ g }w" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#22D3EE"/><stop offset="55%" stop-color="#0284C7"/><stop offset="100%" stop-color="#0369A1"/></linearGradient>
-        </defs>
-        <rect width="800" height="380" fill="url(#${ g }w)"/>
-        <!-- Sunlit Underwater God Rays -->
-        <polygon points="140,0 245,0 320,300 180,300" fill="#FFFFFF" opacity="0.12"/>
-        <polygon points="480,0 590,0 680,300 530,300" fill="#FFFFFF" opacity="0.1"/>
-        <g class="bg-bubbles-rise" fill="rgba(255,255,255,0.45)">
-          <circle cx="105" cy="195" r="12"/><circle cx="132" cy="148" r="7"/><circle cx="675" cy="175" r="14"/><circle cx="705" cy="122" r="8"/><circle cx="425" cy="112" r="9"/>
-        </g>
-        <path d="M0 288 Q210 260 440 284 T800 274 L800 380 L0 380 Z" fill="#FDE68A"/>
-        <g stroke-linecap="round" fill="none">
-          <path d="M74 306 Q56 248 82 204 M82 252 Q106 232 106 206" stroke="#FB7185" stroke-width="14"/>
-          <path d="M702 306 Q724 244 696 198 M702 258 Q674 236 672 210" stroke="#F472B6" stroke-width="14"/>
-          <path d="M168 312 Q184 264 168 224" stroke="#34D399" stroke-width="11"/>
-        </g>`,
-
-      bakery: `
-        <defs>
-          <linearGradient id="${ g }s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF1F2"/><stop offset="100%" stop-color="#FCE7F3"/></linearGradient>
-        </defs>
-        <rect width="800" height="380" fill="url(#${ g }s)"/>
-        <rect x="65" y="76" width="215" height="12" rx="6" fill="#D97706"/>
-        <rect x="520" y="76" width="215" height="12" rx="6" fill="#D97706"/>
-        <rect x="92" y="42" width="30" height="34" rx="7" fill="#BAE6FD" stroke="#0284C7" stroke-width="3"/>
-        <rect x="142" y="46" width="32" height="30" rx="7" fill="#FDE68A" stroke="#D97706" stroke-width="3"/>
-        <rect y="260" width="800" height="120" fill="#FED7AA"/>
-        <rect y="254" width="800" height="14" fill="#F97316"/>`,
-
-      park: `
-        <defs>
-          <linearGradient id="${ g }s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7DD3FC"/><stop offset="100%" stop-color="#FEFCE8"/></linearGradient>
-        </defs>
-        <rect width="800" height="380" fill="url(#${ g }s)"/>
-        <circle cx="670" cy="70" r="34" fill="#FDE047"/>
-        <path d="M0 245 Q230 192 490 240 T800 225 L800 380 L0 380 Z" fill="#86EFAC"/>
-        <path d="M0 278 Q310 248 620 278 T800 268 L800 380 L0 380 Z" fill="#4ADE80"/>
-        <rect x="78" y="160" width="18" height="94" rx="5" fill="#92400E"/>
-        <circle cx="87" cy="136" r="46" fill="#F9A8D4"/>
-        <circle cx="64" cy="148" r="28" fill="#FBCFE8"/>
-        <rect x="605" y="218" width="128" height="12" rx="5" fill="#B45309"/>
-        <rect x="605" y="236" width="128" height="12" rx="5" fill="#D97706"/>`,
-
-      eco: `
-        <defs>
-          <linearGradient id="${ g }s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#67E8F9"/><stop offset="100%" stop-color="#ECFDF5"/></linearGradient>
-        </defs>
-        <rect width="800" height="380" fill="url(#${ g }s)"/>
-        <circle cx="685" cy="70" r="34" fill="#FDE047"/>
-        <path d="M0 244 Q240 184 510 236 T800 218 L800 380 L0 380 Z" fill="#6EE7B7"/>
-        <path d="M0 282 Q340 248 680 280 T800 270 L800 380 L0 380 Z" fill="#10B981"/>
-        <rect x="138" y="114" width="10" height="144" rx="4" fill="#FFFFFF"/>
-        <g class="bg-spin-slow" transform="translate(143,116)">
-          <ellipse cx="0" cy="-34" rx="6" ry="34" fill="#FFFFFF"/>
-          <ellipse cx="30" cy="18" rx="6" ry="34" transform="rotate(120 30 18)" fill="#FFFFFF"/>
-          <ellipse cx="-30" cy="18" rx="6" ry="34" transform="rotate(240 -30 18)" fill="#FFFFFF"/>
-          <circle cx="0" cy="0" r="8" fill="#0EA5E9"/>
-        </g>`,
-
-      lab: `
-        <defs>
-          <linearGradient id="${ g }s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E0E7FF"/><stop offset="100%" stop-color="#F8FAFC"/></linearGradient>
-        </defs>
-        <rect width="800" height="380" fill="url(#${ g }s)"/>
-        <rect x="44" y="54" width="194" height="132" rx="14" fill="#FFFFFF" stroke="#6366F1" stroke-width="5"/>
-        <circle cx="110" cy="118" r="24" fill="none" stroke="#818CF8" stroke-width="3.5"/>
-        <circle cx="152" cy="108" r="20" fill="none" stroke="#22C55E" stroke-width="3.5"/>
-        <rect y="264" width="800" height="116" fill="#CBD5E1"/>
-        <rect y="256" width="800" height="14" fill="#64748B"/>`,
-
-      future: `
-        <defs>
-          <linearGradient id="${ g }s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0F172A"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
-        </defs>
-        <rect width="800" height="380" fill="url(#${ g }s)"/>
-        <g fill="#38BDF8" opacity="0.26">
-          <rect x="52" y="102" width="76" height="160" rx="16"/><rect x="150" y="66" width="84" height="196" rx="18"/>
-          <rect x="560" y="80" width="90" height="182" rx="20"/><rect x="676" y="110" width="76" height="152" rx="16"/>
-        </g>
-        <path d="M0 246 Q400 176 800 246" fill="none" stroke="#38BDF8" stroke-width="6" opacity="0.82"/>`,
-
-      detective: `
-        <defs>
-          <linearGradient id="${ g }s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2E1065"/><stop offset="100%" stop-color="#581C87"/></linearGradient>
-        </defs>
-        <rect width="800" height="380" fill="url(#${ g }s)"/>
-        <rect y="258" width="800" height="122" fill="#4C1D95"/>
-        <rect x="55" y="65" width="175" height="195" rx="10" fill="#581C87" stroke="#A855F7" stroke-width="4"/>
-        <line x1="60" y1="125" x2="225" y2="125" stroke="#A855F7" stroke-width="4"/>
-        <line x1="60" y1="185" x2="225" y2="185" stroke="#A855F7" stroke-width="4"/>
-        <circle cx="680" cy="95" r="76" fill="#FDE047" opacity="0.18"/>`,
-
-      summit: `
-        <defs>
-          <linearGradient id="${ g }s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#134E4A"/><stop offset="100%" stop-color="#0F766E"/></linearGradient>
-        </defs>
-        <rect width="800" height="380" fill="url(#${ g }s)"/>
-        <polygon points="220,0 80,260 360,260" fill="#2DD4BF" opacity="0.18"/>
-        <polygon points="580,0 440,260 720,260" fill="#FACC15" opacity="0.18"/>
-        <circle cx="400" cy="150" r="95" fill="none" stroke="#5EEAD4" stroke-width="3" opacity="0.4"/>
-        <ellipse cx="400" cy="150" rx="95" ry="38" fill="none" stroke="#5EEAD4" stroke-width="2.5" opacity="0.4"/>
-        <path d="M0 268 Q400 242 800 268 L800 380 L0 380 Z" fill="#115E59"/>`
-    };
-
-    const body = scenes[theme] || scenes.zoo;
-    return `<svg class="story-bg-svg" viewBox="0 0 800 380" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${ body }</svg>`;
-  };
-
-  /* ==========================================================================
-     6. PLUSH 3D-SHADED PEDAGOGICAL MONTESSORI SVGS
+     3. PLUSH 3D-SHADED PEDAGOGICAL MONTESSORI SVGS
         Only used for Geometry Solids/Angles, Tactile Textures & Opposites where
         purpose-built visual diagrams teach much clearer than any emoji!
      ========================================================================== */
@@ -987,7 +567,7 @@
   };
 
   /* ==========================================================================
-     7. UNIFIED 3D ARTWORK RENDERERS (Flashcards, Montessori, Stories, Games)
+     4. UNIFIED ARTWORK RENDERERS (Flashcards, Montessori, Stories, Games)
      ========================================================================== */
   window.renderEmojiArt = function (emoji, wordHint = '', sizeClass = 'md') {
     const key = String(wordHint || '').toLowerCase().trim();
@@ -995,9 +575,7 @@
       const vb = SVG_VIEWBOXES[key] || '0 0 120 120';
       return `<svg class="custom-card-svg size-${ sizeClass }" viewBox="${ vb }" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${ PEDAGOGICAL_3D_SVGS[key] }</svg>`;
     }
-    const cls = sizeClass === 'sm' ? 'card-vector-img is-sm' : sizeClass === 'stage' ? 'card-vector-img is-stage' : 'card-vector-img';
-    const fb = sizeClass === 'sm' ? 'pic-emoji' : sizeClass === 'stage' ? 'sii-emoji' : 'art-emoji-giant';
-    return buildArtImg(emoji, cls, fb);
+    return sizeClass === 'sm' ? buildArtImg(emoji, 'card-vector-img is-sm', 'pic-emoji') : buildArtImg(emoji, 'card-vector-img', 'art-emoji-giant');
   };
 
   window.renderCardArtHTML = function (card, mode = 'card') {
@@ -1063,7 +641,7 @@
   };
 
   /* ==========================================================================
-     8. AUTO-HYDRATE HOME WORLD, 6 SCENIC HUB CARDS, 6 GAMES & PROGRESS ICONS
+     5. HOME: HUB CARD FRAMES, GAME COVERS AND LEO'S GREETING
      ========================================================================== */
   const HERO_GREETINGS = [
     ['Hi', "Let's play and learn!", 'Cùng các bạn thú vừa chơi vừa học nhé!'],
@@ -1071,57 +649,22 @@
     ['Yay', 'You are doing great!', 'Bé đang học giỏi lắm đấy!']
   ];
 
-  function triggerFriendGreet(hostId, btnEl) {
-    const meta = MASCOT_META[hostId] || MASCOT_META.leo;
-    if (btnEl) {
-      btnEl.classList.remove('is-jumping');
-      void btnEl.offsetWidth;
-      btnEl.classList.add('is-jumping');
-    }
-    const bubbleEn = document.querySelector('#home-hero-mascot .hero-line-en');
-    const bubbleVi = document.querySelector('#home-hero-mascot .hero-line-vi');
-    if (bubbleEn && bubbleVi) {
-      bubbleEn.textContent = meta.greetEn;
-      bubbleVi.textContent = meta.greetVi;
-    }
-    if (typeof window.speakEnglish === 'function') {
-      window.speakEnglish(meta.greetEn, 0.94);
-    }
-  }
-
   function hydrateStorybookUI() {
-    // 1. Header 3D Leo Mascot Badge
+    // 1. Header badge and hub cards: storybook.js draws their pictures, these classes shape the frames
     const headerMascot = document.querySelector('#btn-home-logo .mascot-badge');
     if (headerMascot) {
       headerMascot.classList.add('is-svg-mascot');
-      headerMascot.innerHTML = window.renderMascotSvg('leo', 'wave', true);
+      headerMascot.textContent = '';
     }
-
-    // 2. All 11 Main Content Hub Cards -> Full-Bleed Scenic 3D Banners
-    const hubMap = [
-      ['hub-btn-vocab', 'vocab'],
-      ['hub-btn-srs', 'srs'],
-      ['hub-btn-milestones', 'milestones'],
-      ['hub-btn-stories', 'stories'],
-      ['hub-btn-games', 'games'],
-      ['hub-btn-phonics', 'phonics'],
-      ['hub-btn-writing', 'writing'],
-      ['hub-btn-boardgames', 'boardgames'],
-      ['hub-btn-treehouse', 'treehouse'],
-      ['hub-btn-bedtime', 'bedtime'],
-      ['hub-btn-scavenger', 'scavenger']
-    ];
-    hubMap.forEach(([btnId, key]) => {
-      const btn = document.getElementById(btnId);
+    ['vocab', 'srs', 'milestones', 'stories', 'games', 'phonics', 'writing', 'boardgames', 'treehouse', 'bedtime', 'scavenger'].forEach(key => {
+      const btn = document.getElementById(`hub-btn-${ key }`);
       const iconWrap = btn && btn.querySelector('.hub-icon-wrap');
-      if (btn && iconWrap) {
-        btn.classList.add('is-scenic-hub');
-        iconWrap.classList.add('is-svg-hub', 'is-scenic-banner');
-        iconWrap.innerHTML = window.renderHubIconSvg(key);
-      }
+      if (!iconWrap) return;
+      btn.classList.add('is-scenic-hub');
+      iconWrap.classList.add('is-svg-hub', 'is-scenic-banner');
     });
 
-    // 3. Game tiles -> a small drawn scene for each game
+    // 2. Game tiles -> a small drawn scene for each game
     document.querySelectorAll('#games-grid .game-tile').forEach(tile => {
       const cover = window.StorybookArt?.cover?.(tile.dataset.game || tile.dataset.boardgame);
       const iconBox = tile.querySelector('.game-tile-icon');
@@ -1131,43 +674,7 @@
       iconBox.innerHTML = cover;
     });
 
-    // 4. Progress Metric Icons -> Crisp Local 3D Icons
-    const metricIcons = [
-      'assets/art/hub_books.webp',
-      'assets/art/hub_brain.webp',
-      'assets/art/ui_medal.webp',
-      'assets/art/hub_clapper.webp'
-    ];
-    document.querySelectorAll('#progress-overview-card .metric-chip .m-icon').forEach((el, idx) => {
-      if (metricIcons[idx]) {
-        el.innerHTML = `<img class="metric-3d-img" src="${ metricIcons[idx] }" alt="" draggable="false" />`;
-      }
-    });
-
-    // 5. Inject Sunlit Storybook Treehouse World Backdrop into Home Dashboard Container
-    const dashGrid = document.querySelector('#view-home .home-dashboard-grid');
-    if (dashGrid && !dashGrid.querySelector('.home-world-stage-bg')) {
-      dashGrid.classList.add('is-storybook-world');
-      const bgWrap = document.createElement('div');
-      bgWrap.className = 'home-world-stage-bg';
-      bgWrap.setAttribute('aria-hidden', 'true');
-      bgWrap.innerHTML = renderHomeTreehouseSceneSvg();
-      dashGrid.insertBefore(bgWrap, dashGrid.firstChild);
-
-      // Add interactive 3D animal friends (Mimi, Toby, Lulu) standing right on the sunny meadow!
-      const friendsBar = document.createElement('div');
-      friendsBar.className = 'meadow-friends-strip';
-      friendsBar.innerHTML = ['mimi', 'toby', 'lulu'].map((fid) => `
-        <button type="button" class="meadow-friend-btn friend-${ fid }" data-friend="${ fid }" title="Chạm vào ${ MASCOT_META[fid].name } để nghe lời chào!">
-          ${ window.renderMascotSvg(fid, 'wave', false) }
-          <span class="friend-tag">${ MASCOT_META[fid].name }</span>
-        </button>
-      `).join('');
-      dashGrid.appendChild(friendsBar);
-      friendsBar.querySelectorAll('.meadow-friend-btn').forEach((btn) => {
-        btn.addEventListener('click', () => triggerFriendGreet(btn.dataset.friend, btn));
-      });
-    }
+    document.querySelector('#view-home .home-dashboard-grid')?.classList.add('is-storybook-world');
   }
 
   window.refreshHomeHero = function () {

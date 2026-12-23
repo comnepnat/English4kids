@@ -29,7 +29,7 @@
 
   const $ = id => document.getElementById(id);
   const motion = window.StageMotion || null;
-  let hostActor = null; // animated character on the stage (mascot-actor.js)
+  let hostActor = null; // the storyteller on the stage (StoryActor in storybook.js)
 
   function stopAudioCleanly() {
     if (typeof window.stopAllSpeech === 'function') {
@@ -93,16 +93,12 @@
       card.id = `story-ep-${ ep.id }`;
       card.style.setProperty('--ep-color', ep.color);
       card.style.setProperty('--ep-bg', ep.bgSoft);
-      const hasArt = typeof window.renderStoryBackdropSvg === 'function' && typeof window.renderMascotSvg === 'function';
-      const thumbBg = hasArt ? `<div class="ep-thumb-bg">${ window.renderStoryBackdropSvg(ep.theme) }</div>` : '';
-      const hostMini = hasArt ? `<span class="ep-host-mini">${ window.renderMascotSvg(ep.host, 'wave', true) }</span>` : '';
-
       card.innerHTML = `
-        <div class="ep-thumb ${ hasArt ? 'has-scene-art' : '' }">
-          ${ thumbBg }
+        <div class="ep-thumb has-scene-art">
+          <div class="ep-thumb-bg">${ window.StorybookArt.placeStill(ep.place) }</div>
           <span class="ep-num-badge">${ ep.num }</span>
-          <span class="ep-emoji">${ typeof window.renderEmojiArt === 'function' ? window.renderEmojiArt(ep.icon, ep.id, 'sm') : ep.icon }</span>
-          ${ hostMini }
+          <span class="ep-host-mini" aria-hidden="true">${ window.StoryLook.figure(ep.host, { still: true }) }</span>
+          <span class="ep-emoji" aria-hidden="true">${ window.renderEmojiArt(ep.icon, ep.id, 'sm') }</span>
           <span class="ep-play-circle">${ watched ? '✓' : '▶' }</span>
         </div>
         <div class="ep-meta">
@@ -137,15 +133,8 @@
     const actorEmoji = actor.querySelector('.leo-actor-emoji');
     const actorName = actor.querySelector('.leo-name-tag');
     const host = HOSTS[hostId] || HOSTS.leo;
-    if (actorEmoji) {
-      if (typeof window.mountMascotActor === 'function') {
-        hostActor = window.mountMascotActor(actorEmoji, hostId, { mood: mood || 'wave' });
-      } else if (typeof window.renderMascotSvg === 'function') {
-        actorEmoji.innerHTML = window.renderMascotSvg(hostId, mood || 'wave', false);
-      } else {
-        actorEmoji.textContent = host.emoji;
-      }
-    }
+    if (actorEmoji) hostActor = window.StoryLook.mountActor(actorEmoji, hostId, mood || 'wave');
+    window.StoryLook.lead(hostId); // the others on the stage listen
     if (actorName) actorName.textContent = host.name;
   }
 
@@ -388,10 +377,10 @@
 
     // Keep the same backdrop between scenes of one episode so it can glide instead of blinking
     const bgLayer = $('story-backdrop-layer');
-    const sameBackdrop = bgLayer && bgLayer.dataset.theme === ep.theme;
-    if (bgLayer && !sameBackdrop && typeof window.renderStoryBackdropSvg === 'function') {
-      bgLayer.innerHTML = window.renderStoryBackdropSvg(ep.theme);
-      bgLayer.dataset.theme = ep.theme;
+    const sameBackdrop = bgLayer && bgLayer.dataset.place === ep.place;
+    if (bgLayer && !sameBackdrop) {
+      bgLayer.innerHTML = window.StorybookArt.place(ep.place);
+      bgLayer.dataset.place = ep.place;
     }
     if (motion) {
       motion.moveCamera(bgLayer, sState.sceneIndex);
@@ -414,17 +403,15 @@
 
       (scene.props || []).forEach((p, i) => {
         const el = document.createElement('div');
-        el.className = 'stage-prop';
-        // The host stands on the left, so props share the rest of the stage (12-86% -> 34-88%)
-        el.style.left = `${ (34 + (p.x - 12) * 0.73).toFixed(1) }%`;
-        el.style.top = `${ p.y }%`;
-        el.style.fontSize = `${ p.size || 3 }rem`;
+        const picture = window.StoryLook.stagePicture(p.emoji);
+        const alive = picture.includes('data-actor');
+        el.className = `stage-prop ${ p.y < 45 ? 'is-aloft' : '' }`;
+        el.style.setProperty('--x', p.x);
+        el.style.setProperty('--y', p.y);
+        el.style.setProperty('--size', (p.size || 3) * (alive ? 1.5 : 1));
         el.style.setProperty('--i', i);
         if (motion) el.dataset.names = motion.namesFor(p.emoji).join(' ');
-        const art = typeof window.renderEmojiArt === 'function'
-          ? `<span class="stage-prop-art">${ window.renderEmojiArt(p.emoji, '', 'stage') }</span>`
-          : p.emoji;
-        el.innerHTML = `<span class="stage-idle ${ idleClass(p.emoji) }">${ art }</span>`;
+        el.innerHTML = `<span class="stage-idle ${ alive ? 'is-alive' : idleClass(p.emoji) }"><span class="stage-prop-art">${ picture }</span></span>`;
         propsLayer.appendChild(el);
       });
 
@@ -520,6 +507,9 @@
       speakEnglish(scene.promptEn, 0.90);
     }
 
+    propsLayer.style.setProperty('--count', (scene.items || []).length || 3);
+    window.StoryLook.wakeStage(propsLayer, ep.host);
+
     renderSceneVocabBar(scene);
     renderStoryTimeline();
     updatePlayPauseBtn();
@@ -534,15 +524,14 @@
     btn.type = 'button';
     btn.className = 'stage-interactive-item';
     btn.dataset.itemId = item.id;
-    btn.style.left = `${ item.x }%`;
+    btn.style.setProperty('--x', item.x);
     btn.style.setProperty('--y', item.y);
     btn.style.setProperty('--i', i);
+    const picture = window.StoryLook.stagePicture(item.emoji);
     const visual = item.colorHex
-      ? `<span class="sii-swatch" style="background:${ item.colorHex }">${ item.emoji }</span>`
-      : typeof window.renderEmojiArt === 'function'
-        ? `<span class="sii-art-wrap">${ window.renderEmojiArt(item.emoji, item.label, 'stage') }</span>`
-        : `<span class="sii-emoji">${ item.emoji }</span>`;
-    btn.innerHTML = `<span class="stage-idle ${ idleClass(item.emoji) }">${ visual }</span><span class="sii-label">${ item.label }</span>`;
+      ? `<span class="sii-swatch" style="background:${ item.colorHex }">${ window.StorybookArt.sign(item.emoji) || item.emoji }</span>`
+      : `<span class="sii-art-wrap">${ picture }</span>`;
+    btn.innerHTML = `<span class="stage-idle ${ picture.includes('data-actor') ? 'is-alive' : idleClass(item.emoji) }">${ visual }</span><span class="sii-label">${ item.label }</span>`;
     return btn;
   }
 
