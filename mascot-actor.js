@@ -89,18 +89,43 @@
   /* ------------------------------------------------------------------
      Current speech, shared by every visible actor
      ------------------------------------------------------------------ */
-  const speech = { id: 0, active: false, line: null, pos: 0, units: 12, last: 0, audio: null, wordIdx: -1, sentenceIdx: -1 };
+  const speech = { id: 0, active: false, line: null, pos: 0, units: 12, last: 0, audio: null, wordIdx: -1, sentenceIdx: -1, from: 0, guided: false };
   const wordListeners = new Set();
+  const PACE_KEY = 'e4k_voice_pace';
+  let pace = 1; // how fast the voice of this device really is, learned from the sentences it has said
+  try { pace = Math.max(0.6, Math.min(1.7, Number(localStorage.getItem(PACE_KEY)) || 1)); } catch (e) { /* ignore */ }
 
   function beginSpeech(text, now, rate) {
     speech.line = buildSpeechTimeline(text);
     speech.active = speech.line.total > 0;
     speech.pos = 0;
-    speech.units = 13.5 * Math.max(0.5, Math.min(1.5, rate || 1)); // timeline units per second
-    speech.last = now;
+    speech.units = 13.5 * pace * Math.max(0.5, Math.min(1.5, rate || 1)); // timeline units per second
+    speech.last = speech.from = now;
+    speech.guided = false;
     speech.audio = null;
     speech.wordIdx = -1;
     speech.sentenceIdx = -1;
+  }
+
+  /** A voice that names no words is followed by the clock, so compare the clock with how long it really took. */
+  function learnPace(now) {
+    const { line, units, from } = speech;
+    if (speech.audio || speech.guided || line.words.length < 3) return;
+    const ratio = line.total / units / ((now - from) / 1000);
+    if (!(ratio > 0.5 && ratio < 2)) return;
+    pace = Math.max(0.6, Math.min(1.7, pace * (1 + (ratio - 1) * 0.7)));
+    try { localStorage.setItem(PACE_KEY, pace.toFixed(2)); } catch (e) { /* ignore */ }
+  }
+
+  /** The voice was faster than the clock: report the words that were still to come. */
+  function sayTheRest() {
+    const { line } = speech;
+    for (let i = speech.wordIdx + 1; i < line.words.length; i++) tellWord(line.words[i].text, { index: i, line: line.src, ms: 0, late: true });
+    speech.wordIdx = line.words.length - 1;
+  }
+
+  function tellWord(text, info) {
+    wordListeners.forEach(fn => { try { fn(text, info); } catch (e) { /* ignore */ } });
   }
 
   window.onMascotSpeech = function (type, detail = {}) {
@@ -122,7 +147,9 @@
     } else if (type === 'boundary' && speech.active && speech.line) {
       const target = speech.line.starts[Math.min(detail.charIndex || 0, speech.line.src.length)];
       if (typeof target === 'number') speech.pos = target;
+      if (detail.charIndex > 0) speech.guided = true;
     } else if (type === 'end') {
+      if (detail.done && speech.active && speech.line) { learnPace(now); sayTheRest(); }
       speech.active = false;
       speech.audio = null;
       actors.forEach(a => a.settle());
@@ -164,14 +191,15 @@
       const units = line.starts[newWord.to] - line.starts[newWord.from];
       const perSecond = el && el.duration > 0 && isFinite(el.duration) ? line.total / (el.duration / (el.playbackRate || 1)) : speech.units;
       const info = { index: wordIdx, line: line.src, ms: (units / perSecond) * 1000 };
-      wordListeners.forEach(fn => { try { fn(newWord.text, info); } catch (e) { /* ignore */ } });
+      tellWord(newWord.text, info);
     }
 
     return { open: shape[1], wide: shape[2], newSentence, newWord };
   }
 
   /* ------------------------------------------------------------------
-     Shared animation loop (sleeps when no actor is on screen)
+     Shared animation loop (sleeps when no actor is on screen and nothing is being said: words also light up
+     on screens without a character, like the back of a card on a phone)
      ------------------------------------------------------------------ */
   const observer = typeof IntersectionObserver === 'function'
     ? new IntersectionObserver(entries => {
@@ -204,11 +232,11 @@
       anyVisible = true;
       actor.frame(now, dt, said);
     });
-    if (anyVisible) rafId = requestAnimationFrame(tick);
+    if (anyVisible || speech.active) rafId = requestAnimationFrame(tick);
   }
 
   function wake() {
-    if (rafId || actors.size === 0) return;
+    if (rafId || (actors.size === 0 && !speech.active)) return;
     lastFrame = performance.now();
     rafId = requestAnimationFrame(tick);
   }

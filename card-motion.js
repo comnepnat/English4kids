@@ -381,11 +381,16 @@
   function onWord(raw, info) {
     if (!info) return;
     const word = norm(raw);
+    if (info.late) { answerTo(word); return; } // the voice is already silent, only the animal still answers
     const learning = shown && isOnScreen($('subview-learn'));
     if (learning && /^[A-Z]\. /.test(info.line) && raw.length === 1) { sayLetter(info.index); return; }
     const reading = info.line.length > 3 && sentence.line.includes(info.line.trim()) && isOnScreen(sentence.words[0]);
     if (reading) sayInSentence(word, info);
     else if (learning) sayTitle(word, info.ms);
+    answerTo(word);
+  }
+
+  function answerTo(word) {
     if (target && isOnScreen(target.el) && target.words.some(w => sameWord(word, w))) {
       const now = performance.now();
       if (now - target.at < 750) return;

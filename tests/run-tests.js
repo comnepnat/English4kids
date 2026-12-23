@@ -405,6 +405,35 @@ test('Data: every picture named in the code, styles and manifest exists on disk'
   refs.forEach((file, ref) => assert(exists(ref), `${ file } references missing file: ${ ref }`));
 });
 
+test('Lip-sync: words light up to the end without a character on screen, and at the pace of the voice', () => {
+  let now = 0;
+  let frame = null;
+  const sandbox = { window: {}, document: { createElementNS() {} }, performance: { now: () => now }, requestAnimationFrame: fn => { frame = fn; return 1; } };
+  vm.createContext(sandbox);
+  vm.runInContext(read('mascot-actor.js'), sandbox);
+  const { onMascotSpeech, onMascotWord } = sandbox.window;
+  const said = [];
+  onMascotWord((word, info) => said.push(info.late ? `(${ word })` : word));
+  const line = 'The elephant drinks water with its long trunk.';
+  const say = (id, seconds) => { // a phone voice that names no words
+    said.length = 0;
+    onMascotSpeech('request', { id, text: line });
+    onMascotSpeech('start', { id, text: line, rate: 1 });
+    for (const end = now + seconds * 1000; now < end; now += 16) { const run = frame; frame = null; if (run) run(now); }
+    onMascotSpeech('end', { id, done: true });
+    return said.join(' ');
+  };
+  assert.strictEqual(say(1, 4), 'The elephant drinks water with its long trunk');
+  assert(/\(trunk\)$/.test(say(2, 1.9)), `A fast voice lost its last words: ${ said.join(' ') }`);
+  say(3, 1.9);
+  assert.strictEqual(say(4, 1.9), 'The elephant drinks water with its long trunk', 'The pace of the voice was not learned');
+  onMascotSpeech('request', { id: 5, text: line });
+  onMascotSpeech('start', { id: 5, text: line, rate: 1 });
+  said.length = 0;
+  onMascotSpeech('end', { id: 5, done: false });
+  assert.strictEqual(said.length, 0, 'A sentence that was cut short went on');
+});
+
 test('Animal sounds: every call is on disk, credited and stored for offline, and its animal exists', () => {
   const sandbox = { window: {}, setTimeout, clearTimeout };
   vm.createContext(sandbox);
