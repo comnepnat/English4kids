@@ -1828,7 +1828,7 @@ function renderCurrentFlashcard(autoSpeak = false) {
   const backWord = document.getElementById('back-en-word');
   const backIpa = document.createElement('span'); // its own element, so it can move to the next line in one piece
   backIpa.className = 'back-ipa';
-  backIpa.textContent = card.phonetic;
+  backIpa.textContent = card.phonetic.replace(/(\S)(?=[ˈˌ])/g, '$1\u2060'); // no line break before a stress mark
   backWord.replaceChildren(`${ card.en } `, backIpa);
   document.getElementById('back-vi-word').textContent = card.vi;
   document.getElementById('card-example-en').textContent = `"${ card.exampleEn }"`;
