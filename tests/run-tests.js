@@ -738,13 +738,13 @@ test('Syllables: every word is cut where its transcription is, every phrase betw
 });
 
 // Topics whose 50 cards are drawn as storybook characters
-const DRAWN_TOPICS = ['animals', 'fruits_veggies', 'family_people', 'body_health'];
+const DRAWN_TOPICS = ['animals', 'fruits_veggies', 'family_people', 'body_health', 'colors_shapes'];
 
 test('Storybook: every card of a drawn topic has a character and the artwork is complete', () => {
   const Art = require('../storybook-animals.js'); // adds its animals to storybook-art.js
   require('../storybook-fruits.js');
   require('../storybook-people.js');
-  require('../storybook-body.js');
+  require('../storybook-shapes.js');
   const box = { window: { StorybookArt: Art } };
   vm.createContext(box);
   vm.runInContext(read('storybook.js'), box);

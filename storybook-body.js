@@ -15,11 +15,11 @@ const { p, ink, el, g, leafy, round, eyes, openMouth, svg, turn, sym, ball, leaf
 /* ---- Shared parts ---- */
 // Dashed ring around the body part of the card
 const ring = (x, y, rx, ry = rx, r = 0) => g('spot', `${ x }px ${ y }px`, `<g fill="none" transform="rotate(${ r } ${ x } ${ y })"><ellipse cx="${ x }" cy="${ y }" rx="${ rx }" ry="${ ry }" stroke="#fff" stroke-width="15"/><ellipse cx="${ x }" cy="${ y }" rx="${ rx }" ry="${ ry }" stroke="#E8362B" stroke-width="8.5" stroke-dasharray="17 15" stroke-linecap="round"/></g>`);
-// Face of a thing that is not a person; 0,0 is between the eyes
+// Face of a thing that is not a person; 0,0 is between the eyes, `ink` is for faces on dark colours
 const mug = (x, y, k, o = {}) => {
   const [shut, mx, my, mw, mh] = SMILE[o.mouth || 'smile'], [lx, ly] = o.look || [2, 1];
-  return at(x, y, k, eyes([-27, 0], [31, 0], o.white || '#fff', o.eye || 1.42, lx, ly, o.lid ? { lid: o.lid, c: o.c, ez: INK } : { ez: INK }), o.brow && o.brow !== 'none' ? ink(BROW[o.brow], o.browW || 6.5, o.browC || INK) : '',
-    el(-50, 28, 13, 9, o.blush || '#FF9D8C') + el(56, 27, 13, 9, o.blush || '#FF9D8C'), o.say || `<g class="sb-ms">${ ink(shut, 5, INK) }</g>` + openMouth(mx, my, mw, mh), o.over || '');
+  return at(x, y, k, eyes([-27, 0], [31, 0], o.white || '#fff', o.eye || 1.42, lx, ly, o.lid ? { lid: o.lid, c: o.c, ez: o.ink || INK } : { ez: o.ink || INK }), o.brow && o.brow !== 'none' ? ink(BROW[o.brow], o.browW || 6.5, o.browC || o.ink || INK) : '',
+    el(-50, 28, 13, 9, o.blush || '#FF9D8C') + el(56, 27, 13, 9, o.blush || '#FF9D8C'), o.say || `<g class="sb-ms">${ ink(shut, 5, o.ink || INK) }</g>` + openMouth(mx, my, mw, mh), o.over || '');
 };
 const limb = (d, c = INK, w = 14) => ink(d, w, c);
 const fist = (x, y, c, r = 14) => el(x, y, r, r * .94, c);
@@ -444,5 +444,7 @@ const BODY = {
 };
 
 Object.keys(BODY).forEach(id => Art.add(id, BODY[id]));
+// storybook-shapes.js draws with these too
+Object.assign(Art.draw, { ring, mug, limb, fist, twoLegs, drop, bubble, plaster, cross, flower, digit });
 if (typeof module !== 'undefined') module.exports = Art;
 })();
