@@ -7,7 +7,7 @@
  * - Images, fonts and word-audio MP3s: cache first, so each picture or sound is
  *   downloaded once and then appears instantly.
  */
-const VERSION = 'e4k-v37';
+const VERSION = 'e4k-v38';
 const SHELL_CACHE = `${ VERSION }-shell`;
 const MEDIA_CACHE = `${ VERSION }-media`;
 const MAX_MEDIA_ENTRIES = 1500;
@@ -30,6 +30,7 @@ const SHELL_FILES = [
   'index.html',
   'styles.css',
   'storybook.css',
+  'storybook-pages.css',
   'vocab-data.js',
   'profiles.js',
   'app.js',
@@ -45,6 +46,7 @@ const SHELL_FILES = [
   'storybook-school.js',
   'storybook-everyday.js',
   'storybook-kit.js',
+  'storybook-signs.js',
   'storybook.js',
   'card-motion.js',
   'voice.js',

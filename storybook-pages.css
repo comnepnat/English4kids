@@ -1,0 +1,242 @@
+/* ==========================================================================
+   English4Kids - Storybook look of every page besides the home page, the cards and the review
+
+   body.sb-look  always on (StoryLook in storybook.js)
+   .sb-page      every such view
+   body.sb-field a page to look around in: a meadow lies along the bottom. Pages to learn on stay plain.
+   ========================================================================== */
+
+/* ---------- Ground --------------------------------------------------------- */
+body.sb-field::after {
+  content: '';
+  position: fixed;
+  inset: auto 0 0;
+  z-index: -1;
+  height: min(36vh, 320px);
+  background: url('assets/art/storybook/meadow.webp') center bottom / max(100%, 1300px) auto no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 70%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 70%);
+  opacity: 0.75;
+  pointer-events: none;
+}
+.sb-field .main-stage { padding-bottom: min(16vh, 150px); }
+
+/* ---------- Sheets of white paper ------------------------------------------- */
+.sb-look .sb-page:not(.is-night-mode) :is(.topic-card, .story-ep-card, .game-tile, .book-cover-card, .talk-mission-card, .writing-stage-box, .writing-pattern-banner,
+  .th-wallet-chip, .th-shop-card, .th-item-btn, .scav-mission-card, .phonics-spotlight-card, .ms-chapter-card, .pd-card, .letter-example-btn, .alpha-tile,
+  .vocab-search-bar, .story-player-shell, .bg-board-panel, .bg-card, .bg-controls-bar, .book-spread, .quick-speed-bar, .game-topic-select-wrap) {
+  border: 0;
+  background: #FFFFFF;
+  box-shadow: var(--sb-shadow);
+}
+.sb-look .sb-page:not(.is-night-mode) :is(.topic-card, .story-ep-card, .game-tile, .book-cover-card, .talk-mission-card, .letter-example-btn, .alpha-tile) {
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+@media (hover: hover) {
+  .sb-look .sb-page:not(.is-night-mode) :is(.topic-card, .story-ep-card, .game-tile, .book-cover-card, .talk-mission-card, .letter-example-btn, .alpha-tile):hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 10px rgba(40, 54, 107, 0.1), 0 18px 34px rgba(40, 54, 107, 0.14);
+  }
+}
+.sb-look .sb-page:not(.is-night-mode) :is(h1, h2, h3, h4, strong) { color: var(--sb-navy); }
+
+/* ---------- Top row --------------------------------------------------------- */
+.sb-look .sb-page:not(.is-night-mode) :is(.btn-back, .topic-badge-header, .hud-pill, .writing-progress-pill, .scav-step-pill, .scav-timer-pill, .scav-done-count, .quest-star-pill, .bg-guide-trigger) {
+  border: 0;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: var(--sb-navy);
+  box-shadow: var(--sb-shadow);
+}
+.sb-look .sb-page .topic-badge-header .sb-sg { width: 1.5em; height: 1.5em; vertical-align: -0.4em; }
+
+/* ---------- Pills to choose from ------------------------------------------- */
+.sb-look .sb-page:not(.is-night-mode) .filter-pill {
+  border: 0;
+  background: #FFFFFF;
+  color: var(--sb-navy);
+  box-shadow: 0 1px 4px rgba(40, 54, 107, 0.14);
+  text-shadow: none;
+}
+.sb-look .sb-page:not(.is-night-mode) .filter-pill.age-filter-pill { background: #FFF1C9; }
+.sb-look .sb-page:not(.is-night-mode) .filter-pill.active { background: var(--sb-navy); color: #FFFFFF; }
+
+/* Two or three big choices: a track with the chosen one lifted */
+.sb-look .sb-page:not(.is-night-mode) :is(.talk-mode-tab, .scav-mode-tab, .bg-switch-btn, .bg-ctrl-btn, .bt-source-tab) {
+  border: 0;
+  background: #EDF1FA;
+  color: var(--sb-navy);
+  box-shadow: none;
+  text-shadow: none;
+}
+.sb-look .sb-page:not(.is-night-mode) :is(.talk-mode-tab, .scav-mode-tab, .bg-switch-btn, .bg-ctrl-btn, .bt-source-tab).active {
+  background: #FFFFFF;
+  color: var(--sb-navy);
+  box-shadow: inset 0 0 0 3px #FFC83D, var(--sb-shadow);
+}
+.sb-look .sb-page:not(.is-night-mode) :is(.bg-switch-group, .bg-lang-group) { border: 0; background: #EDF1FA; box-shadow: none; }
+
+/* ---------- Buttons: green for "go", soft colours for the rest -------------- */
+.sb-look .sb-page:not(.is-night-mode) :is(.topic-play-cta, .game-tile-cta, .btn-action-mastered, .btn-story-play, .btn-ms-placement, .btn-book-autoread, .btn-quiz-listen) {
+  border: 0;
+  border-radius: 999px;
+  background: var(--sb-green);
+  color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(31, 133, 103, 0.32);
+  text-shadow: none;
+}
+.sb-look .sb-page:not(.is-night-mode) :is(.btn-secondary-pill, .btn-action-flip, .btn-speak-slow, .bg-util-btn, .btn-phonics-audio.name-btn) {
+  border: 0;
+  border-radius: 999px;
+  background: #E7EDF9;
+  color: var(--sb-navy);
+  box-shadow: none;
+  text-shadow: none;
+}
+.sb-look .sb-page:not(.is-night-mode) :is(.btn-speak-primary, .btn-phonics-audio.sound-btn, .btn-chant-mini, .btn-abc-song) {
+  border: 0;
+  border-radius: 999px;
+  background: #FFE3CC;
+  color: #8A3A00;
+  box-shadow: none;
+  text-shadow: none;
+}
+.sb-look .sb-page:not(.is-night-mode) :is(.btn-speak-mic-card, .btn-book-mic) {
+  border: 0;
+  border-radius: 999px;
+  background: #FFDDE6;
+  color: #9A1F45;
+  box-shadow: none;
+  text-shadow: none;
+}
+.sb-look .sb-page:not(.is-night-mode) .nav-arrow-btn { border: 5px solid #FFFFFF; background: #FFC83D; color: var(--sb-navy); box-shadow: var(--sb-shadow); }
+.sb-look .sb-page:not(.is-night-mode) :is(.qs-step-btn, .qs-value-pill) { border: 0; background: #EDF1FA; color: var(--sb-navy); }
+
+/* A sign on a strong colour stands on a small white disc */
+.sb-look :is(.btn-action-mastered, .btn-story-play, .btn-ms-placement, .btn-book-autoread, .btn-quiz-listen, .btn-jus-primary, .btn-jp-start, .btn-continue-primary, .quest-start-btn, .install-banner-btn) > .sb-sg:not(.is-mark) {
+  box-sizing: border-box;
+  width: 1.7em;
+  height: 1.7em;
+  padding: 0.22em;
+  margin: -0.2em 0.15em -0.2em 0;
+  border-radius: 50%;
+  background: #FFFFFF;
+  vertical-align: -0.5em;
+}
+
+/* ---------- Word library ---------------------------------------------------- */
+.sb-look .topic-icon-bubble {
+  width: 76px;
+  height: 76px;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--topic-accent, #FFC83D) 20%, #FFFFFF);
+  box-shadow: none;
+}
+.sb-look .topic-icon-bubble .sb-glyph { width: 58px; height: 58px; transition: transform 0.25s; }
+.sb-look .topic-card:hover .sb-glyph { transform: scale(1.12) rotate(-5deg); }
+.sb-look .topic-en-subtitle { padding: 0; background: none; color: var(--sb-soft); }
+.sb-look .topic-desc { color: var(--sb-soft); }
+.sb-look .topic-card-footer { border-top-color: var(--sb-line); }
+.sb-look .vocab-search-bar { border-radius: 999px; }
+.sb-look .topic-info { flex: 1; min-width: 0; }
+.sb-look .topic-title-row { flex-direction: column-reverse; align-items: flex-start; gap: 3px; }
+
+/* ---------- Milestones ------------------------------------------------------ */
+.sb-look .ms-placement-hero { border: 0; background: #FFF1C9; box-shadow: var(--sb-shadow); }
+.sb-look .ms-placement-hero p { color: var(--sb-soft); }
+.sb-look .ms-hero-tag { background: #FFFFFF; color: #8A3A00; }
+.sb-look .ms-placement-icon { background: #FFFFFF; }
+.sb-look .ms-node-btn { border: 0; background: #F3F6FC; box-shadow: none; }
+.sb-look .ms-node-btn.is-boss { background: #E8F6EE; }
+.sb-look .ms-node-btn.is-passed { box-shadow: inset 0 0 0 3px #FFC83D; }
+.sb-look .ms-node-topics { margin: 2px 0 4px; }
+.sb-look .ms-node-topics .sb-glyph { width: 28px; height: 28px; }
+
+/* ---------- Treehouse ------------------------------------------------------- */
+.sb-look .th-mascot-chip { border: 0; background: #FFFFFF; color: var(--sb-navy); box-shadow: 0 1px 4px rgba(40, 54, 107, 0.14); }
+.sb-look .th-mascot-chip.active { background: var(--sb-navy); color: #FFFFFF; }
+.sb-look .th-stage { border: 6px solid #FFFFFF; box-shadow: var(--sb-shadow); }
+
+/* ---------- Writing, words and sounds --------------------------------------- */
+.sb-look .sb-page:not(.is-night-mode) :is(.sc-prompt-row, .sound-info-box, .spotlight-examples-wrap, .talk-intro-note) { border: 0; background: #F3F6FC; }
+.sb-look .sb-page .phonics-tip-line { border: 0; background: #FFF6DC; color: var(--sb-navy); }
+.sb-look .sb-page .big-letter-box { border: 0; }
+.sb-look .sb-page .sc-word-pill { border: 0; background: #FFFFFF; color: var(--sb-navy); box-shadow: 0 2px 0 #D5DDEF, var(--sb-shadow); }
+.sb-look .sb-page .scav-word-line { border: 0; background: #FFF1C9; }
+
+/* ---------- Pop-up windows -------------------------------------------------- */
+.sb-look :is(.modal-dialog, .bg-modal-card) { border: 0; border-radius: 30px; box-shadow: 0 24px 60px rgba(40, 54, 107, 0.28); }
+.sb-look .modal-backdrop:not(.eye-break-backdrop) { background: rgba(40, 54, 107, 0.5); }
+.sb-look .modal-dialog :is(h2, h3) { color: var(--sb-navy); }
+.sb-look .btn-close-modal { background: #EDF1FA; color: var(--sb-navy); }
+.sb-look .modal-dialog :is(.btn-primary-modal, .btn-action-mastered, .btn-speak-primary) {
+  border: 0;
+  border-radius: 999px;
+  background: var(--sb-green);
+  color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(31, 133, 103, 0.32);
+  text-shadow: none;
+}
+.sb-look :is(.profile-card, .btn-add-profile-full, .pg-key, .pg-prompt-box, .pg-display) { border: 0; }
+.sb-look .profile-card { background: #F3F6FC; box-shadow: none; }
+.sb-look .profile-card.is-active { box-shadow: inset 0 0 0 3px #FFC83D; }
+.sb-look .btn-add-profile-full { border-radius: 999px; background: var(--sb-green); box-shadow: 0 3px 10px rgba(31, 133, 103, 0.32); }
+.sb-look .btn-add-profile-full .sb-sg { padding: 0.2em; border-radius: 50%; background: #FFFFFF; box-sizing: border-box; width: 1.6em; height: 1.6em; }
+.sb-look .pg-prompt-box { background: #F3F6FC; }
+.sb-look .pg-key { background: #EDF1FA; color: var(--sb-navy); box-shadow: 0 3px 0 #D5DDEF; }
+.sb-look .pg-key.is-clear { background: #FFDDE6; color: #9A1F45; box-shadow: 0 3px 0 #F3B9C8; }
+.sb-look .pg-key.is-ok { background: var(--sb-green); color: #FFFFFF; box-shadow: 0 3px 0 #146049; }
+.sb-look .profile-item-card, .sb-look .profile-item-card:hover { border: 0; background: #F3F6FC; box-shadow: none; }
+.sb-look .profile-item-card.is-active { background: #FFF6DC; box-shadow: inset 0 0 0 3px #FFC83D; }
+.sb-look .prof-avatar-circle { border: 0; overflow: hidden; }
+.sb-look .prof-avatar-circle .sb-sg { width: 100%; height: 100%; vertical-align: 0; }
+.sb-look .btn-prof-mini { border: 0; }
+
+/* ---------- Phones: one row for the title, one for the choices --------------- */
+@media (max-width: 700px), (max-height: 480px) {
+  .sb-look .sb-page .deck-top-bar { gap: 8px; }
+  .sb-look .sb-page :is(.deck-top-bar, .bg-top-bar) > .btn-back { flex: none; justify-content: center; width: 46px; height: 46px; padding: 0; font-size: 0; }
+  .sb-look .sb-page .btn-back .sb-sg { font-size: 1.05rem; }
+  .sb-look .sb-page .deck-top-bar > .topic-badge-header { flex: 1 1 190px; min-width: 0; min-height: 46px; padding: 6px 14px; font-size: 1rem; line-height: 1.2; }
+  .sb-look .sb-page .deck-top-bar > .topic-badge-header > * { font-size: inherit; }
+  .sb-look .sb-page .cefr-filter-bar {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    margin-inline: -16px;
+    padding: 4px 16px 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 26px), transparent);
+    mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 26px), transparent);
+  }
+  .sb-look .sb-page .cefr-filter-bar::-webkit-scrollbar { display: none; }
+  .sb-look .sb-page .cefr-filter-bar > * { flex: none; }
+}
+@media (max-width: 700px) {
+  .sb-look .topic-card { padding: 14px 12px; text-align: center; }
+  .sb-look .topic-card-top { flex-direction: column; gap: 6px; }
+  .sb-look .topic-title-row { align-items: center; }
+  .sb-look .topic-info h3 { font-size: 1rem; }
+  .sb-look .topic-desc { display: none; }
+  .sb-look .topic-card-footer { justify-content: space-between; padding-top: 8px; }
+  .sb-look .topic-play-cta { padding: 7px 10px; font-size: 0.82rem; white-space: nowrap; }
+}
+
+/* ---------- Small print: always dark enough to read ------------------------- */
+.sb-look :is(.ep-en, .prof-age-pill) { color: var(--sb-soft); }
+.sb-look .ms-node-cta { color: #1C7A5E; }
+.sb-look .alpha-pair { color: color-mix(in srgb, var(--alpha-color, var(--sb-navy)) 55%, var(--sb-navy)); }
+.sb-look .jus-step-card.is-next .jsc-num { background: #C9560A; color: #FFFFFF; }
+.sb-look .age-fit-dot { background: #1C7A5E; color: #FFFFFF; }
+.sb-look .book-level-badge { background: var(--sb-navy); color: #FFFFFF; }
+.sb-look .is-night-mode .qs-label { color: #CBD5E1; }
+.sb-look .game-topic-select-wrap { min-width: 0; max-width: 100%; }
+.sb-look .game-topic-select-wrap select { flex: 1; min-width: 0; max-width: 100%; }
+@media (max-width: 370px) {
+  .sb-look .topic-card-footer { flex-direction: column; gap: 6px; }
+  .sb-look .quick-speed-bar { gap: 5px; padding-inline: 8px; }
+  .sb-look .speed-range-input { min-width: 0; width: 84px; }
+}
+.sb-look .pd-two-col > * { min-width: 0; }
+@media (max-width: 370px) { .sb-look .pd-two-col { grid-template-columns: minmax(0, 1fr); } }

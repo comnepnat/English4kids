@@ -735,7 +735,7 @@
     box.innerHTML = `
       <div class="jus-header">
         <div class="jus-title-group">
-          <div class="jus-unit-icon">${ unitDone ? '👑' : unit.icon }</div>
+          <div class="jus-unit-icon">${ unitDone ? '👑' : (window.StoryLook?.topicIcon?.(unit.topicId) || unit.icon) }</div>
           <div class="jus-headings">
             <div class="jus-kicker-row">
               <span class="jus-unit-badge">🗺️ CHẶNG ${ unit.num } / 50 • ${ unit.level }</span>
@@ -841,7 +841,7 @@
             <span class="jic-num">Chặng ${ u.num }</span>
             <span class="jic-status">${ done ? '👑 Đã xong' : isRecommendedNow ? '📍 Đang học' : `${ doneCount }/5` }</span>
           </div>
-          <div class="jic-icon">${ done ? '👑' : u.icon }</div>
+          <div class="jic-icon">${ done ? '👑' : (window.StoryLook?.topicIcon?.(u.topicId) || u.icon) }</div>
           <strong class="jic-title">${ u.titleVi }</strong>
           <span class="jic-en">${ u.titleEn }</span>
           <div class="jic-dots" aria-hidden="true">
