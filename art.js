@@ -152,6 +152,8 @@
   }
 
   function buildArtImg(emoji, imgClass = 'card-vector-img', fallbackClass = 'art-emoji-giant') {
+    const sign = fallbackClass === 'pic-emoji' && window.StorybookArt?.sign?.(emoji); // small pictures: the drawn sign
+    if (sign) return `<span class="${ imgClass } sb-sg">${ sign }</span>`;
     const parsed = parseEmojiCodepoints(emoji);
     const safeEmoji = String(emoji || '✨').replace(/"/g, '&quot;');
     if (!parsed) {

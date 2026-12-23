@@ -64,7 +64,8 @@
         title: `Mốc ${ lvl.name } — Chặng 1`,
         shortLabel: 'Mốc 1',
         icon: '🚩',
-        subtitle: firstHalf.map(t => t.icon).join(' ') + ` (${ firstHalf.length } chủ đề đầu • ${ firstCards.length } từ)`,
+        topics: firstHalf,
+        subtitle: `${ firstHalf.length } chủ đề đầu • ${ firstCards.length } từ`,
         questionCount: 10,
         rewardStars: 10,
         pool: firstCards,
@@ -79,7 +80,8 @@
         title: `Mốc ${ lvl.name } — Chặng 2`,
         shortLabel: 'Mốc 2',
         icon: '🏁',
-        subtitle: secondHalf.map(t => t.icon).join(' ') + ` (${ secondHalf.length } chủ đề sau • ${ secondCards.length } từ)`,
+        topics: secondHalf,
+        subtitle: `${ secondHalf.length } chủ đề sau • ${ secondCards.length } từ`,
         questionCount: 10,
         rewardStars: 10,
         pool: secondCards,
@@ -382,6 +384,7 @@
             <span class="ms-node-stars">${ starIcons }</span>
           </div>
           <div class="ms-node-title">${ def.shortLabel }</div>
+          ${ def.topics ? `<div class="ms-node-topics" aria-hidden="true">${ def.topics.map(t => window.StoryLook?.topicIcon?.(t.id) || t.icon).join(' ') }</div>` : '' }
           <div class="ms-node-sub">${ def.subtitle }</div>
           <div class="ms-node-foot">
             <span>${ res ? `Cao nhất: ${ res.bestScore }%` : `${ def.questionCount } câu • Đạt ≥ ${ PASS_THRESHOLD }%` }</span>

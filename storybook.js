@@ -4,8 +4,8 @@
  * - WHO gives every character a personality: a role, things to say and how fast it talks.
  * - act() plays a character's signature move; idle quirks run while nobody is talking.
  * - StoryActor lets a character lip-sync through the shared loop in mascot-actor.js.
- * - StoryLook.sync() switches the storybook look on for the home page, the review page and cards that
- *   have storybook art, and off everywhere else, so the remaining screens keep their own style.
+ * - StoryLook.sync() marks which screen is open: the home page, a page to look around in, or cards.
+ * - drawSigns() puts the drawings of storybook-signs.js in the place of emoji, on every screen.
  *
  * Drawings come from storybook-art.js, and from storybook-animals.js, -fruits.js, -people.js and -body.js, whose
  * characters bring their own moves and habits. The topics in TOPIC_FILES have a file of their own, storybook/<id>.js,
@@ -558,15 +558,67 @@
     if (badge && !badge.querySelector('.sb-badge')) badge.insertAdjacentHTML('beforeend', `<span class="sb-badge">${ Art.face('leo') }</span>`);
   }
 
-  /** Header icons: drawn ones sit beside the emoji, CSS shows them only in the storybook look. */
-  function dressHeader() {
-    [['#star-counter-pill .stat-icon', 'star'], ['#learned-counter-pill .stat-icon', 'abc'], ['#btn-little-mode-toggle .little-toggle-icon', 'game']].forEach(([selector, icon]) => {
-      const box = document.querySelector(selector);
-      if (!box) return;
-      box.classList.add('has-sb');
-      box.insertAdjacentHTML('beforeend', `<span class="sb-only">${ Art.icon(icon) }</span>`);
+  /* ------------------------------------------------------------------
+     Drawn signs in the place of emoji
+     ------------------------------------------------------------------ */
+  const EMOJI = Art.signs || [];
+  const SIGN = EMOJI.length ? new RegExp(`(${ [...EMOJI].sort((a, b) => b.length - a.length).map(s => s.replace(/(.)(?=.)/gu, '$1\uFE0F?')).join('|') })\uFE0F?`, 'gu') : null;
+  const KEEP_TEXT = 'script, style, textarea, svg, .sb-sg, .keep-emoji';
+
+  /** Every emoji that has a drawing is replaced in this text; the rest of the text stays as it is. */
+  function drawSign(textNode) {
+    const text = textNode.nodeValue;
+    SIGN.lastIndex = 0;
+    if (!SIGN.test(text)) return;
+    const parent = textNode.parentElement;
+    if (!parent || parent.closest(KEEP_TEXT)) return;
+    if (parent.closest('option')) { // lists of the device show text only
+      const plain = text.replace(SIGN, '').replace(/ {2,}/g, ' ').trim();
+      if (plain) textNode.nodeValue = plain;
+      return;
+    }
+    const parts = document.createDocumentFragment();
+    let from = 0;
+    text.replace(SIGN, (found, name, at) => {
+      const html = Art.sign(name);
+      if (!html) return found;
+      if (at > from) parts.append(text.slice(from, at));
+      const sign = document.createElement('i');
+      sign.className = html.includes('currentColor') ? 'sb-sg is-mark' : 'sb-sg';
+      sign.setAttribute('aria-hidden', 'true');
+      sign.innerHTML = html;
+      parts.append(sign);
+      from = at + found.length;
+      return found;
     });
+    if (!from) return;
+    if (from < text.length) parts.append(text.slice(from));
+    textNode.replaceWith(parts);
   }
+
+  function drawSigns(root) {
+    if (root.nodeType === Node.TEXT_NODE) return drawSign(root);
+    if (root.nodeType !== Node.ELEMENT_NODE || root.closest('script, style, svg, .sb-sg')) return undefined;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const texts = [];
+    while (walker.nextNode()) texts.push(walker.currentNode);
+    texts.forEach(drawSign);
+    return undefined;
+  }
+
+  /** The whole page now, and everything that is written later before it is painted. */
+  function watchSigns() {
+    if (!SIGN) return;
+    drawSigns(document.body);
+    if (typeof MutationObserver !== 'function') return;
+    new MutationObserver(changes => changes.forEach(({ type, target, addedNodes }) => {
+      if (type === 'characterData') { if (target.isConnected) drawSign(target); return; }
+      addedNodes.forEach(node => { if (node.isConnected) drawSigns(node); });
+    })).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  /** The sign of a vocabulary topic, or its emoji. */
+  const topicIcon = (topicId, emoji = '') => (Art.topicSign && Art.topicSign(topicId)) || emoji;
 
   /** Journey, quest and shelf are drawn again by their own modules, so faces are swapped after each redraw. */
   function swapFaces(root) {
@@ -624,14 +676,18 @@
     return hasDrawing(topic && topic.cards[state.currentCardIndex]);
   }
 
+  // Pages to look around in: a meadow lies along the bottom
+  const FIELDS = ['view-vocab-hub', 'view-stories-hub', 'view-games-hub', 'view-books-hub', 'view-talk-studio', 'view-treehouse', 'view-stickers', 'view-milestones', 'view-scavenger', 'view-quest'];
+
   function sync() {
     const onHome = !!$('view-home')?.classList.contains('active');
     const deck = $('view-flashcard');
     const onCard = !!deck?.classList.contains('active') && currentCardHasArt();
     const review = $('view-srs'); // always in this look; cards without storybook art keep their old picture
     const onReview = !!review?.classList.contains('active');
-    document.body.classList.toggle('sb-look', onHome || onCard || onReview);
+    document.body.classList.add('sb-look');
     document.body.classList.toggle('sb-home', onHome);
+    document.body.classList.toggle('sb-field', FIELDS.some(id => $(id)?.classList.contains('active')));
     deck?.classList.toggle('sb-deck', onCard);
     review?.classList.toggle('sb-deck', onReview);
     if (onCard) deck.dataset.ch = state.activeMode === 'learn' ? characterFor(getCurrentTopic().cards[state.currentCardIndex]) : '';
@@ -646,6 +702,7 @@
     act,
     figure,
     face: id => `<span class="sb-face">${ Art.face(id) }</span>`,
+    topicIcon,
     /** Picture for a card with storybook art, or '' so the caller falls back to its own. */
     cardArt(card, { still = false } = {}) {
       const id = isMixedGroup() ? '' : characterFor(card);
@@ -660,7 +717,8 @@
   document.addEventListener('DOMContentLoaded', () => {
     buildHomeScene();
     dressHome();
-    dressHeader();
+    watchSigns();
+    document.querySelectorAll('.view-section:not(#view-home, #view-flashcard, #view-srs)').forEach(view => view.classList.add('sb-page'));
     watchHome();
     sync();
     setTimeout(welcome, 700);

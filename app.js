@@ -754,7 +754,7 @@ function renderRecentActivityCard() {
     const prof = typeof window.getActiveProfile === 'function' ? window.getActiveProfile() : null;
     const starter = (ag && TOPICS_DATA.find(t => t.id === ag.starterTopicId)) || TOPICS_DATA[0];
     const sIcon = starter.icon || '🦁';
-    iconEl.innerHTML = typeof window.renderEmojiArt === 'function' ? window.renderEmojiArt(sIcon, '', 'sm') : sIcon;
+    iconEl.innerHTML = topicIconHTML(starter.id, sIcon);
     titleEl.textContent = `${ starter.titleVi } (${ starter.level })`;
     subEl.textContent = prof && ag
       ? `Bài gợi ý cho ${ prof.name } (${ ag.label } • ${ ag.levels.join('–') })!`
@@ -764,10 +764,17 @@ function renderRecentActivityCard() {
   }
 
   const aIcon = act.icon || '⭐';
-  iconEl.innerHTML = typeof window.renderEmojiArt === 'function' ? window.renderEmojiArt(aIcon, '', 'sm') : aIcon;
+  iconEl.innerHTML = topicIconHTML(act.kind === 'vocab' ? act.topicId : '', aIcon);
   titleEl.textContent = act.title || 'Tiếp tục bài học';
   subEl.textContent = act.subtitle || 'Quay lại đúng nơi bé vừa học lúc trước!';
   btnEl.textContent = '▶ Tiếp tục học ngay ➔';
+}
+
+/** The drawn sign of a topic; without it the picture of its emoji. */
+function topicIconHTML(topicId, emoji) {
+  const sign = window.StoryLook?.topicIcon?.(topicId);
+  if (sign) return sign;
+  return typeof window.renderEmojiArt === 'function' ? window.renderEmojiArt(emoji, '', 'sm') : emoji;
 }
 
 function renderCefrRoadmap() {
@@ -900,7 +907,7 @@ function renderTopicsGrid() {
     cardBtn.innerHTML = `
       <div>
         <div class="topic-card-top">
-          <div class="topic-icon-bubble" aria-hidden="true">${ typeof window.renderEmojiArt === 'function' ? window.renderEmojiArt(topic.icon, '', 'sm') : topic.icon }</div>
+          <div class="topic-icon-bubble" aria-hidden="true">${ topicIconHTML(topic.id, topic.icon) }</div>
           <div class="topic-info">
             <div class="topic-title-row">
               <h3>${ topic.titleVi }</h3>
@@ -976,7 +983,7 @@ function openTopicDeck(topicId, initialMode = 'learn', startIndex = 0) {
   openView('view-flashcard');
 
   const topic = getCurrentTopic();
-  document.getElementById('current-topic-icon').textContent = topic.icon;
+  document.getElementById('current-topic-icon').innerHTML = topicIconHTML(topic.id, topic.icon);
   document.getElementById('current-topic-title').textContent = `${ topic.titleVi } [${ topic.level || 'A1' }]`;
   renderDeckPatternBanner(topic);
 

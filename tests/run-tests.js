@@ -766,6 +766,7 @@ test('Storybook: every card of a drawn topic has a character and the artwork is 
   assert(others.every(card => !characterFor(card)), 'Other topics keep their own pictures');
 
   const css = read('storybook.css');
+  assert(read('storybook-pages.css').split('{').length === read('storybook-pages.css').split('}').length, 'storybook-pages.css has unbalanced braces');
   Art.ids.forEach(id => {
     const svg = Art.figure(id);
     const animal = Art.animals[id];
@@ -786,6 +787,26 @@ test('Storybook: every card of a drawn topic has a character and the artwork is 
   (read('storybook.js').match(/assets\/art\/storybook\/[a-z]+\.webp/g) || []).concat(css.match(/assets\/art\/storybook\/[a-z]+\.webp/g) || [])
     .forEach(file => assert(exists(file), `${ file } is missing`));
   assert(css.includes('prefers-reduced-motion'), 'storybook.css must respect reduced motion');
+});
+
+test('Signs: every topic and every emoji of the pages, stories and lessons has a drawing', () => {
+  const Art = require('../storybook-animals.js');
+  require('../storybook-kit.js');
+  require('../storybook-signs.js');
+  const topics = vm.runInContext('TOPICS_DATA.map(t => t.id)', appSandbox);
+  topics.forEach(id => assert(Art.topicSign(id).includes('<svg'), `Topic ${ id } has no sign`));
+  assert.strictEqual(Art.topicSigns.length, topics.length, 'A sign belongs to a topic that does not exist');
+  Art.signs.map(Art.sign).concat(topics.map(Art.topicSign)).forEach(html => {
+    assert(html && !/undefined|NaN/.test(html), `Broken sign: ${ html.slice(0, 120) }`);
+    assert.strictEqual((html.match(/<g[ >]/g) || []).length, (html.match(/<\/g>/g) || []).length, 'A sign has unbalanced groups');
+  });
+  const emoji = /(?![0-9#*©®™])\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*|[\u{1F1E6}-\u{1F1FF}]{2}/gu;
+  ['index.html', 'app.js', 'journey.js', 'quest.js', 'profiles.js', 'milestones.js', 'srs.js', 'bedtime.js', 'talk.js', 'talk-data.js', 'scavenger.js',
+    'treehouse.js', 'phonics.js', 'stories-data.js', 'books-data.js', 'boardgames.js'].forEach(file => {
+    const text = read(file).replace(/^\s*(\/\/|\*).*$/gm, '');
+    const missing = [...new Set(text.match(emoji) || [])].filter(one => !Art.sign(one));
+    assert(!missing.length, `${ file } shows emoji without a drawing: ${ missing.join(' ') }`);
+  });
 });
 
 test('Listening quiz: a round of drawn cards never brings in a card without a drawing', () => {

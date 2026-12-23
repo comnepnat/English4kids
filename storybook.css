@@ -1,10 +1,9 @@
 /* ==========================================================================
-   English4Kids - Storybook look (home page, review page + cards that have storybook art)
+   English4Kids - Storybook look of the home page, the review page and the word cards
 
-   body.sb-look   set by StoryLook.sync() in storybook.js while one of those screens is open
+   body.sb-look   always on; the other pages are styled in storybook-pages.css
    body.sb-home   the home page is open
    .sb-deck       on #view-flashcard while the card shown has storybook art, and on #view-srs (review)
-   Every other screen keeps the styles of styles.css.
    ========================================================================== */
 :root {
   --sb-navy: #28366B;
@@ -283,6 +282,21 @@ body.sb-look .top-header {
 .sb-look .top-header .star-pill { background: #FFF1C9; }
 .sb-look .top-header .btn-little-toggle.is-active { background: #D8F1E4; color: #14634C; }
 
+/* ---------- Drawn signs that stand in for emoji ----------------------------- */
+.sb-sg {
+  display: inline-block;
+  width: 1.3em;
+  height: 1.3em;
+  vertical-align: -0.3em;
+  font-style: normal;
+  line-height: 0;
+}
+.sb-glyph { display: inline-block; width: 1.3em; height: 1.3em; overflow: visible; }
+.sb-sg > .sb-glyph { display: block; width: 100%; height: 100%; }
+.sb-friend { display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 50%; }
+.sb-friend > svg { display: block; width: 100%; height: 100%; }
+.sb-glyph *, .sb-friend * { animation: none !important; }
+
 /* ---------- Home scene ----------------------------------------------------- */
 .sb-scene {
   --u: 0.5px;
@@ -472,9 +486,6 @@ body.sb-look .top-header {
 .sb-home .top-header { margin-bottom: 0; position: relative; z-index: 2; }
 
 /* Icons drawn by storybook-art.js stand in for the emoji next to them */
-.sb-only { display: none; }
-.sb-look .has-sb { font-size: 0; line-height: 1; }
-.sb-look .has-sb > .sb-only { display: inline-block; width: 1.35rem; font-size: 1rem; vertical-align: middle; }
 
 .sb-look .home-mode-tabs {
   gap: 6px;
