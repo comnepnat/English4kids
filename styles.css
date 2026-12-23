@@ -20332,3 +20332,67 @@ img.mfx {
     animation: none !important;
   }
 }
+
+/* --- Phones held upright: the card takes the full width, the arrows sit on
+   its edges (they used to be pushed off both sides of the screen). The
+   storybook decks have their own version of this in storybook.css. --------- */
+@media (max-width: 600px) {
+  #view-flashcard .flashcard-scene {
+    min-width: 0;
+  }
+  #view-flashcard .flashcard-3d {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #view-flashcard:not(.sb-deck) .english-word {
+    font-size: min(2.6rem, (100vw - 80px) / (var(--word-letters, 1) * 0.68));
+  }
+  #view-flashcard:not(.sb-deck) #subview-learn > .nav-arrow-btn {
+    position: absolute;
+    z-index: 6;
+    top: 170px;
+    width: 44px;
+    height: 44px;
+  }
+  #view-flashcard:not(.sb-deck) #subview-learn > .prev-btn {
+    left: -14px;
+  }
+  #view-flashcard:not(.sb-deck) #subview-learn > .next-btn {
+    right: -14px;
+  }
+  #view-flashcard:not(.sb-deck) .card-meta-left-group > * {
+    white-space: nowrap;
+  }
+  #view-flashcard:not(.sb-deck) .back-en-word {
+    font-size: clamp(0.78rem, (100vw - 250px) / (var(--word-letters, 1) * 0.58), 1.5rem);
+    overflow-wrap: break-word;
+  }
+}
+
+@media (max-width: 360px) {
+  #view-flashcard .quick-speed-bar .speed-range-input {
+    flex: 1 1 60px;
+    min-width: 0;
+  }
+  /* Every apple stays visible, so the counting is right */
+  #view-flashcard:not(.sb-deck) .card-stage .number-dots-row {
+    max-width: 116px;
+    margin-left: 14px;
+  }
+  #view-flashcard:not(.sb-deck) .card-stage:has(.number-dots-row) .card-buddy-slot {
+    width: 84px;
+  }
+  #view-flashcard:not(.sb-deck) .back-header-row {
+    gap: 6px;
+    padding: 10px 8px;
+  }
+  #view-flashcard:not(.sb-deck) .back-header-row .card-buddy-slot {
+    width: 54px;
+    height: 54px;
+  }
+  #view-flashcard:not(.sb-deck) .back-header-row .back-vi-word {
+    font-size: 1.45rem;
+  }
+  #view-flashcard:not(.sb-deck) .back-en-word {
+    font-size: clamp(0.78rem, (100vw - 215px) / (var(--word-letters, 1) * 0.58), 1.5rem);
+  }
+}

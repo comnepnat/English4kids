@@ -1769,6 +1769,9 @@ function renderCurrentFlashcard(autoSpeak = false) {
   artBox.innerHTML = buildLivelyArtHTML(card);
 
   const enWordEl = document.getElementById('card-en-word');
+  // Longest single word: phones use it to keep long words on one line
+  const wordLetters = Math.max(...card.en.split(' ').map(word => word.length));
+  document.getElementById('flashcard-3d').style.setProperty('--word-letters', wordLetters);
   if (typeof window.renderColorfulWord === 'function') {
     enWordEl.innerHTML = window.renderColorfulWord(card.en);
     enWordEl.setAttribute('aria-label', card.en);

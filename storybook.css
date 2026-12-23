@@ -907,6 +907,10 @@ body.sb-look .top-header {
   .sb-look .hmt-copy span { display: none; }
   .sb-look .main-hub-card :is(.hub-icon-wrap, .hub-icon-wrap.is-scenic-banner, .hub-icon-wrap.is-svg-hub) { height: 104px; }
 }
+@media (max-width: 360px) {
+  /* The widest animals and their host still fit side by side */
+  .sb-deck .flashcard-front > .card-stage { --stage-h: 212px; }
+}
 @media (max-height: 480px) {
   .sb-look .top-header { padding: 4px 12px; margin-bottom: 8px; border-radius: 26px; }
   .sb-look .brand-tag { display: none; }
