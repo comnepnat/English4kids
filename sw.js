@@ -20,7 +20,8 @@ const TOPIC_ART = [
   'sea_bugs', 'places', 'actions_play', 'feelings', 'opposites', 'space_magic', 'a2_shopping_cooking',
   'a2_jobs_city', 'a2_math_geometry', 'a2_geography_continents', 'b1_science_tech', 'b1_environment',
   'b1_lifestyle_travel', 'b1_communication', 'b1_media_arts', 'b1_health_medicine', 'b1_work_finance',
-  'b1_history_culture', 'b1_ecology_biology', 'b1_inventors_engineering'
+  'b1_history_culture', 'b1_ecology_biology', 'b1_inventors_engineering', 'b2_critical_thinking',
+  'b2_society_community'
 ].map(topic => `storybook/${ topic }.js`);
 
 const SHELL_FILES = [
