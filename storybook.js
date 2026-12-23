@@ -45,7 +45,7 @@
 
   // Topics drawn in storybook/<id>.js
   const TOPIC_FILES = [
-    'pre_a1_montessori_sensory', 'pre_a1_practical_life', 'food_drinks', 'clothes'
+    'pre_a1_montessori_sensory', 'pre_a1_practical_life', 'food_drinks', 'clothes', 'home'
   ];
   window.StorybookData = { CARD_CHARACTERS, WHO, TOPIC_FILES, characterFor };
 
