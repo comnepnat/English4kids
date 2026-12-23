@@ -8520,10 +8520,6 @@ body {
   pointer-events: none;
 }
 
-.storybook-art-wrap .card-vector-img.is-fluent3d {
-  filter: drop-shadow(0 9px 14px rgba(15, 23, 42, 0.2));
-}
-
 .topic-icon-bubble img,
 .topic-icon-bubble svg,
 .topic-icon-bubble .card-vector-img.is-sm {
@@ -8595,13 +8591,6 @@ body {
 /* ==========================================================================
    HAND-PAINTED PICTURE-BOOK ART LAYER (Gouache/Watercolor Storybook World)
    ========================================================================== */
-
-/* Full-viewport warm watercolor meadow atmosphere replacing flat geometric SVG hills */
-body {
-  background:
-    linear-gradient(180deg, rgba(224, 244, 255, 0.72) 0%, rgba(255, 252, 240, 0.62) 52%, rgba(255, 250, 232, 0.28) 100%),
-    url('assets/art/painted_home_meadow.webp') center bottom / cover no-repeat fixed;
-}
 
 body[data-age="age_11_15"] {
   background: linear-gradient(180deg, #EEF2FF 0%, #F8FAFC 55%, #F1F5F9 100%);
@@ -18589,241 +18578,9 @@ body.little-kids-mode #talk-cefr-filter {
   }
 }
 
-/* ==========================================================================
-   EXPRESSIVE MASCOT ACTORS (mascot-actor.js)
-   Painted puppet layers + live SVG face. JS drives transforms; CSS only lays
-   the layers out and animates the small symbols around the head.
-   ========================================================================== */
-.mascot-actor {
-  position: relative;
-}
-
-.mascot-actor .ma-crop {
-  position: absolute;
-  inset: 0;
-}
-
-.mascot-actor.is-bust .ma-crop {
-  overflow: hidden;
-  border-radius: 50%;
-}
-
-.mascot-actor .ma-fig {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  transform-origin: 50% 96%;
-  filter: drop-shadow(0 5px 7px rgba(15, 23, 42, 0.22));
-}
-
-.mascot-actor .ma-part,
-.mascot-actor .ma-layer,
-.mascot-actor .ma-face {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.mascot-actor .ma-face {
-  overflow: visible;
-}
-
-.mascot-actor .ma-layer {
-  user-select: none;
-  pointer-events: none;
-}
-
-.mascot-actor .ma-shadow {
-  position: absolute;
-  left: 48%;
-  bottom: -1%;
-  width: 56%;
-  height: 9%;
-  border-radius: 50%;
-  transform: translateX(-50%);
-  background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.32) 0%, rgba(15, 23, 42, 0) 72%);
-}
-
-.mascot-actor .ma-fx {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 3;
-  font-size: 16px;
-}
-
-.mfx {
-  position: absolute;
-  top: 6%;
-  right: 4%;
-}
-
-img.mfx {
-  width: 18%;
-  height: auto;
-}
-
-.mfx-pop {
-  animation: mfxPop 1s ease-in-out infinite;
-}
-
-.mfx-pop.p1 { top: -2%; right: 4%; }
-.mfx-pop.p2 { top: 4%; right: auto; left: 0; animation-delay: -0.35s; }
-.mfx-pop.p3 { top: 30%; right: -6%; width: 13%; animation-delay: -0.65s; }
-
-@keyframes mfxPop {
-  0%, 100% { transform: scale(0.35) rotate(-24deg); opacity: 0; }
-  50% { transform: scale(1.12) rotate(14deg); opacity: 1; }
-}
-
-.mfx-rise {
-  top: 16%;
-  right: 6%;
-  animation: mfxRise 1.9s ease-out infinite;
-}
-
-.mfx-rise.p2 { right: -5%; top: 24%; animation-delay: -0.65s; }
-.mfx-rise.p3 { right: auto; left: 3%; animation-delay: -1.25s; }
-
-@keyframes mfxRise {
-  0% { transform: translate(0, 12px) scale(0.3) rotate(-12deg); opacity: 0; }
-  30% { opacity: 1; }
-  100% { transform: translate(8px, -30px) scale(1.05) rotate(14deg); opacity: 0; }
-}
-
-.mfx-note,
-.mfx-z,
-.mfx-snow {
-  font-family: var(--font-display);
-  font-size: 1.7rem;
-  font-weight: 900;
-  line-height: 1;
-  color: #7C3AED;
-  text-shadow: 0 0 3px #FFFFFF, 0 0 3px #FFFFFF, 0 2px 4px rgba(15, 23, 42, 0.25);
-}
-
-.mfx-z { color: #4F46E5; animation-duration: 3s; }
-.mfx-snow { color: #38BDF8; }
-
-.mfx-bubble,
-.mfx-dots {
-  min-width: 30px;
-  height: 30px;
-  padding: 0 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  border-radius: 999px;
-  background: #FFFFFF;
-  border: 3px solid #F59E0B;
-  color: #D97706;
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 900;
-  line-height: 1;
-  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.2);
-  transform-origin: 0 100%;
-  animation: mfxBubble 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) backwards, mfxTilt 1.5s 0.45s ease-in-out infinite;
-}
-
-.mfx-bubble.is-bang {
-  border-color: #EF4444;
-  color: #DC2626;
-}
-
-.mfx-dots {
-  border-color: #818CF8;
-}
-
-.mfx-dots i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #6366F1;
-  animation: mfxDot 1.1s ease-in-out infinite;
-}
-
-.mfx-dots i:nth-child(2) { animation-delay: 0.16s; }
-.mfx-dots i:nth-child(3) { animation-delay: 0.32s; }
-
 @keyframes mfxBubble {
   0% { transform: scale(0); }
   100% { transform: scale(1); }
-}
-
-@keyframes mfxTilt {
-  0%, 100% { transform: rotate(-6deg); }
-  50% { transform: rotate(8deg) translateY(-3px); }
-}
-
-@keyframes mfxDot {
-  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
-  30% { transform: translateY(-4px); opacity: 1; }
-}
-
-.ma-drop {
-  animation: maDrop 1.5s ease-in infinite;
-}
-
-@keyframes maDrop {
-  0% { transform: translateY(0) scale(0.2); opacity: 0; }
-  25% { transform: translateY(0) scale(1); opacity: 0.95; }
-  70% { opacity: 0.95; }
-  100% { transform: translateY(26px) scale(0.9); opacity: 0; }
-}
-
-/* --- Talking heads in the role-play room, AI chat and phone call ---------- */
-.talk-room-avatar.mascot-actor {
-  width: 88px;
-  height: 88px;
-  filter: none;
-}
-
-.talk-room-avatar .ma-crop {
-  border: 3px solid #FFFFFF;
-  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.35);
-}
-
-.talk-room-avatar .mfx-bubble,
-.talk-room-avatar .mfx-dots {
-  min-width: 22px;
-  height: 22px;
-  padding: 0 4px;
-  border-width: 2px;
-  font-size: 0.85rem;
-  right: -6%;
-  top: -4%;
-}
-
-.talk-room-avatar .mfx-note,
-.talk-room-avatar .mfx-z,
-.talk-room-avatar .mfx-snow { font-size: 1.05rem; }
-.talk-room-avatar img.mfx { width: 26%; }
-
-.tc-avatar-img.mascot-actor {
-  padding: 0;
-  border: none;
-  background: none;
-  box-shadow: none;
-  width: 100%;
-  height: 100%;
-}
-
-.tc-avatar-img .ma-crop {
-  border: 4px solid #FFFFFF;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-}
-
-@media (max-width: 720px), (max-height: 820px) and (orientation: landscape) {
-  .talk-room-avatar.mascot-actor {
-    width: 60px;
-    height: 60px;
-  }
 }
 
 /* ==========================================================================
@@ -19236,14 +18993,6 @@ img.mfx {
   margin-top: -4px;
 }
 
-/* Keep the "?" / "!" bubble on the free side, away from the answer cards */
-.story-stage .mfx-bubble,
-.story-stage .mfx-dots {
-  right: auto;
-  left: 5%;
-  top: 2%;
-}
-
 /* Answers always stay readable in front of the host */
 .story-stage:not(.is-scene-story) .story-leo-actor {
   z-index: 2;
@@ -19304,10 +19053,7 @@ img.mfx {
   .stage-idle,
   .stage-interactive-item.correct-hit .stage-idle,
   .stage-prop.is-named .stage-prop-art,
-  .story-speech-bubble.is-popping,
-  .mfx,
-  .mfx-dots i,
-  .ma-drop {
+  .story-speech-bubble.is-popping {
     animation: none !important;
   }
 }
@@ -19527,21 +19273,6 @@ img.mfx {
   width: calc(var(--stage-h) * 0.8);
   height: calc(var(--stage-h) * 0.8);
   margin-bottom: 6px;
-}
-
-.card-buddy .mfx-bubble,
-.card-buddy .mfx-dots {
-  min-width: 24px;
-  height: 24px;
-  padding: 0 4px;
-  border-width: 2px;
-  font-size: 0.9rem;
-}
-
-.card-buddy .mfx-note,
-.card-buddy .mfx-z,
-.card-buddy .mfx-snow {
-  font-size: 1.2rem;
 }
 
 .back-header-row .back-word-titles {

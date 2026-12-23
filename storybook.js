@@ -66,7 +66,7 @@
   /* ------------------------------------------------------------------
      Artwork that is downloaded per topic
      ------------------------------------------------------------------ */
-  const PATIENCE = 4000; // after this the cards are shown with their old pictures
+  const PATIENCE = 4000; // after this the cards are shown without them
   const downloads = {};  // topic id -> promise while its file is on the way, true once it is here
   let topicOfCard = null;
 
@@ -531,7 +531,6 @@
   };
   const LITTLE_ICONS = { trace: 'trace', books: 'story', vocab: 'cards', abc: 'abc', stories: 'film', games: 'game', bedtime: 'sound', scavenger: 'hunt' };
   const TOPIC_ICONS = { fruits_veggies: 'apple', colors_shapes: 'colors', numbers_time: 'numbers' };
-  const HOST_IN_SRC = /(?:painted|face)_(leo|mimi|toby|lulu)\.webp/;
 
   function dressHome() {
     Object.keys(HUB_ICONS).forEach(key => {
@@ -625,15 +624,6 @@
 
   /** Journey, quest and shelf are drawn again by their own modules, so faces are swapped after each redraw. */
   function swapFaces(root) {
-    root.querySelectorAll('img').forEach(img => {
-      const hit = HOST_IN_SRC.exec(img.getAttribute('src') || '');
-      // Book covers keep their own illustrations
-      if (!hit || img.closest('.home-books-grid')) return;
-      const face = document.createElement('span');
-      face.className = 'sb-face';
-      face.innerHTML = Art.face(hit[1]);
-      (img.closest('.mascot-3d-rig') || img).replaceWith(face);
-    });
     const step = { vocab: 'cards', listen: 'film', read: 'story', speak: 'talk', write: 'write' };
     root.querySelectorAll('.jus-step-card').forEach(card => {
       const box = card.querySelector('.jsc-icon');
@@ -686,7 +676,7 @@
     const onHome = !!$('view-home')?.classList.contains('active');
     const deck = $('view-flashcard');
     const onCard = !!deck?.classList.contains('active') && currentCardHasArt();
-    const review = $('view-srs'); // always in this look; cards without storybook art keep their old picture
+    const review = $('view-srs'); // always in this look; cards without storybook art show their emoji
     const onReview = !!review?.classList.contains('active');
     document.body.classList.add('sb-look');
     document.body.classList.toggle('sb-home', onHome);

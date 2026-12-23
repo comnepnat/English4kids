@@ -116,8 +116,6 @@
     if (ms) setTimeout(() => el.classList.remove(cls), ms);
   }
 
-  const hasStoryArt = card => !!(window.StoryLook && window.StoryLook.characterFor(card));
-
   /** Wrap a card picture so it idles in its own way and can jump. */
   function art(card, html) {
     if (html.includes('class="sb-ch')) return `<span class="card-art">${ html }</span>`; // moves by itself
@@ -132,21 +130,16 @@
   let actor = null;
   let hostId = 'leo';
   let restMood = 'happy';
-  let storyHost = false; // the mascot is drawn in the storybook style (storybook.js)
 
   function seat(slot, mood) {
-    if (!slot || typeof window.mountMascotActor !== 'function') return;
-    if (buddyEl && buddyEl.classList.contains('is-story') !== storyHost) {
-      buddyEl.remove();
-      buddyEl = null;
-    }
+    if (!slot || !window.StoryLook) return;
     if (!buddyEl) {
       buddyEl = document.createElement('div');
-      buddyEl.className = `card-buddy${ storyHost ? ' is-story' : '' }`;
+      buddyEl.className = 'card-buddy is-story';
       buddyEl.setAttribute('aria-hidden', 'true');
     }
     if (buddyEl.parentNode !== slot) slot.appendChild(buddyEl);
-    actor = storyHost ? window.StoryLook.mountActor(buddyEl, hostId) : window.mountMascotActor(buddyEl, hostId);
+    actor = window.StoryLook.mountActor(buddyEl, hostId);
     if (mood) rest(mood);
   }
 
@@ -186,7 +179,6 @@
     shown = card;
     const lesson = Math.floor(index / 10);
     hostId = hostFor(topic.cards.slice(lesson * 10, lesson * 10 + 10), lesson);
-    storyHost = hasStoryArt(card);
     $('card-stage').style.setProperty('--card-art-bg', card.artBg || '#FFF5D6');
     if (window.StageMotion) window.StageMotion.setTheme($('card-ambient'), themeByTopic.get(topic.id) || 'future', 0.6);
     seat($(flipped ? 'card-buddy-back' : 'card-buddy-front'));
@@ -257,8 +249,7 @@
    */
   function join(container, mood, cards = [], lead = 'leo') {
     if (!container) return;
-    storyHost = document.body.classList.contains('sb-look');
-    hostId = hostFor(cards, storyHost ? HOSTS.indexOf(lead) : 0);
+    hostId = hostFor(cards, HOSTS.indexOf(lead));
     let slot = container.querySelector(':scope > .card-buddy-slot');
     if (!slot) {
       slot = document.createElement('div');
