@@ -720,6 +720,23 @@ test('PWA Back: prioritizes parent gate, blocks back on eye-break lock', () => {
   assert(pwaSrc.includes('showSwUpdateToast'), 'pwa.js must expose SW update toast logic');
 });
 
+test('Syllables: every word is cut where its transcription is, every phrase between its words', () => {
+  // Spelling or dictionaries divide these differently from the transcription on the card
+  const BY_DICTIONARY = new Set(['Towel', 'Violet', 'Diamond', 'Chocolate', 'Violin', 'Restaurant', 'Theater', 'Tower', 'Sanctuary', 'Theory',
+    'Empower', 'Pioneer', 'Willpower', 'Rhythm', 'Prism', 'Algorithm', 'Mechanism', 'Volunteerism', 'Optimism', 'Pessimism', 'Capitalism',
+    'Organism', 'Symbolism', 'Altruism']);
+  const cards = vm.runInContext('TOPICS_DATA.flatMap(t => t.cards.map(c => ({ en: c.en, phonetic: c.phonetic, syllables: [...c.syllables] })))', appSandbox);
+  const letters = text => text.toLowerCase().replace(/[^a-z]/g, '');
+  cards.forEach(({ en, phonetic, syllables }) => {
+    assert.strictEqual(letters(syllables.join('')), letters(en), `${ en }: syllables do not spell the word`);
+    if (en.includes(' ')) { assert.strictEqual(syllables.join(' '), en, `${ en }: a phrase is cut between its words`); return; }
+    syllables.forEach(part => assert(/[aeiouy]/i.test(part) || part === 'T', `${ en }: "${ part }" has no vowel`));
+    if (BY_DICTIONARY.has(en)) return;
+    const sounds = phonetic.replace(/\//g, '').replace(/^[ˈˌ]/, '').replace(/\.?[ˈˌ]/g, '.').split('.').length;
+    assert.strictEqual(syllables.length, sounds, `${ en } ${ phonetic }: ${ syllables.join('-') }`);
+  });
+});
+
 test('Storybook: all 50 animal cards have a character and the artwork is complete', () => {
   const Art = require('../storybook-animals.js'); // adds its animals to storybook-art.js
   const box = { window: { StorybookArt: Art } };
