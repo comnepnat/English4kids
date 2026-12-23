@@ -49,8 +49,17 @@ const person = (x, y, s, who, o = {}) => {
     const [tx, ty, held = '', bend = 26, over = ''] = how, cx = (ax + tx) / 2 + m * bend, cy = (ay + ty) / 2 + bend, l = Math.hypot(cx - ax, cy - ay) / 30 || 1;
     return g(cls, `${ ax }px ${ ay }px`, bare(`M${ ax } ${ ay }Q${ cx } ${ cy } ${ tx } ${ ty }`, skin) + sleeve(`M${ ax } ${ ay - 2 }L${ (ax + (cx - ax) / l).toFixed(1) } ${ (ay + (cy - ay) / l).toFixed(1) }`, col, 29) + (held && at(tx, ty, 1, held)) + palm(tx, ty, skin, 15) + (over && at(tx, ty, 1, over)));
   };
-  const body = o.skirt ? bareLegs(0, 27, -70, 0, skin) + shoes(0, 27, 0, ...sh) + p(`M${ -w + 8 } ${ t + 104 }H${ w - 8 }L${ w + 26 } -62Q0 -44 ${ -w - 26 } -62Z`, legs[0]) + p(`M${ -w + 8 } ${ t + 104 }H${ -w * .3 }L${ -w * .5 } -53Q${ -w } -54 ${ -w - 26 } -62Z`, legs[1])
-    : tall ? shoes(0, 34, 0, ...sh) + trousers(0, t + 146, w - 5, -26, ...legs, 2) : bareLegs(0, 27, t + 168, 0, skin) + shoes(0, 27, 0, ...sh) + trousers(0, t + 116, w - 5, t + 182, ...legs, 3);
+  // Legs in motion: stride: [[knee x, y, foot x, y, turn of the shoe], the same for the front leg]
+  const moving = o.stride && (() => {
+    const hipY = t + (tall ? 162 : 126), draw = i => {
+      const [kx, ky, fx, fy, r = 0] = o.stride[i], hx = i ? 18 : -18, mid = tall ? .92 : .5;
+      return ink(`M${ hx } ${ hipY }Q${ kx } ${ ky } ${ fx } ${ fy }`, tall ? 32 : 20, tall ? legs[1 - i] : SKIN[skin][1 - i]) +
+        (tall || o.skirt ? '' : ink(`M${ hx } ${ hipY }L${ (hx + (kx - hx) * mid).toFixed(1) } ${ (hipY + (ky - hipY) * mid).toFixed(1) }`, 42, legs[1 - i])) + turn(r, fx, fy, shoe(fx, fy + 22, 1, ...sh));
+    };
+    return g('late', `0px ${ hipY }px`, draw(0) + draw(1)) + p(rr(-w + 7, hipY - 22, w * 2 - 14, 40, 14), legs[0]) + (o.skirt ? p(`M${ -w + 8 } ${ hipY - 24 }H${ w - 8 }L${ w + 34 } ${ hipY + 46 }Q0 ${ hipY + 74 } ${ -w - 34 } ${ hipY + 46 }Z`, legs[0]) : '');
+  })();
+  const body = moving || (o.skirt ? bareLegs(0, 27, -70, 0, skin) + shoes(0, 27, 0, ...sh) + p(`M${ -w + 8 } ${ t + 104 }H${ w - 8 }L${ w + 26 } -62Q0 -44 ${ -w - 26 } -62Z`, legs[0]) + p(`M${ -w + 8 } ${ t + 104 }H${ -w * .3 }L${ -w * .5 } -53Q${ -w } -54 ${ -w - 26 } -62Z`, legs[1])
+    : tall ? shoes(0, 34, 0, ...sh) + trousers(0, t + 146, w - 5, -26, ...legs, 2) : bareLegs(0, 27, t + 168, 0, skin) + shoes(0, 27, 0, ...sh) + trousers(0, t + 116, w - 5, t + 182, ...legs, 3));
   return at(x, y, s, o.back || '', /bob|long/.test(hair[0]) ? under(0, hy, hs, hair) : '', body, torso(0, t, w, w - 5, t + (tall ? 164 : 132), ...top), p(`M-24 ${ t - 2 }Q0 ${ t + 26 } 24 ${ t - 2 }Z`, SKIN[skin][1]),
     o.mid || '', o.late ? '' : arm(-1, o.l) + arm(1, o.r), head(0, hy, hs, skin, hair, o), o.late ? arm(-1, o.l) + arm(1, o.r) : '', o.front || '');
 };
