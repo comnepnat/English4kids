@@ -747,6 +747,7 @@ body.sb-look .top-header {
 .sb-deck .mini-illustration .card-art { position: absolute; inset: 4px; }
 .sb-deck .mini-illustration .sb-ch, .sb-deck .mini-illustration .sb-ch > svg { width: 100%; height: 100%; }
 .sb-deck .back-en-word { color: var(--sb-word); }
+.sb-deck .back-ipa { display: inline-block; }
 .sb-deck .back-vi-word { color: var(--sb-navy); }
 .sb-deck .card-back-tag, .sb-deck .btn-flip-back { border: 0; background: #EDF1FA; color: var(--sb-navy); box-shadow: none; }
 .sb-deck .example-sentence-card { border: 0; background: #F1F6FD; }
@@ -889,6 +890,57 @@ body.sb-look .top-header {
 .sb-deck[data-ch="celery"] { --sb-tint: #FFE4E0; --sb-word: #4F7F1C; }
 .sb-deck[data-ch="olive"] { --sb-tint: #FFEBC4; --sb-word: #5F7410; }
 .sb-deck[data-ch="berry"] { --sb-tint: #DFF2D8; --sb-word: #B81E3E; }
+/* Family and jobs */
+.sb-deck[data-ch="father"] { --sb-tint: #FFEBC8; --sb-word: #1F6E9E; }
+.sb-deck[data-ch="mother"] { --sb-tint: #DDF0E6; --sb-word: #B55A08; }
+.sb-deck[data-ch="brother"] { --sb-tint: #FFE9CC; --sb-word: #3F7D1E; }
+.sb-deck[data-ch="sister"] { --sb-tint: #DDF0E2; --sb-word: #6A3FC0; }
+.sb-deck[data-ch="grandpa"] { --sb-tint: #E6E2F8; --sb-word: #24705A; }
+.sb-deck[data-ch="grandma"] { --sb-tint: #FFF0C8; --sb-word: #7440B8; }
+.sb-deck[data-ch="baby"] { --sb-tint: #DDE6FA; --sb-word: #9A6400; }
+.sb-deck[data-ch="family"] { --sb-tint: #FFF0CF; --sb-word: #C22F5A; }
+.sb-deck[data-ch="uncle"] { --sb-tint: #D6EFF2; --sb-word: #C2371A; }
+.sb-deck[data-ch="aunt"] { --sb-tint: #FFE3D6; --sb-word: #0B7474; }
+.sb-deck[data-ch="cousin"] { --sb-tint: #E2E6FA; --sb-word: #A35A00; }
+.sb-deck[data-ch="parents"] { --sb-tint: #DDF1E2; --sb-word: #1F6E9E; }
+.sb-deck[data-ch="son"] { --sb-tint: #DDEBFA; --sb-word: #C2371A; }
+.sb-deck[data-ch="daughter"] { --sb-tint: #E3F2D9; --sb-word: #C42A62; }
+.sb-deck[data-ch="boy"] { --sb-tint: #DDF0FA; --sb-word: #3F7D1E; }
+.sb-deck[data-ch="girl"] { --sb-tint: #DDF1EC; --sb-word: #C8202E; }
+.sb-deck[data-ch="man"] { --sb-tint: #DCE9F7; --sb-word: #7A5312; }
+.sb-deck[data-ch="woman"] { --sb-tint: #D9EEDF; --sb-word: #B8361A; }
+.sb-deck[data-ch="child"] { --sb-tint: #FFF0C6; --sb-word: #1F7598; }
+.sb-deck[data-ch="friend"] { --sb-tint: #E4E2FA; --sb-word: #B4500A; }
+.sb-deck[data-ch="neighbor"] { --sb-tint: #D3EBC8; --sb-word: #A93466; }
+.sb-deck[data-ch="teacher"] { --sb-tint: #FFEFCB; --sb-word: #C2305C; }
+.sb-deck[data-ch="student"] { --sb-tint: #FFE8D2; --sb-word: #237A52; }
+.sb-deck[data-ch="doctor"] { --sb-tint: #CFE9F5; --sb-word: #1F6E9E; }
+.sb-deck[data-ch="nurse"] { --sb-tint: #FFE4EA; --sb-word: #0B7474; }
+.sb-deck[data-ch="dentist"] { --sb-tint: #FFF1C9; --sb-word: #2F6BA8; }
+.sb-deck[data-ch="police"] { --sb-tint: #FFEBC2; --sb-word: #2F55A8; }
+.sb-deck[data-ch="firefighter"] { --sb-tint: #D6EAF7; --sb-word: #BE1C30; }
+.sb-deck[data-ch="chef"] { --sb-tint: #FFE6D2; --sb-word: #C2371A; }
+.sb-deck[data-ch="baker"] { --sb-tint: #FFEBC4; --sb-word: #9A5210; }
+.sb-deck[data-ch="farmer"] { --sb-tint: #D3ECC4; --sb-word: #6B4A1E; }
+.sb-deck[data-ch="pilot"] { --sb-tint: #CDE8F8; --sb-word: #2F55A8; }
+.sb-deck[data-ch="astronaut"] { --sb-tint: #D9D6F5; --sb-word: #5F38B4; }
+.sb-deck[data-ch="driver"] { --sb-tint: #FFEDB8; --sb-word: #1F7A4E; }
+.sb-deck[data-ch="artist"] { --sb-tint: #DDF0EA; --sb-word: #6A3FC0; }
+.sb-deck[data-ch="singer"] { --sb-tint: #FFEFC6; --sb-word: #A82A78; }
+.sb-deck[data-ch="dancer"] { --sb-tint: #DDEBFA; --sb-word: #C2371A; }
+.sb-deck[data-ch="actor"] { --sb-tint: #E2EFD6; --sb-word: #8A4A26; }
+.sb-deck[data-ch="scientist"] { --sb-tint: #FFEBC6; --sb-word: #3F7D1E; }
+.sb-deck[data-ch="engineer"] { --sb-tint: #FFE9D2; --sb-word: #2F55A8; }
+.sb-deck[data-ch="builder"] { --sb-tint: #CFE8F6; --sb-word: #8F6400; }
+.sb-deck[data-ch="mechanic"] { --sb-tint: #FFEDC2; --sb-word: #2F55A8; }
+.sb-deck[data-ch="gardener"] { --sb-tint: #D9EEFA; --sb-word: #3F7D1E; }
+.sb-deck[data-ch="postman"] { --sb-tint: #FFEBC8; --sb-word: #2F55A8; }
+.sb-deck[data-ch="sailor"] { --sb-tint: #C6E7F4; --sb-word: #2F55A8; }
+.sb-deck[data-ch="captain"] { --sb-tint: #CDEBF2; --sb-word: #2F4A8C; }
+.sb-deck[data-ch="coach"] { --sb-tint: #DCEFD0; --sb-word: #C2371A; }
+.sb-deck[data-ch="vet"] { --sb-tint: #FFE9D6; --sb-word: #3F7D1E; }
+.sb-deck[data-ch="hero"] { --sb-tint: #CDE9F8; --sb-word: #C8202E; }
+.sb-deck[data-ch="team"] { --sb-tint: #FFEDC0; --sb-word: #1F7A4E; }
 
 @media (min-width: 701px) {
   #view-flashcard.sb-deck .flashcard-stage-wrapper { max-width: 1010px; }
@@ -927,9 +979,9 @@ body.sb-look .top-header {
   .sb-deck .flashcard-back > * { grid-column: 1 / -1; margin: 0; }
   .sb-deck .flashcard-back > .back-header-row { grid-column: 1; padding: 0; }
   .sb-deck .flashcard-back > .example-sentence-card { grid-column: 2; padding: 8px 12px; }
-  .sb-deck .flashcard-back .card-buddy-slot { width: 58px; height: auto; margin: 0 0 0 auto; }
   .sb-deck .mini-illustration { width: 88px; height: 88px; }
   .sb-deck .back-header-row { gap: 10px; }
+  .sb-deck .back-en-word { font-size: 1.25rem; }
   .sb-deck .back-vi-word { font-size: 1.35rem; }
   .sb-deck .flashcard-front > .card-stage { --stage-h: 186px; margin-bottom: 4px; }
   .sb-deck .flashcard-front > .card-audio-controls { padding-bottom: 0; }
@@ -982,8 +1034,20 @@ body.sb-look .top-header {
   .sb-look .hmt-copy span { display: none; }
   .sb-look .main-hub-card :is(.hub-icon-wrap, .hub-icon-wrap.is-scenic-banner, .hub-icon-wrap.is-svg-hub) { height: 104px; }
 }
+/* Phones, back of the card: the words need the host's room, so the character of the card reads the sentence */
+@media (max-width: 480px), (min-width: 701px) and (max-height: 520px) {
+  .sb-deck .flashcard-back .card-buddy-slot { display: none; }
+  .sb-deck .back-header-row:has(.card-buddy .is-talking) .mini-illustration .sb-mo { display: block; }
+  .sb-deck .back-header-row:has(.card-buddy .is-talking) .mini-illustration .sb-ms { display: none; }
+}
+@media (max-width: 480px) {
+  .sb-deck .back-word-titles { padding-right: 30px; } /* clear of the "next" button */
+  .sb-deck .back-en-word { font-size: 1.35rem; }
+  .sb-deck .back-ipa { font-size: 0.92em; white-space: nowrap; }
+}
 @media (max-width: 360px) {
   .sb-deck .back-en-word { font-size: 1.15rem; }
+  .sb-deck .back-vi-word { font-size: 1.3rem; }
   /* The widest animals and their host still fit side by side */
   .sb-deck .flashcard-front > .card-stage { --stage-h: 212px; }
 }

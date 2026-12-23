@@ -645,5 +645,6 @@ const FRUITS = {
 };
 
 Object.keys(FRUITS).forEach(id => Art.add(id, FRUITS[id]));
+Object.assign(Art.draw, { svg, turn, sym, leaf, shoe, heart, rise, starAt, dots, flame }); // storybook-people.js draws with these too
 if (typeof module !== 'undefined') module.exports = Art;
 })();

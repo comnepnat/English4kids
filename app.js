@@ -1772,7 +1772,7 @@ function renderCurrentFlashcard(autoSpeak = false) {
   // Longest single word: phones use it to keep long words on one line
   const wordLetters = Math.max(...card.en.split(' ').map(word => word.length));
   document.getElementById('flashcard-3d').style.setProperty('--word-letters', wordLetters);
-  document.getElementById('flashcard-3d').style.setProperty('--word-chars', card.en.length);
+  document.getElementById('flashcard-3d').style.setProperty('--word-chars', card.en.length + (card.en.match(/[mw]/gi) || []).length * 0.5); // m and w are wide
   if (typeof window.renderColorfulWord === 'function') {
     enWordEl.innerHTML = window.renderColorfulWord(card.en);
     enWordEl.setAttribute('aria-label', card.en);
@@ -1796,7 +1796,11 @@ function renderCurrentFlashcard(autoSpeak = false) {
   } else {
     backMini.textContent = typeof card.numberVal === 'number' ? card.countIcon : card.emoji;
   }
-  document.getElementById('back-en-word').textContent = `${ card.en } ${ card.phonetic }`;
+  const backWord = document.getElementById('back-en-word');
+  const backIpa = document.createElement('span'); // its own element, so it can move to the next line in one piece
+  backIpa.className = 'back-ipa';
+  backIpa.textContent = card.phonetic;
+  backWord.replaceChildren(`${ card.en } `, backIpa);
   document.getElementById('back-vi-word').textContent = card.vi;
   document.getElementById('card-example-en').textContent = `"${ card.exampleEn }"`;
   document.getElementById('card-example-vi').textContent = card.exampleVi;
