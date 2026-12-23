@@ -15,8 +15,8 @@
 
   const Art = window.StorybookArt;
 
-  // Vocabulary cards that have storybook art: the first 12 animals here, the rest of "Animals & Pets" and
-  // all of "Fruits & Veggies" and "Family & Jobs" from the files that draw them
+  // Vocabulary cards that have storybook art: the first 12 animals here, all the others from the files
+  // that draw them (storybook-animals.js, -fruits.js, -people.js, -body.js, -shapes.js, -numbers.js)
   const CARD_CHARACTERS = {
     anim_01_lion: 'leo', anim_02_elephant: 'ele', anim_03_monkey: 'monkey', anim_04_rabbit: 'lulu', anim_05_dog: 'dog',
     anim_06_cat: 'cat', anim_07_duck: 'duck', anim_08_tiger: 'tiger', anim_09_bear: 'bear', anim_10_frog: 'frog',

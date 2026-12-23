@@ -354,5 +354,7 @@ const SHAPES = {
 };
 
 Object.keys(SHAPES).forEach(id => Art.add(id, SHAPES[id]));
+// storybook-numbers.js draws with these too
+Object.assign(Art.draw, { wave, sparkle, poly, solid, cloud, zig });
 if (typeof module !== 'undefined') module.exports = Art;
 })();

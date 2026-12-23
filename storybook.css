@@ -149,6 +149,12 @@
 .sb-brow { animation: sbBrow 3.4s ease-in-out infinite; }
 .is-lively .sb-brow { animation-duration: 0.7s; }
 
+/* Numbers and time (storybook-numbers.js): things to count never fade, and Eight on her thread */
+.sb-float { animation: sbFloat 2.4s ease-in-out infinite; }
+.is-lively .sb-float { animation-duration: 0.6s; }
+.sb-dangle { animation: sbSway 3.4s ease-in-out infinite; }
+.is-lively .sb-dangle { animation: sbDangle 1.1s ease-in-out 2; }
+
 .sb-ch.is-still *,
 .sb-face *,
 .is-leaving .sb-ch * { animation: none !important; }
@@ -199,6 +205,8 @@
 @keyframes sbSpin { 0%, 100% { transform: none; } 50% { transform: scaleX(0.12); } }
 @keyframes sbGrow { 0%, 34% { transform: scale(0.35); } 70% { transform: scale(1.2); } 100% { transform: none; } }
 @keyframes sbSpot { 50% { transform: scale(1.08); } }
+@keyframes sbFloat { 50% { transform: translateY(-11px); } }
+@keyframes sbDangle { 35% { transform: translateY(-56px); } 70% { transform: translateY(12px); } }
 @keyframes sbBrow { 0%, 55%, 100% { transform: none; } 70%, 85% { transform: translateY(-9px) rotate(-5deg); } }
 @keyframes sbDribble { 0%, 100% { transform: none; } 50% { transform: translateY(-44px); } }
 
@@ -1199,6 +1207,57 @@ body.sb-look .top-header {
 [data-ch="angle"] { --sb-tint: #FFE6EE; --sb-word: #1F5FB4; }
 [data-ch="corner"] { --sb-tint: #FFF1CF; --sb-word: #C2242A; }
 [data-ch="side"] { --sb-tint: #FFEFD2; --sb-word: #C2242A; }
+/* Numbers and time */
+[data-ch="zero"] { --sb-tint: #FFF0D6; --sb-word: #4A5A96; }
+[data-ch="one"] { --sb-tint: #FFF0D0; --sb-word: #1F5FB4; }
+[data-ch="two"] { --sb-tint: #DDEFF6; --sb-word: #B04E00; }
+[data-ch="three"] { --sb-tint: #FFEFD9; --sb-word: #1F7A2E; }
+[data-ch="four"] { --sb-tint: #FFF3CC; --sb-word: #6A34AC; }
+[data-ch="five"] { --sb-tint: #DDF0E4; --sb-word: #C2242A; }
+[data-ch="six"] { --sb-tint: #E6E3FA; --sb-word: #7F5600; }
+[data-ch="seven"] { --sb-tint: #FFF0D2; --sb-word: #086866; }
+[data-ch="eight"] { --sb-tint: #FFEBCB; --sb-word: #43366E; }
+[data-ch="nine"] { --sb-tint: #DCE8FB; --sb-word: #B8246E; }
+[data-ch="ten"] { --sb-tint: #FFF0D2; --sb-word: #1F5FB4; }
+[data-ch="eleven"] { --sb-tint: #DFF2D8; --sb-word: #1F5FB4; }
+[data-ch="twelve"] { --sb-tint: #E0EEFA; --sb-word: #B04E00; }
+[data-ch="thirteen"] { --sb-tint: #FFEFD9; --sb-word: #1F7A2E; }
+[data-ch="fourteen"] { --sb-tint: #FFF1D0; --sb-word: #6A34AC; }
+[data-ch="fifteen"] { --sb-tint: #DDEFF8; --sb-word: #C2242A; }
+[data-ch="sixteen"] { --sb-tint: #E4F2EC; --sb-word: #7F5600; }
+[data-ch="seventeen"] { --sb-tint: #FFF0D8; --sb-word: #086866; }
+[data-ch="eighteen"] { --sb-tint: #E6F4DE; --sb-word: #43366E; }
+[data-ch="nineteen"] { --sb-tint: #DCE3FA; --sb-word: #B8246E; }
+[data-ch="twenty"] { --sb-tint: #DDF0F2; --sb-word: #B04E00; }
+[data-ch="thirty"] { --sb-tint: #FFEEE0; --sb-word: #1F7A2E; }
+[data-ch="forty"] { --sb-tint: #E3F2DC; --sb-word: #6A34AC; }
+[data-ch="fifty"] { --sb-tint: #DCEEF8; --sb-word: #C2242A; }
+[data-ch="sixty"] { --sb-tint: #DDEFEA; --sb-word: #7F5600; }
+[data-ch="seventy"] { --sb-tint: #FFF0D2; --sb-word: #086866; }
+[data-ch="eighty"] { --sb-tint: #FBEBD2; --sb-word: #43366E; }
+[data-ch="ninety"] { --sb-tint: #DDF0E4; --sb-word: #B8246E; }
+[data-ch="hundred"] { --sb-tint: #FFF1CC; --sb-word: #1F5FB4; }
+[data-ch="monday"] { --sb-tint: #FFEFD2; --sb-word: #22408F; }
+[data-ch="tuesday"] { --sb-tint: #E2F1E4; --sb-word: #B81E38; }
+[data-ch="wednesday"] { --sb-tint: #FFF0D6; --sb-word: #0A6E84; }
+[data-ch="thursday"] { --sb-tint: #DDEFFA; --sb-word: #AA4C00; }
+[data-ch="friday"] { --sb-tint: #FFEBCF; --sb-word: #43366E; }
+[data-ch="saturday"] { --sb-tint: #FFE8EC; --sb-word: #1F7A2E; }
+[data-ch="sunday"] { --sb-tint: #CFE8F8; --sb-word: #7F5600; }
+[data-ch="spring"] { --sb-tint: #DDF2E4; --sb-word: #BE2F70; }
+[data-ch="summer"] { --sb-tint: #D2EDFA; --sb-word: #1F7A2E; }
+[data-ch="autumn"] { --sb-tint: #DCECF4; --sb-word: #AA4C00; }
+[data-ch="winter"] { --sb-tint: #A9CDEB; --sb-word: #1F5A92; }
+[data-ch="morning"] { --sb-tint: #FFEBD0; --sb-word: #8A5600; }
+[data-ch="afternoon"] { --sb-tint: #FFF1D0; --sb-word: #0E6A9A; }
+[data-ch="evening"] { --sb-tint: #FFE6CF; --sb-word: #6E3FA0; }
+[data-ch="night"] { --sb-tint: #CDD3F4; --sb-word: #2F3A8C; }
+[data-ch="today"] { --sb-tint: #FFF0CC; --sb-word: #B81E38; }
+[data-ch="tomorrow"] { --sb-tint: #FFEDD8; --sb-word: #0B6A66; }
+[data-ch="yesterday"] { --sb-tint: #F6E7CC; --sb-word: #4A5478; }
+[data-ch="week"] { --sb-tint: #E3EEFC; --sb-word: #1F7A2E; }
+[data-ch="month"] { --sb-tint: #E0F2E2; --sb-word: #6A34AC; }
+[data-ch="year"] { --sb-tint: #E2E6FC; --sb-word: #C21A2C; }
 
 @media (min-width: 701px) {
   /* Quiz: the host and the question on the left, the pictures on the right */
