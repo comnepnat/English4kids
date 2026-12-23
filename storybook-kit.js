@@ -220,6 +220,98 @@ function moves(text, i) {
   return [act, { look: [-x, y], [i % 3 ? 'lively' : 'smile']: 1100 }];
 }
 
+/* ---- More things: machines, papers, buildings and weather for the bigger words ---- */
+const ring = (cx, cy, r, c, w) => `<circle cx="${ cx }" cy="${ cy }" r="${ r }" fill="none" stroke="${ c }" stroke-width="${ w }"/>`;
+Object.assign(things, {
+  robot: T(([c, d], face = '') => ink('M-17 66V88M17 66V88', 12, d) + p(rr(-32, 86, 28, 13, 6), d) + p(rr(4, 86, 28, 13, 6), d) + g('arml', '-34px 24px', ink('M-34 24Q-64 34-58 58', 11, d) + el(-57, 62, 10, 10, c)) + g('arm', '34px 24px', ink('M34 24Q66 14 60-14', 11, d) + el(60, -18, 10, 10, c)) + slab(-34, 6, 68, 64, 12, c, d) + dots([[-10, 32], [10, 32]], 6, 6, '#FFC83D') + ink('M-12 52H12', 5, '#fff') + ink('M0-76V-94', 6, d) + el(0, -98, 8, 8, '#F0405A') + slab(-48, -78, 96, 80, 22, c, d) + p(rr(-38, -66, 76, 54, 16), '#2B2B3E') + face, SKY),
+  bike: T(([c]) => [-50, 50].map(x => g('roll', `${ x }px 30px`, ring(x, 30, 33, '#2B2B3E', 7) + ink(`M${ x } 0V60M${ x - 30 } 30H${ x + 30 }`, 2, '#8E9BB8'))).join('') + ink('M-50 30L-22-18H32L-4 30ZM-22-18L-4 30M28-40L50 30M16-44H36', 8, c) + ink('M-22-18L-26-32', 7, '#5A5670') + p(rr(-42, -40, 30, 9, 4), '#2B2B3E'), RED),
+  planet: T(([c, d], r = '#FFC83D') => ink('M-66 20A70 18-17 0 1 66-20', 9, r) + el(0, 0, 40, 40, c) + p('M0-40A40 40 0 0 0 0 40Q-24 22-24 0Q-24-22 0-40Z', d) + el(16, -14, 9, 6, d) + ink('M-66 20A70 18-17 0 0 66-20', 9, r), PUR),
+  atom: T(([c, d]) => g('spin', '0px 0px', [0, 60, 120].map(a => `<ellipse rx="56" ry="20" transform="rotate(${ a })" fill="none" stroke="${ d }" stroke-width="5"/>`).join('') + dots([[56, 0], [-28, -48], [-28, 48]], 9, 9, '#FFC83D')) + el(0, 0, 14, 14, c), BLUE),
+  dna: T(([c, d]) => ink([-44, -30, -6, 6, 30, 44].map((y, i) => `M${ [-22, -16, -20, 20, 16, 22][i] } ${ y }H${ [22, 16, 20, -20, -16, -22][i] }`).join(''), 5, '#FFC83D') + ink('M-26-58C-26-24 26-26 26 0S-26 26-26 58', 10, c) + ink('M26-58C26-24-26-26-26 0S26 26 26 58', 10, d), PINK),
+  magnet: T(([c, d]) => p('M-46 40V-8A46 46 0 0 1 46-8V40H18V-8A18 18 0 0 0-18-8V40Z', c) + p('M-46 40V-8A46 46 0 0 1 0-54V-26A18 18 0 0 0-18-8V40Z', d) + p('M-46 20H-18V42H-46ZM18 20H46V42H18Z', '#EEF3FB'), RED),
+  satellite: T(([c, d]) => slab(-90, -20, 50, 40, 4, ...BLUE, 12) + slab(40, -20, 50, 40, 4, ...BLUE, 12) + ink('M-65-20V20M65-20V20M-90 0H-40M40 0H90', 3, '#9CCBF5') + ink('M-40 0H40', 7, '#8E9BB8') + slab(-24, -32, 48, 64, 10, c, d) + p('M-20 34H20Q14 56 0 56Q-14 56-20 34Z', '#C9D6EA') + ink('M0 56V70', 5, '#8E9BB8') + el(0, 72, 6, 6, '#F0405A'), GRY),
+  dish: T(([c, d]) => ink('M-4 14L-20 56H26L4 14', 8, d) + turn(-34, 0, 0, p('M-52-6A52 40 0 0 0 52-6Z', c) + p('M-52-6A52 40 0 0 0-10 32Q-28 14-28-6Z', d) + ink('M0-6V-34', 6, d) + el(0, -38, 8, 8, '#F0405A')), GRY),
+  turbine: T(([c, d]) => p('M-6-34H6L10 60H-10Z', c) + p('M-6-34H-1L-3 60H-10Z', d) + g('roll', '0px -36px', [0, 120, 240].map(a => turn(a, 0, -36, p('M-5-40Q-12-80 2-96Q12-70 5-40Z', c))).join('')) + el(0, -36, 9, 9, d), WHT),
+  solar: T(([c, d]) => ink('M0 20V56M-24 56H24', 9, '#8E9BB8') + p('M-46-36H70L46 26H-70Z', c) + p('M-46-36H-8L-32 26H-70Z', d) + ink('M-8-36L-32 26M31-36L7 26M-58-5H58', 4, '#D3F1FB'), BLUE),
+  syringe: T(([c, d]) => turn(40, 0, 0, ink('M0 34V62', 4, '#8E9BB8') + slab(-13, -34, 26, 66, 5, '#E4F4FB', '#C9E4F0', 8) + p('M-13-4H13V32H-13Z', c) + ink('M-13-16h12M-13-4h12M-13 8h12', 3, d) + ink('M0-36V-54M-14-56H14M-20-36H20', 7, '#8E9BB8')), SKY),
+  pill: T(([c, d]) => turn(-32, 0, 0, p(rr(-46, -19, 92, 38, 19), c) + p('M0-19H27A19 19 0 0 1 27 19H0Z', '#fff') + ink('M-30-8H-10', 5, d)), RED),
+  plus: T(([c, d]) => p(rr(-15, -46, 30, 92, 6), c) + p(rr(-46, -15, 92, 30, 6), c), RED),
+  passport: T(([c, d]) => slab(-38, -52, 76, 104, 8, c, d) + ring(3, -10, 19, '#FFC83D', 5) + ink('M-16-10H22M3-29V9M-12 28H18', 4, '#FFC83D'), NVY),
+  suitcase: T(([c, d]) => ink('M-16-34V-50H16V-34', 8, '#5A5670') + slab(-52, -36, 104, 84, 12, c, d) + ink('M-26-34V46M28-34V46', 5, d) + el(-32, 54, 7, 7, INK) + el(32, 54, 7, 7, INK), ORG),
+  cert: T(([c, d], text = '') => slab(-66, -46, 132, 92, 6, '#FFF9EC', '#F2E4C8', 6) + p(rr(-54, -36, 108, 72, 3), 'none', `stroke="${ c }" stroke-width="4"`) + (text || ink('M-30-16H34M-40 2H20', 6, d)) + p('M30 24L24 56L38 48L52 56L46 24Z', '#F0405A') + el(38, 20, 16, 16, '#FFC83D'), YEL),
+  news: T(([c, d], pic = '') => slab(-52, -58, 104, 116, 5, '#fff', '#E1E8F4', 8) + p(rr(-38, -48, 82, 18, 2), c) + (pic || p(rr(-38, -22, 40, 36, 2), '#BFE6F7')) + ink('M12-18H42M12-6H42M12 6H42M-36 26H42M-36 38H42M-36 49H20', 4, d), BLK),
+  gavel: T(([c, d]) => p(rr(-44, 40, 78, 14, 5), d) + turn(-28, 0, 0, ink('M10 0H74', 13, c) + slab(-30, -26, 44, 52, 8, c, d) + p('M-30-14H14V-6H-30ZM-30 8H14V16H-30Z', '#FFC83D')), WOOD),
+  briefcase: T(([c, d]) => ink('M-18-30V-46H18V-30', 8, d) + slab(-58, -32, 116, 80, 10, c, d) + p('M-58 0H58V9H-58Z', d) + p(rr(-9, -6, 18, 21, 4), '#FFC83D'), BRN),
+  speaker: T(([c, d]) => slab(-40, -62, 80, 124, 12, c, d) + el(2, -30, 16, 16, '#8E9BB8') + el(2, -30, 8, 8, INK) + g('grow', '2px 22px', el(2, 22, 28, 28, '#8E9BB8') + el(2, 22, 15, 15, INK)), BLK),
+  tv: T(([c, d], pic = '') => ink('M-20-50L-38-78M20-50L38-78', 6, d) + slab(-76, -52, 152, 104, 16, c, d) + p(rr(-62, -40, 104, 80, 10), '#D3F1FB') + dots([[59, -18], [59, 6]], 8, 8, '#FFC83D') + ink('M-46 52L-56 68M46 52L56 68', 8, d) + pic, PUR),
+  pillar: T(([c, d]) => p('M-26-50H26L30 46H-30Z', c) + p('M-26-50H-10L-12 46H-30Z', d) + ink('M4-46V44M16-46V44', 4, d) + p(rr(-38, -64, 76, 16, 4), c) + p(rr(-40, 44, 80, 16, 4), c), WHT),
+  temple: T(([c, d]) => p('M-76-22L0-62L76-22Z', c) + p('M-76-22L0-62L-34-22Z', d) + p(rr(-72, -22, 144, 12, 2), d) + [-60, -22, 16, 52].map(x => p(rr(x, -10, 14, 50, 2), c)).join('') + p(rr(-76, 40, 152, 11, 2), d) + p(rr(-86, 50, 172, 11, 2), c), CRM),
+  pagoda: T(([c, d]) => [[0, 60, 56], [0, 22, 42], [0, -14, 28]].map(([x, y, w]) => p(rr(x - w * .62, y - 24, w * 1.24, 24, 2), '#FFE7C4') + p(`M${ -w - 14 } ${ y - 20 }Q${ -w } ${ y - 24 } ${ -w * .5 } ${ y - 38 }H${ w * .5 }Q${ w } ${ y - 24 } ${ w + 14 } ${ y - 20 }Q${ w } ${ y - 14 } 0 ${ y - 16 }T${ -w - 14 } ${ y - 20 }Z`, c)).join('') + p(rr(-9, 40, 18, 20, 3), d) + ink('M0-52V-72', 5, d), RED),
+  volcano: T(([c, d]) => p('M-84 54L-26-34H26L84 54Z', c) + p('M-84 54L-26-34H-6L-34 54Z', d) + p('M-28-36H28L36-10Q24 6 16-12Q8 22-6-6Q-18 10-34-14Z', '#F0405A') + g('float', '0px -60px', el(-22, -62, 8, 8, '#FF8A1E') + el(4, -78, 10, 10, '#FFC83D') + el(28, -58, 7, 7, '#FF8A1E')), BRN),
+  bin: T(([c, d]) => p('M-40-34H40L32 56H-32Z', c) + p('M-40-34H-20L-16 56H-32Z', d) + p(rr(-48, -48, 96, 17, 7), d) + ink('M-10 24L-18 12L-8-4M6-8L18 8L12 18M8 28H-4', 7, '#fff'), GREEN),
+  jar: T(([c, d], fill = '') => p(rr(-36, -36, 72, 88, 14), '#E4F4FB') + p('M-36 6H36V38Q36 52 22 52H-22Q-36 52-36 38Z', c) + fill + ink('M24-22V30', 5, '#fff') + p(rr(-34, -52, 68, 18, 6), d), ORG),
+  steps: T(([c, d], n = 4) => Array.from({ length: n }, (_, i) => p(rr(-20 * n + i * 40, 50 - (i + 1) * 28, 41, (i + 1) * 28, 3), i % 2 ? c : d)).join(''), BLUE),
+  climbUp: T(([c], h = 120) => ink(`M-18 ${ h / 2 }V${ -h / 2 }M18 ${ h / 2 }V${ -h / 2 }${ Array.from({ length: Math.round(h / 24) }, (_, i) => `M-18 ${ h / 2 - 12 - i * 24 }H18`).join('') }`, 8, c), WOOD), // a ladder
+  fence: T(([c], n = 5) => ink(`M${ -n * 18 } -6H${ n * 18 }M${ -n * 18 } 22H${ n * 18 }`, 8, c) + Array.from({ length: n }, (_, i) => p(`M${ -n * 18 + 8 + i * 36 } 44V-20L${ -n * 18 + 18 + i * 36 }-34L${ -n * 18 + 28 + i * 36 }-20V44Z`, c)).join(''), WHT),
+  lectern: T(([c, d], mark = '') => ink('M-20-50Q-26-74-8-80', 5, INK) + el(-6, -82, 8, 6, INK) + p('M-52-48H52L44-28H-44Z', d) + p('M-44-28H44L36 64H-36Z', c) + p('M-44-28H-22L-20 64H-36Z', d) + mark, WOOD),
+  wallet: T(([c, d]) => p(rr(-40, -44, 76, 40, 4), '#8ADB7C') + slab(-56, -30, 112, 78, 12, c, d) + p(rr(22, -6, 40, 28, 10), d) + el(36, 8, 6, 6, '#FFC83D'), BRN),
+  tag: T(([c, d], text = '') => ink('M-52-8Q-80-30-92-14', 5, '#8E9BB8') + p('M-62 0L-36-32H56Q64-32 64-24V24Q64 32 56 32H-36Z', c) + el(-40, 0, 7, 7, '#fff') + (text && word(14, 13, 38, text, '#fff')), RED),
+  cart: T(([c, d], load = '') => load + ink('M-74-46H-54L-34 26H44', 8, '#8E9BB8') + p('M-52-34H62L46 12H-40Z', c) + ink('M-46-12H54M-20-32L-14 10M12-32V10M40-32L34 10', 4, d) + el(-26, 44, 10, 10, INK) + el(36, 44, 10, 10, INK), RED),
+  barcode: T(([c]) => p(rr(-58, -40, 116, 80, 6), '#fff') + [0, 9, 14, 24, 33, 38, 49, 58, 66, 72, 82, 90].map((x, i) => p(`M${ -46 + x }-30h${ 3 + i % 3 * 2 }v48h-${ 3 + i % 3 * 2 }z`, c)).join('') + ink('M-40 28H40', 4, c, 'stroke-dasharray="5 9"'), BLK),
+  clapper: T(([c, d]) => slab(-58, -20, 116, 76, 8, c, d) + ink('M-40 10H40M-40 30H10', 5, '#8E88B8') + g('shake', '-52px -26px', turn(-12, -54, -26, p(rr(-58, -48, 116, 24, 5), '#fff') + p('M-44-48H-24L-36-24H-56ZM-8-48H12L0-24H-20ZM28-48H48L36-24H16Z', c))), BLK),
+  maskOf: T(([c, d], sad) => p('M-42-44Q0-30 42-44Q50 44 0 56Q-50 44-42-44Z', c) + p('M-42-44Q-26-38-12-37Q-26 20 0 56Q-50 44-42-44Z', d) + ink(sad ? 'M-28-2Q-18-14-8-6M28-2Q18-14 8-6M-16 32Q0 14 16 32' : 'M-28-6Q-18-20-8-6M28-6Q18-20 8-6M-20 14Q0 42 20 14', 7, INK), YEL),
+  horn: T(([c, d]) => p(rr(-50, 8, 14, 38, 6), d) + p('M-58-16H-22L46-46V40L-22 14H-58Q-68 14-68 0Q-68-16-58-16Z', c) + p('M-58 2H-22L46 20V40L-22 14H-58Q-68 14-68 0Z', d) + el(47, -3, 9, 45, '#fff') + g('spot', '66px 0px', ink('M72-24l20-10M76-2h24M72 20l20 10', 7, '#FFC83D')), RED), // a loudspeaker
+  mapOf: T(() => p('M-66-40L-22-52L22-40L66-52V40L22 52L-22 40L-66 52Z', '#FFF1D0') + p('M-22-52L22-40V52L-22 40Z', '#F2DDB0') + p('M-58-20Q-40-30-26-14Q-34 14-58 10ZM30-10Q46-30 60-20V14Q40 20 30-10Z', '#8ADB5C') + ink('M-44 26Q-10 0 14 16T46 20', 5, '#F0405A', 'stroke-dasharray="3 11"') + ink('M40 14l12 12M52 14l-12 12', 6, '#F0405A')),
+  ticket: T(([c, d], text = '') => p('M-62-32H62V-10A10 10 0 0 0 62 10V32H-62V10A10 10 0 0 0-62-10Z', c) + ink('M34-28V28', 4, d, 'stroke-dasharray="3 9"') + (text ? word(-14, 12, 34, text, '#fff') : starAt(-14, 0, 17, '#fff')), ORG),
+  bricks: T(([c, d], w = 4, h = 3) => Array.from({ length: h }, (_, r) => Array.from({ length: w }, (_, i) => p(rr(-w * 20 + i * 40 + (r % 2 ? 0 : 6), h * 10 - (r + 1) * 20, 36, 17, 3), (i + r) % 3 ? c : d)).join('')).join(''), ORG),
+  rain: T(([c, d], n = 4) => p(leafy([[-44, 6], [-52, -20], [-20, -44], [16, -40], [46, -18], [44, 6]], [12, 14, 16, 14, 12, 2]), c) + g('drip', '0px 20px', Array.from({ length: n }, (_, i) => drop(-36 + i * 72 / (n - 1 || 1), 30 + i % 2 * 18, .55)).join('')), GRY),
+  thermo: T(([c, d], h = 50) => p(rr(-15, -66, 30, 104, 15), '#fff') + el(0, 42, 25, 25, '#fff') + el(0, 42, 17, 17, c) + p(rr(-6, 36 - h, 12, h + 8, 6), c) + ink('M18-44h12M18-26h8M18-8h12M18 10h8', 4, d), RED),
+  iceberg: T(() => p('M-60 6L-30-44L-6-30L16-62L60 6Z', '#fff') + p('M-60 6L-30-44L-20 6Z', '#DCEBFB') + p('M-74 6H74L40 58L0 72L-44 54Z', '#A9DDF4') + p('M-74 6H-20L-30 58L-44 54Z', '#7CC4E8')),
+  cactus: T(([c, d]) => ink('M0 56V-46M0 20H-32V-10M0 6H32V-26', 24, c) + ink('M-6 52V-44', 5, d) + flower(4, -60, 11, '#FF6B95'), GREEN),
+  flame: T(([c, d]) => p('M4-64Q52-14 46 22Q42 58 0 58Q-42 58-46 20Q-44-10-20-26Q-18-6-6-4Q-14-36 4-64Z', c) + p('M6-14Q30 14 24 36Q18 58 0 58Q-20 58-24 34Q-24 18-10 8Q-4 20 0 20Q-2 0 6-14Z', d), [ORG[0], YEL[0]]),
+  chest: T(([c, d], open = 0) => (open ? p('M-58-14L-48-64H48L58-14Z', d) + el(0, -8, 48, 20, '#FFC83D') + dots([[-30, -20], [0, -26], [28, -18]], 13, 13, '#FFE27A') : p('M-58-6Q-56-52 0-52Q56-52 58-6Z', c) + p('M-58-6Q-56-52 0-52Q-30-44-34-6Z', d)) + slab(-58, -6, 116, 58, 6, c, d) + p(rr(-13, -14, 26, 30, 6), '#FFC83D') + el(0, 0, 4, 6, INK), BRN),
+  sword: T(([c, d]) => p('M-9 14V-62L0-80L9-62V14Z', '#EEF3FB') + p('M-9 14V-62L0-80V14Z', '#C9D6EA') + p(rr(-32, 12, 64, 13, 6), c) + ink('M0 28V52', 13, d) + el(0, 60, 9, 9, c), [YEL[0], BRN[0]]),
+  wand: T(([c]) => ink('M-34 44L18-14', 10, '#5A2A1C') + starAt(30, -28, 28, c) + sparkle(-10, -44, 11, '#fff') + sparkle(56, 12, 10, '#fff'), YEL),
+  ufo: T(([c, d]) => p('M-34-14Q-34-54 0-54Q34-54 34-14Z', '#D3F1FB') + el(0, 0, 76, 23, c) + p('M-76 0A76 23 0 0 0 0 23Q-34 16-38-18Q-76-12-76 0Z', d) + dots([[-44, 4], [-16, 10], [16, 10], [44, 4]], 6, 6, '#FFE27A'), GRY),
+  twister: T(([c, d]) => g('sway', '0px 60px', [[-54, 58, 15], [-28, 46, 13], [-4, 34, 11], [18, 24, 9], [38, 15, 8], [56, 8, 6]].map(([y, rx, ry], i) => el(i % 2 ? 6 : -4, y, rx, ry, i % 2 ? d : c)).join('')), GRY),
+  bigWave: T(([c, d]) => p('M-86 56C-80-20-40-66 20-62C66-58 78-20 58-4C56-26 34-30 22-14C10 10 40 44 86 56Z', c) + p('M-86 56C-80-20-40-66 20-62C-20-40-30 10-10 56Z', d) + ink('M-10-58Q40-76 66-34M66-34q8 14-4 26', 9, '#fff'), SKY),
+  spyglass: T(([c, d]) => ink('M-4 10L-30 60M-4 10L22 60M-4 10V60', 7, d) + turn(-28, 0, 0, slab(-50, -13, 50, 26, 5, d, c, 10) + slab(-4, -18, 62, 36, 6, c, d) + p(rr(54, -22, 12, 44, 4), '#FFC83D')), BLUE), // a telescope
+  sandglass: T(([c, d]) => p('M-30-48H30Q30-18 6 0Q30 18 30 48H-30Q-30 18-6 0Q-30-18-30-48Z', '#E4F4FB') + p('M-21-26H21Q16-12 0-2Q-16-12-21-26ZM-27 46Q-24 26 0 20Q24 26 27 46Z', '#F6C75A') + ink('M0 0V20', 3, '#F6C75A') + p(rr(-40, -60, 80, 14, 5), c) + p(rr(-40, 46, 80, 14, 5), d), WOOD),
+  compass: T(([c, d]) => el(0, 0, 50, 50, c) + el(0, 0, 39, 39, '#fff') + g('rock', '0px 0px', turn(30, 0, 0, p('M0-32L9 0H-9Z', '#F0405A') + p('M0 32L9 0H-9Z', d))) + el(0, 0, 5, 5, INK), [YEL[0], '#5A6BA0']),
+  anchor: T(([c]) => ring(0, -44, 11, c, 8) + ink('M0-32V46M-24-16H24M-42 14Q-38 48 0 48Q38 48 42 14', 11, c), ['#5A6BA0', NVY[0]]),
+  bridge: T(([c, d]) => ink('M-90-6Q-66-10-44-56Q0 6 44-56Q66-10 90-6', 5, d) + ink('M-24-28V2M0-22V2M24-28V2M-64-22V2M64-22V2', 3, d) + p(rr(-50, -62, 13, 122, 3), c) + p(rr(37, -62, 13, 122, 3), c) + p(rr(-96, 0, 192, 13, 3), d), RED),
+  mirror: T(([c, d]) => ink('M0 26V62', 13, d) + el(0, -16, 42, 46, c) + el(0, -16, 32, 36, '#D3F1FB') + ink('M-14-24L4-40M-12-6L16-32', 5, '#fff'), PINK),
+  brainOf: T(([c, d]) => p(leafy([[-46, 18], [-52, -10], [-32, -34], [0, -42], [32, -34], [52, -10], [46, 18], [16, 34], [-16, 34]], 13), c) + ink('M0-46V40M-16-34Q-30-22-18-10M-42-10Q-26-4-28 12M-14 8Q-6 18-16 28M16-34Q30-22 18-10M42-10Q26-4 28 12M14 8Q6 18 16 28', 5, d), PINK),
+  umbrella: T(([c, d]) => ink('M0-54V40Q0 58 16 58Q30 58 30 44', 7, d) + p('M-64 0Q-58-54 0-56Q58-54 64 0Q48-14 32 0Q16-14 0 0Q-16-14-32 0Q-48-14-64 0Z', c) + p('M-64 0Q-58-54 0-56Q-34-38-32 0Q-48-14-64 0Z', d), RED),
+  kite: T(([c, d]) => ink('M0 50Q-20 70 0 84T-6 116', 4, '#8E9BB8') + p('M0-62L42-8L0 50L-42-8Z', c) + p('M0-62V50L-42-8Z', d) + ink('M0-62V50M-42-8H42', 4, '#fff') + bow(-4, 86, .34, ...YEL), RED),
+  plug: T(([c, d]) => ink('M0 24Q0 60 40 60', 8, INK) + slab(-24, -20, 48, 46, 10, c, d) + ink('M-11-22V-42M11-22V-42', 8, '#8E9BB8'), YEL),
+  deal: T((_, a = 'light', b = 'brown', ca = BLUE, cb = RED) => bare('M-50 12L-8 0', a, 30) + bare('M50 12L8 0', b, 30) + ink('M-92 26L-58 14', 36, ca[0]) + ink('M92 26L58 14', 36, cb[0]) + palm(4, -2, a, 21) + ink('M12-16L-14 2M18-6L-6 14M20 6L4 20', 11, SKIN[b][0])), // two hands shaking
+  arch: T(([c, d]) => p('M-60 56V-6A60 60 0 0 1 60-6V56H32V-6A32 32 0 0 0-32-6V56Z', c) + p('M-60 56V-6A60 60 0 0 1-20-62L-14-36A32 32 0 0 0-32-6V56Z', d) + ink('M0-66V-38M-42-48L-24-30M42-48L24-30M-60-4H-32M60-4H32', 4, d), CRM),
+  crane: T(([c, d]) => ink('M-30 60V-56M-10 60V-56M-30 40L-10 20M-30 10L-10-10M-30-20L-10-40', 6, d) + ink('M-60-56H76M-20-76V-56M-20-76L70-56M-20-76L-54-56', 7, c) + ink('M56-54V-14', 4, INK) + p(rr(-66, -56, 24, 24, 3), d) + ink('M56-14q12 10 0 18q-10 2-10-6', 5, INK), YEL),
+  windmill: T(([c, d]) => p('M-28-14H28L38 60H-38Z', c) + p('M-28-14H-8L-14 60H-38Z', d) + p('M-32-12L0-48L32-12Z', '#F0405A') + p(rr(-9, 32, 20, 28, 9), '#8A5A30') + g('roll', '0px -18px', [0, 90, 180, 270].map(a => turn(a + 20, 0, -18, p('M-3-20H3V-84H20V-34H3Z', '#fff', 'stroke="#C9A06A" stroke-width="3"'))).join('')) + el(0, -18, 6, 6, d), CRM),
+  engine: T(([c, d]) => g('steam', '34px -60px', puff(38, -66, .4, '#fff') + puff(56, -84, .3, '#fff')) + slab(-70, -44, 50, 74, 6, c, d) + p(rr(-60, -34, 30, 28, 4), '#D3F1FB') + slab(-24, -16, 84, 46, 16, c, d) + p('M26-16V-46H50V-16Z', INK) + p(rr(-78, -54, 66, 13, 4), d) + p('M58 20L84 40H52Z', '#8E9BB8') + [-50, -10, 32].map(x => g('roll', `${ x }px 36px`, el(x, 36, 17, 17, INK) + el(x, 36, 8, 8, '#FFC83D'))).join('') + ink('M-50 36H32', 5, '#C9D6EA'), RED), // a steam train
+  windowOf: T((_, sky = '#BFE6F7') => p(rr(-54, -54, 108, 108, 8), '#fff') + p(rr(-44, -44, 88, 88, 4), sky)),
+  stone: T(([c, d]) => p(leafy([[-44, 34], [-50, -4], [-20, -38], [22, -36], [50, -2], [44, 34]], 7), c) + p('M-44 38Q-60 0-20-40Q-26 0-16 40Z', d), GRY),
+  cocoon: T(([c, d]) => ink('M0-66V-50', 5, BRN[1]) + p('M0-54C36-50 36 30 0 60C-36 30-36-50 0-54Z', c) + ink('M-24-22Q0-10 24-22M-27 0Q0 14 27 0M-22 24Q0 38 22 24', 6, d), [LIME[0], LIME[1]]),
+  egg: T(([c, d]) => p('M0-54C34-54 46 0 42 18C38 44 20 52 0 52C-20 52-38 44-42 18C-46 0-34-54 0-54Z', c) + p('M0-54C-34-54-46 0-42 18C-38 44-20 52 0 52Q-22 30-20 0Q-18-34 0-54Z', d), CRM),
+  germ: T(([c, d]) => zaps(0, 0, 38, d, 11, 9) + dots(poly(0, 0, 60, 11).map(q => q.map(Number)), 7, 7, d) + el(0, 0, 42, 42, c), LIME),
+  chainOf: T(([c], n = 3) => Array.from({ length: n }, (_, i) => p(rr(-n * 22 + i * 44 - 6, -17, 56, 34, 17), 'none', `stroke="${ i % 2 ? '#8E9BB8' : c }" stroke-width="10"`)).join(''), BLUE),
+});
+
+/* ---- Grounds, waters and skies as wide as the picture ---- */
+const lawn = (y, w = 560, c = '#8ADB5C', h = 50) => p(`M0 ${ y }Q${ w / 2 } ${ y - 26 } ${ w } ${ y }V${ y + h }H0Z`, c);
+const ground = (y, w = 560, c = '#C9D6EA') => p(rr(16, y, w - 32, 14, 7), c);
+const tide = (y, w = 560, h = 50, c = '#5CB8E4') => p(`M0 ${ y }Q${ w / 16 } ${ y - 16 } ${ w / 8 } ${ y }T${ w / 4 } ${ y }T${ w * 3 / 8 } ${ y }T${ w / 2 } ${ y }T${ w * 5 / 8 } ${ y }T${ w * .75 } ${ y }T${ w * 7 / 8 } ${ y }T${ w } ${ y }V${ y + h }H0Z`, c);
+const soil = (y, w = 560, h = 70) => p(`M0 ${ y }Q${ w / 2 } ${ y - 26 } ${ w } ${ y }V${ y + h }H0Z`, '#8A5A38') + dots([[w * .1, y + h * .5], [w * .26, y + h * .3], [w * .44, y + h * .6], [w * .64, y + h * .4], [w * .82, y + h * .6], [w * .92, y + h * .3]], 8, 6, '#6B4226');
+const road = (y, w = 560) => p(`M0 ${ y }H${ w }V${ y + 44 }H0Z`, '#8E9BB8') + ink(`M12 ${ y + 22 }H${ w }`, 6, '#fff', 'stroke-dasharray="34 24"');
+const night = (w = 560, h = 260) => [[.12, .2, 11], [.3, .08, 8], [.52, .16, 9], [.72, .06, 8], [.9, .22, 11], [.8, .5, 7], [.06, .56, 7]].map(([x, y, r], i) => starAt(+(w * x).toFixed(0), +(h * y).toFixed(0), r, i % 3 ? '#fff' : '#FFE27A')).join('');
+const bolt = (x, y, s, c = '#FFC83D') => at(x, y, s, p('M10-60L-34 10H-6L-18 64L36-14H6L26-60Z', c));
+const flake = (x, y, r, c = '#fff', w = 6) => ink([0, 60, 120].map(a => { const [q, z] = poly(0, 0, r, 1, a)[0]; return `M${ x - q } ${ y - z }L${ x + +q } ${ y + +z }`; }).join(''), w, c);
+/** Heads of a crowd seen from behind, over the whole width. */
+const crowd = (y, w, n, k = 34) => Array.from({ length: n }, (_, i) => el((i + .5) * w / n, y + (i % 2) * 14, k, k, ['#2F2838', '#7A3E2A', '#E0742E', '#5A2A1C', '#FFC83D'][i % 5]) + p(rr((i + .5) * w / n - k * 1.2, y + (i % 2) * 14 + k * .8, k * 2.4, 60, k * .7), [RED, BLUE, GREEN, PUR, ORG][i % 5][0])).join('');
+/** How the legs go: `stride: GO.run`. */
+const GO = { run: [[-70, -120, -96, -34, 60], [80, -110, 66, -34, -10]], step: [[-30, -70, -46, -24, 14], [40, -80, 40, -24, -6]], wide: [[-50, -80, -70, -24, 0], [50, -80, 70, -24, 0]], kick: [[-20, -70, -24, -24, 0], [70, -140, 130, -150, -40]], leap: [[-80, -110, -60, -20, 10], [80, -110, 60, -20, -10]], climb: [[-50, -90, -40, -24, 0], [60, -160, 56, -100, 0]] };
+
 /* ---- Colours of a card: soft one behind the picture, strong one for the word ---- */
 const TINT = { sky: '#DCEFFB', mint: '#DDF1E4', peach: '#FFE8D6', lemon: '#FFF1CC', rose: '#FFE4EC', lilac: '#E8E2FA', sand: '#F6EBD8', ice: '#DDF3F4', night: '#D5DAF5', leaf: '#E6F3D4' };
 const WORD = { red: '#C22240', blue: '#1F5FB4', green: '#1F7A2E', orange: '#B04E00', purple: '#6A34AC', teal: '#0B6A66', pink: '#C2356A', brown: '#7A4A18', navy: '#2C3A7A', gold: '#7F5600' };
@@ -235,6 +327,7 @@ Art.topic = (topicId, prefix = topicId) => {
 };
 
 Object.assign(Art.draw, { RED, BLUE, SKY, GREEN, LIME, YEL, ORG, PUR, LILAC, TEAL, PINK, BRN, WOOD, GRY, WHT, BLK, NVY, CRM, MINT, NAM, MAI, BI, SU, TOM, ANA, KEN, ZOE, DAD, MUM, ONG, BA, MAN, LADY, BOSS, SH,
-  stand, cheer, akimbo, fluff, person, faceOf: face, guest, word, says, thinks, disc, tick, nope, asks, wow, arrow, zaps, zed, tune, puff, speed, ...things, things });
+  stand, cheer, akimbo, fluff, person, faceOf: face, guest, word, says, thinks, disc, tick, nope, asks, wow, arrow, zaps, zed, tune, puff, speed, ...things, things,
+  ring, lawn, ground, tide, soil, road, night, bolt, flake, crowd, GO });
 if (typeof module !== 'undefined') module.exports = Art;
 })();

@@ -47,7 +47,7 @@
   const TOPIC_FILES = [
     'pre_a1_montessori_sensory', 'pre_a1_practical_life', 'food_drinks', 'clothes', 'home', 'toys_play',
     'vehicles', 'nature_weather', 'actions_daily', 'a1_sports_music', 'a1_nature_botany', 'a1_crafts_diy',
-    'sea_bugs', 'places'
+    'sea_bugs', 'places', 'actions_play'
   ];
   window.StorybookData = { CARD_CHARACTERS, WHO, TOPIC_FILES, characterFor };
 
