@@ -42,6 +42,28 @@
 .sb-mo, .sb-ez, .sb-shades, .sb-tg, .sb-on { display: none; }
 .sb-ch.is-talking .sb-mo { display: block; }
 .sb-ch.is-talking .sb-ms { display: none; }
+.sb-guest .sb-mo, .sb-guest .sb-on { display: none !important; } /* extras in a picture keep quiet */
+.sb-guest .sb-ms { display: block !important; }
+/* While the pictures of a topic are being downloaded; the dots appear only when it takes long */
+#view-flashcard.is-waiting-art :is(#subview-learn, #subview-montessori, #subview-quiz), .srs-card-shell.is-waiting-art > * { visibility: hidden; }
+#view-flashcard.is-waiting-art, .srs-card-shell.is-waiting-art { position: relative; }
+#view-flashcard.is-waiting-art::after, .srs-card-shell.is-waiting-art::after {
+  content: '';
+  position: absolute;
+  inset: 45% auto auto 50%;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: #FFC83D;
+  box-shadow: -28px 0 0 #F2784B, 28px 0 0 #35B58F;
+  opacity: 0;
+  animation: sbWait 0.9s ease-in-out 0.35s infinite alternate;
+}
+@keyframes sbWait {
+  from { opacity: 1; translate: 0 6px; }
+  to { opacity: 1; translate: 0 -10px; }
+}
 .sb-ch.is-joyful .sb-ez { display: block; }
 .sb-ch.is-joyful .sb-ey { display: none; }
 

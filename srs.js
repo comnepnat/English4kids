@@ -617,14 +617,30 @@
     window.CardLife?.expect(secret ? null : card, box.querySelector('.card-illustration-box'));
   }
 
+  /** Pictures are downloaded per topic: waits for the one of this card and asks for the next ones in advance. */
   function renderSrsStudyCard() {
     const item = srsSession.currentItem;
     if (!item) return;
-    const card = window.getVocabCardById(item.cardId);
+    const cardOf = one => window.getVocabCardById(one.cardId);
+    const card = cardOf(item);
     if (!card) {
       nextSrsCard();
       return;
     }
+    const shell = document.querySelector('#srs-study .srs-card-shell');
+    const wait = window.StoryLook?.fetchArt?.([card]);
+    shell?.classList.toggle('is-waiting-art', !!wait);
+    if (wait) {
+      wait.then(() => {
+        if (srsSession.currentItem !== item) return;
+        shell?.classList.remove('is-waiting-art');
+        drawSrsStudyCard(item, card);
+      });
+    } else drawSrsStudyCard(item, card);
+    window.StoryLook?.fetchArt?.(srsSession.queue.slice(0, 5).map(cardOf).filter(Boolean));
+  }
+
+  function drawSrsStudyCard(item, card) {
 
     const rec = getCardRecord(card.id);
     updateSessionCountersUI();
