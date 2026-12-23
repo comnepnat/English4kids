@@ -762,7 +762,7 @@ test('Storybook: every animal, fruit, vegetable and people card has a character 
       assert(!animal.act.steps || animal.act.ms > 0, `${ id } moves without a duration`);
       assert(animal.quirk && Object.keys(animal.quirk).length, `${ id } needs a habit`);
     } else assert(WHO[id] && WHO[id].lines.length >= 3, `${ id } needs a personality`);
-    assert(css.includes(`.sb-deck[data-ch="${ id }"]`), `${ id } has no card colours`);
+    assert(css.includes(`\n[data-ch="${ id }"] { --sb-tint: `), `${ id } has no card colours`);
     assert(/^<svg [^>]*viewBox="/.test(svg), `${ id } is not an svg`);
     assert(!/undefined|NaN/.test(svg), `${ id } has a broken shape`);
     ['sb-mo', 'sb-ey', 'sb-ez', 'sb-pu'].forEach(part => assert(svg.includes(part), `${ id } has no ${ part }`));
@@ -774,6 +774,35 @@ test('Storybook: every animal, fruit, vegetable and people card has a character 
   (read('storybook.js').match(/assets\/art\/storybook\/[a-z]+\.webp/g) || []).concat(css.match(/assets\/art\/storybook\/[a-z]+\.webp/g) || [])
     .forEach(file => assert(exists(file), `${ file } is missing`));
   assert(css.includes('prefers-reduced-motion'), 'storybook.css must respect reduced motion');
+});
+
+test('Listening quiz: a round of drawn cards never brings in a card without a drawing', () => {
+  const out = vm.runInContext(`
+    (function () {
+      const drawn = TOPICS_DATA.filter(t => ['animals', 'fruits_veggies', 'family_people'].includes(t.id));
+      const names = new Map(drawn.flatMap(t => t.cards.map(c => [c.id, c.id])));
+      const before = window.StoryLook;
+      window.StoryLook = { characterFor: c => names.get(c.id) || '', cardArt: () => '', sync() {} };
+      const grid = document.getElementById('quiz-options-grid');
+      const problems = [];
+      // These eight shared only three pictures before they were drawn, which is too few for four answers
+      const alike = ['Lettuce', 'Cabbage', 'Spinach', 'Celery', 'Lime', 'Melon', 'Durian', 'Mango'];
+      const rounds = drawn.map(t => [t, t.cards]);
+      rounds.push([drawn[1], drawn[1].cards.filter(c => alike.includes(c.en))]);
+      rounds.forEach(([topic, cards]) => {
+        state.currentTopicId = topic.id;
+        for (let i = 0; i < 25; i++) {
+          grid.children.length = 0;
+          startTopicQuiz(cards);
+          const ids = grid.children.map(b => b.dataset.cardId);
+          if (new Set(ids).size !== 4 || !ids.includes(state.quiz.currentAnswer.id) || !ids.every(id => names.has(id))) problems.push(topic.id + ': ' + ids.join());
+        }
+      });
+      window.StoryLook = before;
+      return alike.length === rounds[3][1].length ? problems : ['wrong test words'];
+    })();
+  `, appSandbox);
+  assert.strictEqual(out.length, 0, `Mixed or broken rounds: ${ out.slice(0, 3).join(' | ') }`);
 });
 
 test('Phonics: 9 blend families (+all), 53 blend words, and 50 unique Sight Words', () => {

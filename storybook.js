@@ -4,8 +4,8 @@
  * - WHO gives every character a personality: a role, things to say and how fast it talks.
  * - act() plays a character's signature move; idle quirks run while nobody is talking.
  * - StoryActor lets a character lip-sync through the shared loop in mascot-actor.js.
- * - StoryLook.sync() switches the storybook look on for the home page and for cards that have
- *   storybook art, and off everywhere else, so the remaining screens keep their own style.
+ * - StoryLook.sync() switches the storybook look on for the home page, the review page and cards that
+ *   have storybook art, and off everywhere else, so the remaining screens keep their own style.
  *
  * Drawings come from storybook-art.js, and from storybook-animals.js, -fruits.js and -people.js, whose
  * characters bring their own moves and habits. Movement is switched off by "prefers-reduced-motion".
@@ -125,7 +125,7 @@
     lulu(el) { // two hops and a somersault
       lively(el, 1700);
       hop(el, 24, 2);
-      move(el, frames(['none'], ['translateY(-30%) rotate(180deg)', 0.5], ['rotate(360deg)']), 760, { delay: 1440 });
+      move(el, frames(['none'], ['translateY(-104%) rotate(180deg)', 0.5], ['rotate(360deg)']), 760, { delay: 1440 });
     },
     ele(el) {
       lively(el, 1700);
@@ -546,13 +546,22 @@
   /* ------------------------------------------------------------------
      Which screens wear the storybook look
      ------------------------------------------------------------------ */
-  /** The three Montessori pictures appear together, so they are all storybook art or none is. */
-  const isMixedTriad = () => typeof state !== 'undefined' && state.activeMode === 'montessori' &&
-    !!state.montessori && !(state.montessori.triad || []).every(characterFor);
+  /** Cards whose pictures appear together: the three of a Montessori lesson, one round of the listening quiz. */
+  function cardsShownTogether() {
+    if (typeof state === 'undefined' || !$('view-flashcard')?.classList.contains('active')) return null;
+    if (state.activeMode === 'montessori') return state.montessori?.triad || [];
+    return state.activeMode === 'quiz' ? state.quiz.pool : null;
+  }
+
+  /** Such a group is all storybook art or none of it is. */
+  function isMixedGroup() {
+    const cards = cardsShownTogether();
+    return !!cards && !cards.every(characterFor);
+  }
 
   function currentCardHasArt() {
-    if (typeof state === 'undefined' || typeof getCurrentTopic !== 'function' || state.activeMode === 'quiz') return false;
-    if (state.activeMode === 'montessori') return !isMixedTriad();
+    if (typeof state === 'undefined' || typeof getCurrentTopic !== 'function') return false;
+    if (cardsShownTogether()) return !isMixedGroup();
     const topic = getCurrentTopic();
     return !!characterFor(topic && topic.cards[state.currentCardIndex]);
   }
@@ -561,9 +570,12 @@
     const onHome = !!$('view-home')?.classList.contains('active');
     const deck = $('view-flashcard');
     const onCard = !!deck?.classList.contains('active') && currentCardHasArt();
-    document.body.classList.toggle('sb-look', onHome || onCard);
+    const review = $('view-srs'); // always in this look; cards without storybook art keep their old picture
+    const onReview = !!review?.classList.contains('active');
+    document.body.classList.toggle('sb-look', onHome || onCard || onReview);
     document.body.classList.toggle('sb-home', onHome);
     deck?.classList.toggle('sb-deck', onCard);
+    review?.classList.toggle('sb-deck', onReview);
     if (onCard) deck.dataset.ch = state.activeMode === 'learn' ? characterFor(getCurrentTopic().cards[state.currentCardIndex]) : '';
     if (!onHome) hideBubble();
   }
@@ -573,14 +585,16 @@
     sync,
     mountActor,
     act,
+    figure,
+    face: id => `<span class="sb-face">${ Art.face(id) }</span>`,
     /** Picture for a card with storybook art, or '' so the caller falls back to its own. */
     cardArt(card, { still = false } = {}) {
-      const id = isMixedTriad() ? '' : characterFor(card);
+      const id = isMixedGroup() ? '' : characterFor(card);
       return id ? figure(id, { still }) : '';
     },
     cardFace(card) {
       const id = characterFor(card);
-      return id ? `<span class="sb-face">${ Art.face(id) }</span>` : '';
+      return id ? window.StoryLook.face(id) : '';
     }
   };
 

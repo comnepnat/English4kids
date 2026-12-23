@@ -19926,7 +19926,7 @@ img.mfx {
   background: linear-gradient(180deg, #BAE6FD 0%, #38BDF8 55%, #0E7490 100%);
 }
 
-#view-flashcard .card-stage .card-illustration-box,
+:is(#view-flashcard, #view-srs) .card-stage .card-illustration-box,
 .is-leaving .card-stage .card-illustration-box {
   width: auto;
   height: 100%;
