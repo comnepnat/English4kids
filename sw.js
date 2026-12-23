@@ -21,7 +21,8 @@ const TOPIC_ART = [
   'a2_jobs_city', 'a2_math_geometry', 'a2_geography_continents', 'b1_science_tech', 'b1_environment',
   'b1_lifestyle_travel', 'b1_communication', 'b1_media_arts', 'b1_health_medicine', 'b1_work_finance',
   'b1_history_culture', 'b1_ecology_biology', 'b1_inventors_engineering', 'b2_critical_thinking',
-  'b2_society_community'
+  'b2_society_community', 'b2_future_innovation', 'b2_academic_debate', 'b2_psychology_mind',
+  'b2_economics_law'
 ].map(topic => `storybook/${ topic }.js`);
 
 const SHELL_FILES = [
