@@ -44,7 +44,7 @@ const head = (x, y, s, skin, [style, c, d], o = {}) => {
   const [a, b] = SKIN[skin], [shut, mx, my, mw, mh] = SMILE[o.mouth || 'smile'], [lx, ly] = o.look || [2, 0], k = o.eye || 1.42;
   return g('head', `${ x }px ${ y + 72 * s }px`, at(x, y, s, o.behind || '', style === 'bun2' ? HAIR.bun2(c, d)[0] : '',
     el(-72, 8, 13, 17, b) + el(72, 8, 13, 17, a) + el(73, 9, 6, 9, b), sym(0, -78, [[50, -78, 72, -44, 72, -4], [72, 44, 42, 78, 0, 78]], a, b, .78), o.skin || '',
-    eyes([-25, -2], [31, -3], '#fff', k, lx, ly, o.lid ? { lid: o.lid, c: b, ez: INK } : { ez: INK }), o.brow === 'none' ? '' : ink(BROW[o.brow || 'up'], o.browW || 6, o.browC || d),
+    eyes([-25, -2], [31, -3], '#fff', k, lx, ly, o.lid ? { lid: o.lid, c: b, ez: INK } : { ez: INK, shut: o.shut }), o.brow === 'none' ? '' : ink(BROW[o.brow || 'up'], o.browW || 6, o.browC || d),
     el(-46, 26, 13, 9, o.blush || '#FF9D8C') + el(53, 24, 13, 9, o.blush || '#FF9D8C'), ink('M6 10q9 9-1 13', 4.6, b), o.beard || '',
     o.say || `<g class="sb-ms">${ o.teeth ? p(`M${ mx - mw } ${ my }Q${ mx } ${ my + 7 } ${ mx + mw } ${ my }Q${ mx + mw * .7 } ${ my + mh * .7 } ${ mx } ${ my + mh * .7 }Q${ mx - mw * .7 } ${ my + mh * .7 } ${ mx - mw } ${ my }Z`, '#fff', `stroke="${ INK }" stroke-width="4" stroke-linejoin="round"`) : ink(shut, 4.6, INK) }</g>` + openMouth(mx, my, mw, mh),
     o.over || '', HAIR[style](c, d)[1], o.hat || ''));

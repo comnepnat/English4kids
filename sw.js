@@ -16,7 +16,7 @@ let mediaPutCount = 0;
 // Artwork of one topic each, see TOPIC_FILES in storybook.js
 const TOPIC_ART = [
   'pre_a1_montessori_sensory', 'pre_a1_practical_life', 'food_drinks', 'clothes', 'home', 'toys_play',
-  'vehicles', 'nature_weather', 'actions_daily'
+  'vehicles', 'nature_weather', 'actions_daily', 'a1_sports_music'
 ].map(topic => `storybook/${ topic }.js`);
 
 const SHELL_FILES = [

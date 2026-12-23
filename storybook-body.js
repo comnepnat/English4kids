@@ -18,7 +18,7 @@ const ring = (x, y, rx, ry = rx, r = 0) => g('spot', `${ x }px ${ y }px`, `<g fi
 // Face of a thing that is not a person; 0,0 is between the eyes, `ink` is for faces on dark colours
 const mug = (x, y, k, o = {}) => {
   const [shut, mx, my, mw, mh] = SMILE[o.mouth || 'smile'], [lx, ly] = o.look || [2, 1];
-  return at(x, y, k, eyes([-27, 0], [31, 0], o.white || '#fff', o.eye || 1.42, lx, ly, o.lid ? { lid: o.lid, c: o.c, ez: o.ink || INK } : { ez: o.ink || INK }), o.brow && o.brow !== 'none' ? ink(BROW[o.brow], o.browW || 6.5, o.browC || o.ink || INK) : '',
+  return at(x, y, k, eyes([-27, 0], [31, 0], o.white || '#fff', o.eye || 1.42, lx, ly, o.lid ? { lid: o.lid, c: o.c, ez: o.ink || INK } : { ez: o.ink || INK, shut: o.shut }), o.brow && o.brow !== 'none' ? ink(BROW[o.brow], o.browW || 6.5, o.browC || o.ink || INK) : '',
     el(-50, 28, 13, 9, o.blush || '#FF9D8C') + el(56, 27, 13, 9, o.blush || '#FF9D8C'), o.say || `<g class="sb-ms">${ ink(shut, 5, o.ink || INK) }</g>` + openMouth(mx, my, mw, mh), o.over || '');
 };
 const limb = (d, c = INK, w = 14) => ink(d, w, c);
