@@ -720,21 +720,29 @@ test('PWA Back: prioritizes parent gate, blocks back on eye-break lock', () => {
   assert(pwaSrc.includes('showSwUpdateToast'), 'pwa.js must expose SW update toast logic');
 });
 
-test('Storybook: first ten animal cards have a character and the artwork is complete', () => {
-  const Art = require('../storybook-art.js');
-  const box = { window: { StorybookArt: null } };
+test('Storybook: all 50 animal cards have a character and the artwork is complete', () => {
+  const Art = require('../storybook-animals.js'); // adds its animals to storybook-art.js
+  const box = { window: { StorybookArt: Art } };
   vm.createContext(box);
   vm.runInContext(read('storybook.js'), box);
   const { CARD_CHARACTERS, WHO, characterFor } = box.window.StorybookData;
-  const lesson = vm.runInContext(`TOPICS_DATA.find(t => t.id === 'animals').cards.slice(0, 11).map(c => ({ id: c.id, en: c.en }))`, appSandbox);
-  lesson.slice(0, 10).forEach(card => assert(characterFor(card), `Card ${ card.en } has no character`));
-  assert.strictEqual(characterFor(lesson[10]), '', 'Card 11 must keep its own picture');
-  assert.strictEqual(Object.keys(CARD_CHARACTERS).length, 10);
+  const deck = vm.runInContext(`TOPICS_DATA.find(t => t.id === 'animals').cards.map(c => ({ id: c.id, en: c.en }))`, appSandbox);
+  deck.forEach(card => assert(characterFor(card), `Card ${ card.en } has no character`));
+  assert.strictEqual(new Set(deck.map(characterFor)).size, deck.length, 'Two animal cards share one character');
+  assert.strictEqual(Object.keys(CARD_CHARACTERS).length, deck.length, 'A character points to a card that does not exist');
+  const others = vm.runInContext(`TOPICS_DATA.filter(t => t.id !== 'animals').flatMap(t => t.cards.map(c => ({ id: c.id })))`, appSandbox);
+  assert(others.length > 1000 && others.every(card => !characterFor(card)), 'Other topics keep their own pictures');
 
   const css = read('storybook.css');
   Art.ids.forEach(id => {
     const svg = Art.figure(id);
-    assert(WHO[id] && WHO[id].lines.length >= 3, `${ id } needs a personality`);
+    const animal = Art.animals[id];
+    if (animal) {
+      assert(animal.act && (animal.act.steps || animal.act.hop), `${ id } needs a signature move`);
+      assert(!animal.act.steps || animal.act.ms > 0, `${ id } moves without a duration`);
+      assert(animal.quirk && Object.keys(animal.quirk).length, `${ id } needs a habit`);
+    } else assert(WHO[id] && WHO[id].lines.length >= 3, `${ id } needs a personality`);
+    assert(css.includes(`.sb-deck[data-ch="${ id }"]`), `${ id } has no card colours`);
     assert(/^<svg [^>]*viewBox="/.test(svg), `${ id } is not an svg`);
     assert(!/undefined|NaN/.test(svg), `${ id } has a broken shape`);
     ['sb-mo', 'sb-ey', 'sb-ez', 'sb-pu'].forEach(part => assert(svg.includes(part), `${ id } has no ${ part }`));

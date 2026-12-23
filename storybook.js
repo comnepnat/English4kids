@@ -1,5 +1,5 @@
 /**
- * English4Kids - Storybook look: home scene, lively characters and the first ten animal cards
+ * English4Kids - Storybook look: home scene, lively characters and the animal cards
  *
  * - WHO gives every character a personality: a role, things to say and how fast it talks.
  * - act() plays a character's signature move; idle quirks run while nobody is talking.
@@ -7,16 +7,21 @@
  * - StoryLook.sync() switches the storybook look on for the home page and for cards that have
  *   storybook art, and off everywhere else, so the remaining screens keep their own style.
  *
- * Drawings come from storybook-art.js. Movement is switched off by "prefers-reduced-motion".
+ * Drawings come from storybook-art.js and storybook-animals.js; the animals in the second file bring
+ * their own moves and habits (ANIMALS). Movement is switched off by "prefers-reduced-motion".
  */
 (function () {
   'use strict';
 
-  // Vocabulary cards that already have storybook art (first lesson of "Animals & Pets")
+  const Art = window.StorybookArt;
+
+  // Vocabulary cards that have storybook art: the topic "Animals & Pets"
   const CARD_CHARACTERS = {
     anim_01_lion: 'leo', anim_02_elephant: 'ele', anim_03_monkey: 'monkey', anim_04_rabbit: 'lulu', anim_05_dog: 'dog',
-    anim_06_cat: 'cat', anim_07_duck: 'duck', anim_08_tiger: 'tiger', anim_09_bear: 'bear', anim_10_frog: 'frog'
+    anim_06_cat: 'cat', anim_07_duck: 'duck', anim_08_tiger: 'tiger', anim_09_bear: 'bear', anim_10_frog: 'frog',
+    anim_22_fox: 'toby', anim_24_panda: 'mimi'
   };
+  Object.entries((Art && Art.animals) || {}).forEach(([id, animal]) => { CARD_CHARACTERS[animal.card] = id; });
 
   const WHO = {
     leo: { name: 'Leo', role: 'đội trưởng thích làm màu', rate: 0.95, pitch: 0.95, lines: ["Ta-da! I'm number one!", 'Follow me, team!', 'Look at my cool cape!'] },
@@ -36,7 +41,6 @@
   const characterFor = card => (card && CARD_CHARACTERS[card.id]) || '';
   window.StorybookData = { CARD_CHARACTERS, WHO, characterFor };
 
-  const Art = window.StorybookArt;
   if (!Art || typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
 
   const $ = id => document.getElementById(id);
@@ -160,7 +164,21 @@
       hop(el, 18, 1, 1000);
     }
   };
-  const act = el => { if (el && MOVES[el.dataset.ch]) MOVES[el.dataset.ch](el); };
+  /** Plays an `act` or `quirk` written as data in storybook-animals.js. */
+  function perform(el, { lively: busy, smile, look, hop: jump, steps, ms, times, delay, from = FEET }) {
+    if (busy) lively(el, busy);
+    if (smile) smileEyes(el, smile);
+    if (look) gaze(el, ...look);
+    if (jump) hop(el, ...jump);
+    if (steps) move(el, steps.map(transform => ({ transform, transformOrigin: from })), ms, { times, delay });
+  }
+
+  function act(el) {
+    if (!el) return;
+    const id = el.dataset.ch;
+    if (MOVES[id]) MOVES[id](el);
+    else if (Art.animals[id]) perform(el, Art.animals[id].act);
+  }
 
   /* Small habits while nobody is talking */
   const QUIRKS = {
@@ -177,6 +195,12 @@
     bear: el => { gaze(el, 6, -5); lively(el, 1500); },
     frog: el => lively(el, 1100)
   };
+
+  function fidget(el) {
+    const id = el.dataset.ch;
+    if (QUIRKS[id]) QUIRKS[id](el);
+    else if (Art.animals[id]) perform(el, Art.animals[id].quirk);
+  }
 
   /* ------------------------------------------------------------------
      A character that talks, driven by the shared loop in mascot-actor.js
@@ -257,7 +281,11 @@
 
   /** Markup of one character. `still` leaves out every idle movement (thumbnails). */
   function figure(id, { still = false } = {}) {
-    return `<span class="sb-ch${ still ? ' is-still' : '' }" data-ch="${ id }">${ Art.figure(id) }</span>`;
+    const svg = Art.figure(id);
+    const [, width, height] = /viewBox="0 0 (\d+) (\d+)"/.exec(svg);
+    // --sb-ratio keeps wide animals inside the card, --sb-size draws small ones a little smaller
+    const style = `--sb-ratio:${ (width / height).toFixed(2) };--sb-size:${ (Art.animals[id] || {}).size || 1 }`;
+    return `<span class="sb-ch${ still ? ' is-still' : '' }" data-ch="${ id }" style="${ style }">${ svg }</span>`;
   }
 
   function mountActor(root, id, mood) {
@@ -305,7 +333,7 @@
     const next = others[Math.floor(Math.random() * others.length)];
     if (!next) return;
     lastQuirk = next.dataset.ch;
-    QUIRKS[lastQuirk](next);
+    fidget(next);
   }, 2700);
 
   /* ------------------------------------------------------------------

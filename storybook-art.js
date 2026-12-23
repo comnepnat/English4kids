@@ -5,7 +5,7 @@
  * Every moving part is its own <g class="sb-..."> with a pivot, animated in storybook.css:
  *   sb-ms / sb-mo  closed smile / open mouth     sb-ey / sb-ez  open eyes / happy closed eyes
  *   sb-pu          pupils (follow the finger)    sb-head, sb-tail, sb-wing, ...  limbs
- * How the characters behave lives in storybook.js.
+ * How the characters behave lives in storybook.js. More animals are added by storybook-animals.js.
  */
 (function () {
 'use strict';
@@ -295,14 +295,23 @@ const FACES = {
 };
 const CHARACTERS = { leo, mimi, toby, lulu, ele, monkey, dog, cat, duck, tiger, bear, frog };
 const cache = {};
+const animals = {};
 
 const StorybookArt = {
-  ids: Object.keys(CHARACTERS),
+  get ids() { return Object.keys(CHARACTERS); },
   icons: Object.keys(ICONS),
   /** Whole character, ready to animate. */
   figure: id => cache[id] || (cache[id] = CHARACTERS[id]().replace('<svg ', '<svg aria-hidden="true" focusable="false" ')),
   /** Just the face, for round buttons and badges. */
   face: id => StorybookArt.figure(id).replace(/viewBox="[^"]*"/, `viewBox="${ FACES[id][0] } ${ FACES[id][1] } ${ FACES[id][2] } ${ FACES[id][2] }"`),
+  /** Extra animals, see ANIMALS in storybook-animals.js. */
+  animals,
+  add(id, animal) {
+    CHARACTERS[id] = animal.draw;
+    FACES[id] = animal.face;
+    animals[id] = animal;
+  },
+  draw: { K, p, ink, el, g, leafy, round, eyes, openMouth, mouth, nt },
   icon: name => `<svg class="sb-icon" viewBox="0 0 100 100" aria-hidden="true" focusable="false">${ ICONS[name] || '' }</svg>`
 };
 
