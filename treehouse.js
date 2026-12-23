@@ -10,7 +10,7 @@
  *     8 Mascot Accessories (worn directly on Leo / Mimi / Toby / Lulu)
  *     10 Treehouse Decorations (placed on the meadow & treehouse stage)
  *     6 Animated Companion Pets (flutter/hop on stage and speak when tapped)
- * - Interactive stage (#treehouse-stage) using painted_home_meadow.webp
+ * - Interactive stage (#treehouse-stage) on the storybook meadow, with the friend the child picked
  * - Per-child profile persistence via state.treehouse (synced with backup.js)
  */
 (function () {
@@ -19,11 +19,19 @@
   const $ = id => document.getElementById(id);
 
   const MASCOTS = [
-    { id: 'leo',  name: 'Sư Tử Leo',    icon: '🦁', img: 'assets/art/painted_leo.webp',  en: 'Leo' },
-    { id: 'mimi', name: 'Gấu Trúc Mimi', icon: '🐼', img: 'assets/art/painted_mimi.webp', en: 'Mimi' },
-    { id: 'toby', name: 'Cáo Toby',     icon: '🦊', img: 'assets/art/painted_toby.webp', en: 'Toby' },
-    { id: 'lulu', name: 'Thỏ Lulu',     icon: '🐰', img: 'assets/art/painted_lulu.webp', en: 'Lulu' }
+    { id: 'leo',  name: 'Sư Tử Leo',    icon: '🦁', en: 'Leo' },
+    { id: 'mimi', name: 'Gấu Trúc Mimi', icon: '🐼', en: 'Mimi' },
+    { id: 'toby', name: 'Cáo Toby',     icon: '🦊', en: 'Toby' },
+    { id: 'lulu', name: 'Thỏ Lulu',     icon: '🐰', en: 'Lulu' }
   ];
+
+  /** Where each friend wears things: x and y as a share of the drawing. */
+  const WEARS_AT = {
+    leo:  { 'head': [0.5, 0.1], 'head-side': [0.25, 0.14], 'head-wide': [0.5, 0.12], 'eyes': [0.545, 0.27], 'neck': [0.49, 0.5], 'back': [0.49, 0.36] },
+    mimi: { 'head': [0.48, 0.13], 'head-side': [0.25, 0.15], 'head-wide': [0.48, 0.13], 'eyes': [0.49, 0.3], 'neck': [0.48, 0.47], 'back': [0.48, 0.36] },
+    toby: { 'head': [0.54, 0.13], 'head-side': [0.69, 0.13], 'head-wide': [0.54, 0.13], 'eyes': [0.46, 0.29], 'neck': [0.5, 0.47], 'back': [0.48, 0.38] },
+    lulu: { 'head': [0.5, 0.33], 'head-side': [0.7, 0.35], 'head-wide': [0.5, 0.33], 'eyes': [0.51, 0.425], 'neck': [0.51, 0.6], 'back': [0.51, 0.52] }
+  };
 
   const TREEHOUSE_ITEMS = [
     // --- 8 Mascot Accessories (worn on active mascot) ---
@@ -94,7 +102,7 @@
       nameEn: 'Superhero Cape',
       icon: '🦸',
       cost: 35,
-      slot: 'badge',
+      slot: 'back',
       phrase: 'Super learner to the rescue! You are amazing!'
     },
     {
@@ -116,7 +124,7 @@
       nameEn: 'Sunflower Garden',
       icon: '🌻',
       cost: 15,
-      x: 11, y: 78, size: 'md',
+      x: 8, y: 84, size: 'md',
       phrase: 'Look at the bright yellow sunflowers!'
     },
     {
@@ -126,7 +134,7 @@
       nameEn: 'Colorful Balloons',
       icon: '🎈',
       cost: 15,
-      x: 84, y: 20, size: 'md', anim: 'float',
+      x: 91, y: 24, size: 'md', anim: 'float',
       phrase: 'Balloons floating in the sky! Party time!'
     },
     {
@@ -136,7 +144,7 @@
       nameEn: 'Wooden Swing',
       icon: '🪢',
       cost: 20,
-      x: 22, y: 44, size: 'md', anim: 'sway',
+      x: 37, y: 40, size: 'md', anim: 'sway',
       phrase: 'Whee! Swinging high on the wooden swing!'
     },
     {
@@ -146,7 +154,7 @@
       nameEn: 'Star Lantern',
       icon: '🏮',
       cost: 25,
-      x: 74, y: 34, size: 'md', anim: 'sway',
+      x: 49, y: 31, size: 'md', anim: 'sway',
       phrase: 'The star lantern glows so brightly!'
     },
     {
@@ -156,7 +164,7 @@
       nameEn: 'Wooden ABC Board',
       icon: '🔤',
       cost: 25,
-      x: 14, y: 60, size: 'md',
+      x: 8, y: 62, size: 'md',
       phrase: 'A, B, C! Let us practice new English words!'
     },
     {
@@ -166,7 +174,7 @@
       nameEn: 'Sparkling Rainbow',
       icon: '🌈',
       cost: 30,
-      x: 50, y: 14, size: 'lg', anim: 'float',
+      x: 76, y: 13, size: 'lg', anim: 'float',
       phrase: 'What a beautiful rainbow above our treehouse!'
     },
     {
@@ -176,7 +184,7 @@
       nameEn: 'Picnic Basket',
       icon: '🧺',
       cost: 30,
-      x: 85, y: 79, size: 'md',
+      x: 88, y: 84, size: 'md',
       phrase: 'Time for a happy picnic on the green meadow!'
     },
     {
@@ -186,7 +194,7 @@
       nameEn: 'Mini Bookshelf',
       icon: '📚',
       cost: 35,
-      x: 86, y: 58, size: 'md',
+      x: 90, y: 60, size: 'md',
       phrase: 'So many wonderful English storybooks to read!'
     },
     {
@@ -196,7 +204,7 @@
       nameEn: 'Star Telescope',
       icon: '🔭',
       cost: 40,
-      x: 27, y: 24, size: 'md',
+      x: 28, y: 38, size: 'md',
       phrase: 'I can see the moon and stars with my telescope!'
     },
     {
@@ -206,7 +214,7 @@
       nameEn: 'Victory Flag',
       icon: '🚩',
       cost: 80,
-      x: 68, y: 15, size: 'lg', anim: 'sway',
+      x: 15, y: 10, size: 'lg', anim: 'sway',
       phrase: 'Hooray! The victory flag flies for a true champion!'
     },
 
@@ -218,7 +226,7 @@
       nameEn: 'Blue Butterfly',
       icon: '🦋',
       cost: 15,
-      x: 34, y: 34, anim: 'flutter',
+      x: 48, y: 58, anim: 'flutter',
       phrase: 'Flutter, flutter! A friendly blue butterfly!'
     },
     {
@@ -228,7 +236,7 @@
       nameEn: 'Little Turtle',
       icon: '🐢',
       cost: 25,
-      x: 26, y: 82, anim: 'hop',
+      x: 28, y: 86, anim: 'hop',
       phrase: 'Slow and steady wins the race, little turtle!'
     },
     {
@@ -238,7 +246,7 @@
       nameEn: 'Mini Black Cat',
       icon: '🐈‍⬛',
       cost: 30,
-      x: 72, y: 80, anim: 'hop',
+      x: 78, y: 86, anim: 'hop',
       phrase: 'Meow! The cute little cat loves reading with you!'
     },
     {
@@ -248,7 +256,7 @@
       nameEn: 'Corgi Puppy',
       icon: '🐶',
       cost: 35,
-      x: 35, y: 74, anim: 'hop',
+      x: 40, y: 78, anim: 'hop',
       phrase: 'Woof woof! Corgi puppy is so happy to see you!'
     },
     {
@@ -258,7 +266,7 @@
       nameEn: 'Wise Owl',
       icon: '🦉',
       cost: 50,
-      x: 65, y: 40, anim: 'flutter',
+      x: 40, y: 17, anim: 'flutter',
       phrase: 'Hoot hoot! The wise owl knows lots of English words!'
     },
     {
@@ -268,7 +276,7 @@
       nameEn: 'Friendly Baby Dragon',
       icon: '🐉',
       cost: 75,
-      x: 78, y: 48, anim: 'flutter',
+      x: 79, y: 40, anim: 'flutter',
       phrase: 'Roar! The friendly baby dragon cheers for you!'
     }
   ];
@@ -403,6 +411,9 @@
     });
   }
 
+  /** The drawing of a shop item, or its sign. */
+  const iconOf = item => window.StorybookArt?.worn?.(item.id) || item.icon;
+
   function renderStage() {
     const stage = $('treehouse-stage');
     if (!stage) return;
@@ -421,7 +432,7 @@
                 data-prop-id="${ item.id }"
                 style="left:${ item.x }%; top:${ item.y }%;"
                 title="${ escapeHtml(item.nameVi) } (${ escapeHtml(item.nameEn) })">
-          <span class="th-prop-emoji" aria-hidden="true">${ item.icon }</span>
+          <span class="th-prop-emoji" aria-hidden="true">${ iconOf(item) }</span>
           <span class="th-prop-tag">${ escapeHtml(item.nameEn) }</span>
         </button>
       `;
@@ -437,14 +448,16 @@
                 data-prop-id="${ item.id }"
                 style="left:${ item.x }%; top:${ item.y }%;"
                 title="${ escapeHtml(item.nameVi) } (${ escapeHtml(item.nameEn) })">
-          <span class="th-prop-emoji" aria-hidden="true">${ item.icon }</span>
+          <span class="th-prop-emoji" aria-hidden="true">${ iconOf(item) }</span>
           <span class="th-prop-tag">${ escapeHtml(item.nameEn) }</span>
         </button>
       `;
     }).join('');
 
+    const slot = acc && acc.slot || 'head';
+    const [accX, accY] = WEARS_AT[mascot.id][slot] || WEARS_AT[mascot.id].head;
     const accOverlayHtml = acc
-      ? `<span class="th-mascot-acc slot-${ acc.slot || 'head' }" aria-hidden="true">${ acc.icon }</span>`
+      ? `<span class="th-mascot-acc slot-${ slot }" style="left:${ accX * 100 }%; top:${ accY * 100 }%;" aria-hidden="true">${ iconOf(acc) }</span>`
       : '';
 
     const emptyHint = th.ownedItems.length === 0
@@ -452,19 +465,19 @@
       : '';
 
     stage.innerHTML = `
-      <img class="th-stage-bg" src="assets/art/painted_home_meadow.webp" alt="Khu vườn Nhà Trên Cây" draggable="false" />
-      <div class="th-stage-canopy" aria-hidden="true"></div>
+      <img class="th-stage-bg" src="assets/art/storybook/meadow.webp" alt="Khu vườn Nhà Trên Cây" draggable="false" />
+      <img class="th-stage-tree" src="assets/art/storybook/tree.webp" alt="" draggable="false" />
       <div class="th-speech-bubble hidden" id="treehouse-speech-bubble" role="status"></div>
       ${ decorHtml }
       ${ petsHtml }
       <button type="button" class="th-mascot-hero" id="th-mascot-hero-btn" aria-label="Chạm vào ${ escapeHtml(mascot.name) } để trò chuyện">
-        ${ accOverlayHtml }
-        <img class="th-mascot-img" src="${ mascot.img }" alt="${ escapeHtml(mascot.name) }" draggable="false" />
+        <span class="th-friend"><span id="th-friend"></span>${ accOverlayHtml }</span>
         <span class="th-mascot-tap-hint">👆 Chạm ${ escapeHtml(mascot.en) }</span>
       </button>
       ${ emptyHint }
     `;
 
+    window.StoryLook?.mountActor($('th-friend'), mascot.id);
     $('th-mascot-hero-btn')?.addEventListener('click', () => {
       const btn = $('th-mascot-hero-btn');
       if (btn) {
@@ -642,7 +655,7 @@
             <span class="th-card-cat">${ catBadgeMap[item.category] || '' }</span>
             <span class="th-card-cost ${ owned ? 'is-free' : '' }">${ owned ? 'Đã sở hữu' : `${ item.cost } ⭐` }</span>
           </div>
-          <div class="th-card-icon" aria-hidden="true">${ item.icon }</div>
+          <div class="th-card-icon" aria-hidden="true">${ iconOf(item) }</div>
           <h3 class="th-card-name-vi">${ escapeHtml(item.nameVi) }</h3>
           <span class="th-card-name-en">${ escapeHtml(item.nameEn) }</span>
           <button type="button" class="${ ctaClass }" data-th-action="${ item.id }">

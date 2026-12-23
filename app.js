@@ -1468,7 +1468,7 @@ function renderMontessoriPeriod() {
       <h3>Hoàn Thành Bài Học 3 Bước Montessori! (+3 Sao vàng)</h3>
       <p>Bé đã nắm vững cả 3 từ qua quy trình: <strong>Giới thiệu ➔ Nhận diện ➔ Phản xạ gọi tên</strong>:</p>
       <div class="mont-summary-chips">
-        ${ triad.map(c => `<button type="button" class="mont-sum-chip" data-en="${ c.en }"><span>${ c.emoji }</span><strong>${ c.en }</strong><em>${ c.vi }</em><span>🔊</span></button>`).join('') }
+        ${ triad.map(c => `<button type="button" class="mont-sum-chip" data-en="${ c.en }"><span class="mont-sum-pic">${ window.renderCardArtHTML?.(c, 'compact') || c.emoji }</span><strong>${ c.en }</strong><em>${ c.vi }</em><span>🔊</span></button>`).join('') }
       </div>
       <div class="mont-complete-actions">
         <button type="button" class="btn-action-flip" id="btn-mont-replay-triad">🔄 Học lại 3 từ này</button>
@@ -2538,7 +2538,7 @@ function bindVocabSearch() {
       btn.type = 'button';
       btn.className = 'search-result-item';
       btn.innerHTML = `
-        <span class="sri-emoji">${ card.emoji }</span>
+        <span class="sri-emoji">${ window.renderCardArtHTML?.(card, 'compact') || card.emoji }</span>
         <div class="sri-text">
           <strong>${ card.en }</strong>
           <span>${ card.vi } • <em>${ topic.titleVi } (${ topic.level || 'A1' })</em></span>

@@ -264,14 +264,14 @@
       if (qType === 'truefalse') {
         const isTrue = Math.random() < 0.5;
         const shownVi = isTrue ? card.vi : distractors[0].vi;
-        const shownEmoji = isTrue ? card.emoji : distractors[0].emoji;
+        const shownCard = isTrue ? card : distractors[0];
         return {
           type: 'truefalse',
           skill: 'listening',
           card,
           isTrue,
           shownVi,
-          shownEmoji
+          shownCard
         };
       }
 
@@ -527,7 +527,7 @@
       stage.innerHTML = `
         ${ headerHTML }
         <div class="ms-q-prompt-box ms-speak-box">
-          <div class="ms-big-emoji">${ q.card.emoji }</div>
+          <div class="ms-big-emoji">${ window.renderCardArtHTML?.(q.card, 'compact') || q.card.emoji }</div>
           <h3 class="ms-speak-word">${ q.card.en }</h3>
           <span class="ms-speak-ipa">${ q.card.phonetic || '' }</span>
           <p class="ms-q-instruction">Nghĩa: <strong>${ q.card.vi }</strong> — Bé bấm Micro đọc to từ trên nhé!</p>
@@ -685,7 +685,7 @@
         btn.className = 'ms-opt-card';
         btn.dataset.cardId = opt.id;
         btn.innerHTML = `
-          <span class="ms-opt-emoji">${ opt.emoji }</span>
+          <span class="ms-opt-emoji">${ window.renderCardArtHTML?.(opt, 'compact') || opt.emoji }</span>
           <span class="ms-opt-text">${ opt.vi }</span>
         `;
         btn.addEventListener('click', () => submitChoiceAnswer(btn, opt.id === q.card.id, q));
@@ -699,7 +699,7 @@
       stage.innerHTML = `
         ${ headerHTML }
         <div class="ms-q-prompt-box">
-          <div class="ms-big-emoji">${ q.card.emoji }</div>
+          <div class="ms-big-emoji">${ window.renderCardArtHTML?.(q.card, 'compact') || q.card.emoji }</div>
           <h3 class="ms-cue-vi">${ q.card.vi }</h3>
           <p class="ms-q-instruction">Chọn từ tiếng Anh tương ứng với nghĩa trên:</p>
         </div>
@@ -760,7 +760,7 @@
             </div>
             <div class="ms-tf-arrow">❓</div>
             <div class="ms-tf-vi-block">
-              <span class="ms-tf-emoji">${ q.shownEmoji }</span>
+              <span class="ms-tf-emoji">${ window.renderCardArtHTML?.(q.shownCard, 'compact') || q.shownCard.emoji }</span>
               <strong class="ms-tf-vi">${ q.shownVi }</strong>
             </div>
           </div>
@@ -785,7 +785,7 @@
         ${ headerHTML }
         <div class="ms-q-prompt-box spelling-box">
           <div class="ms-spelling-cue">
-            <span class="ms-big-emoji-sm">${ q.card.emoji }</span>
+            <span class="ms-big-emoji-sm">${ window.renderCardArtHTML?.(q.card, 'compact') || q.card.emoji }</span>
             <div>
               <h3 class="ms-cue-vi">${ q.card.vi }</h3>
               <button type="button" class="btn-speak-slow" id="btn-ms-spell-audio">🔊 Nghe phát âm</button>
@@ -1103,7 +1103,7 @@
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'ms-mistake-chip';
-        chip.innerHTML = `<span>${ c.emoji }</span><strong>${ c.en }</strong><em>${ c.vi }</em><span>🔊</span>`;
+        chip.innerHTML = `<span class="mont-sum-pic">${ window.renderCardArtHTML?.(c, 'compact') || c.emoji }</span><strong>${ c.en }</strong><em>${ c.vi }</em><span>🔊</span>`;
         chip.addEventListener('click', () => speakEnglish(c.en, 0.85));
         mistakesList.appendChild(chip);
       });

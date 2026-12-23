@@ -560,7 +560,7 @@
       if (artBox) {
         artBox.innerHTML = `
           <div class="bt-vocab-art-card">
-            <span class="bt-vocab-big-emoji" aria-hidden="true">${ card.emoji || topic.icon || '📚' }</span>
+            <span class="bt-vocab-big-emoji" aria-hidden="true">${ window.renderCardArtHTML?.(card, 'compact') || card.emoji || topic.icon || '📚' }</span>
             <span class="bt-vocab-ipa">${ escapeHtml(card.phonetic || '') }</span>
           </div>
           <span class="bt-cover-badge">${ escapeHtml(topic.level) } • Từ ${ vocabIdx + 1 }/${ topic.cards.length }</span>
@@ -677,7 +677,7 @@
       if (!topic) return;
       listEl.innerHTML = topic.cards.slice(0, 20).map((card, i) => `
         <button type="button" class="bt-pl-row is-vocab-row ${ i === vocabIdx ? 'is-current' : '' }" data-bt-pick-word="${ i }">
-          <span class="bt-pl-icon">${ card.emoji || '✨' }</span>
+          <span class="bt-pl-icon">${ window.renderCardArtHTML?.(card, 'compact') || card.emoji || '✨' }</span>
           <div class="bt-pl-copy">
             <strong>${ escapeHtml(card.en) } <small>${ escapeHtml(card.phonetic || '') }</small></strong>
             <span>${ escapeHtml(card.vi) }</span>
