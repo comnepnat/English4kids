@@ -49,7 +49,8 @@
     'vehicles', 'nature_weather', 'actions_daily', 'a1_sports_music', 'a1_nature_botany', 'a1_crafts_diy',
     'sea_bugs', 'places', 'actions_play', 'feelings', 'opposites', 'space_magic', 'a2_shopping_cooking',
     'a2_jobs_city', 'a2_math_geometry', 'a2_geography_continents', 'b1_science_tech', 'b1_environment',
-    'b1_lifestyle_travel', 'b1_communication'
+    'b1_lifestyle_travel', 'b1_communication', 'b1_media_arts', 'b1_health_medicine', 'b1_work_finance',
+    'b1_history_culture'
   ];
   window.StorybookData = { CARD_CHARACTERS, WHO, TOPIC_FILES, characterFor };
 

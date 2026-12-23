@@ -1594,6 +1594,9 @@ body.sb-look .top-header {
   /* The widest animals and their host still fit side by side */
   .sb-deck .flashcard-front > .card-stage { --stage-h: 212px; }
 }
+@media (min-width: 701px) and (max-height: 380px) { /* the smallest phones on their side: three-line labels must leave room for the next button */
+  .sb-deck .quiz-option-btn .opt-vi-label { font-size: 0.82rem; line-height: 1.15; }
+}
 @media (min-width: 701px) and (max-width: 900px) and (max-height: 520px) {
   .sb-look .brand-titles { display: none; }
 }
