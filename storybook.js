@@ -50,7 +50,7 @@
     'sea_bugs', 'places', 'actions_play', 'feelings', 'opposites', 'space_magic', 'a2_shopping_cooking',
     'a2_jobs_city', 'a2_math_geometry', 'a2_geography_continents', 'b1_science_tech', 'b1_environment',
     'b1_lifestyle_travel', 'b1_communication', 'b1_media_arts', 'b1_health_medicine', 'b1_work_finance',
-    'b1_history_culture'
+    'b1_history_culture', 'b1_ecology_biology', 'b1_inventors_engineering'
   ];
   window.StorybookData = { CARD_CHARACTERS, WHO, TOPIC_FILES, characterFor };
 
