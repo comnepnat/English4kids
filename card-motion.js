@@ -271,6 +271,24 @@
     react('celebrate', 1500);
   }
 
+  /**
+   * A right answer in a mission or a game: the picture in `el` wakes up and performs, and an animal gives its call
+   * as soon as the voice is quiet. Say the word first, then cheer; window.afterSpeech() waits for the call as well.
+   */
+  function cheer(el, { call = true } = {}) {
+    if (!el) return;
+    const character = el.querySelector('.sb-ch');
+    const pic = (character && character.closest('.sb-pic')) || character || el.querySelector('.sb-pic') || el;
+    if (getComputedStyle(el).position === 'static') el.style.position = 'relative'; // the stars are laid over it
+    burst(el, pic);
+    replay(pic, 'is-cheering', 1500);
+    if (!character) return;
+    character.classList.remove('is-still');
+    window.StoryLook.act(character);
+    setTimeout(() => character.classList.add('is-still'), 4500); // solved pictures rest again
+    if (call) window.AnimalSounds?.call(character);
+  }
+
   function wrong(btn) {
     lookAt(btn);
     react('encourage', 1700);
@@ -401,5 +419,5 @@
   }
   if (typeof window.onMascotWord === 'function') window.onMascotWord(onWord);
 
-  window.CardLife = { art, show, deal, flip, mastered, join, right, wrong, react, rest, listening, expect, jump, replay, markSentence };
+  window.CardLife = { art, show, deal, flip, mastered, join, right, cheer, wrong, react, rest, listening, expect, jump, replay, markSentence };
 })();

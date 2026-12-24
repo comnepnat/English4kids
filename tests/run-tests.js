@@ -503,6 +503,44 @@ test('Animal sounds: an animal waits for the voice, a stop or the sound switch k
   await heard('The giraffe has no voice', []);
 });
 
+test('Home scenery: evening follows the clock, and only whole pictures move', () => {
+  const sandbox = { window: {} };
+  vm.createContext(sandbox);
+  vm.runInContext(read('storybook-sky.js'), sandbox);
+  const { isNight, far, ground, near } = sandbox.window.StorySky;
+  const at = (h, m = 0) => isNight({ getHours: () => h, getMinutes: () => m });
+  assert.deepStrictEqual([at(0), at(5, 29), at(5, 30), at(12), at(17, 59), at(18), at(23)], [true, true, false, false, false, true, true]);
+  const html = far() + ground('') + near();
+  assert(!/undefined|NaN/.test(html), 'Broken scenery markup');
+  assert(!/<button|<a /.test(html), 'Scenery must not catch taps');
+  // Slow tablets: the scenery may only use what the graphics chip does by itself
+  const css = read('storybook.css').split('Living scenery')[1].split('.sb-scene button {')[0];
+  const frames = [...css.matchAll(/@keyframes (\w+) \{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)];
+  const used = new Set([...css.matchAll(/animation: (\w+)/g)].map(m => m[1]));
+  assert.strictEqual(frames.length, used.size, 'A movement without frames, or frames nobody uses');
+  frames.forEach(([, name, body]) => {
+    assert(used.has(name), `Unused movement ${ name }`);
+    [...body.matchAll(/([\w-]+):/g)].forEach(([, prop]) => assert(['transform', 'opacity'].includes(prop), `${ name } moves "${ prop }"`));
+  });
+});
+
+test('Games, missions & hunt: the word is said before its animal is cheered, and the next round waits for both', () => {
+  ['games.js', 'quest.js', 'scavenger.js'].forEach(file => {
+    const code = read(file);
+    assert(/CardLife\?\.cheer\(/.test(code), `${ file } never cheers`);
+  });
+  const games = read('games.js');
+  // a sentence that starts after the cheer would silence the animal
+  ['handleMatchTap', 'handleSortingTap', 'handleWordBuilderTileTap', 'handleSentenceOptionTap'].forEach(name => {
+    const body = games.split(`function ${ name }(`)[1].split('\n  function ')[0];
+    const said = body.search(/speakEnglish\([^\n]*0\.92\)/), cheered = body.indexOf('CardLife?.cheer('), next = body.indexOf('afterCheer(');
+    assert(said > 0 && said < cheered && cheered < next, `${ name }: say, cheer, go on`);
+  });
+  const answer = read('quest.js').split('function handleAnswer(')[1].split('} else {')[0];
+  assert(answer.indexOf('speakEnglish(') < answer.indexOf('CardLife?.cheer('), 'Mission: say, then cheer');
+  assert(!/AnimalSounds/.test(games), 'Only a right answer makes an animal call');
+});
+
 test('Mascots: sentences map to the right feelings & lip-sync timeline', () => {
   const sandbox = { window: {} };
   vm.createContext(sandbox);

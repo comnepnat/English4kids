@@ -357,6 +357,7 @@
               if (nextBtn) nextBtn.classList.remove('hidden');
               playSoundEffect(res.stars === 3 ? 'star' : 'correct');
               if (res.stars === 3 && typeof launchConfettiBurst === 'function') launchConfettiBurst();
+              window.CardLife?.cheer($('quest-stage').querySelector('.quest-look-art'));
               coach.renderFeedback(fb, {
                 mode: 'result',
                 targetText: card.en,
@@ -463,6 +464,7 @@
         requeue({ cardId: card.id, kind: 'quiz', requeues: (item.requeues || 0) + 1 }, 4);
       }
       speakEnglish(`${ card.en }!`, 0.92);
+      window.CardLife?.cheer(btn.querySelector('.sb-pic') ? btn : stage.querySelector('.quest-look-art'));
     } else {
       btn.classList.add('is-wrong');
       const right = stage.querySelector(`.quest-option[data-id="${ CSS.escape(card.id) }"]`);

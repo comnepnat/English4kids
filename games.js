@@ -102,6 +102,7 @@
     topicId: 'age',
     difficulty: 'medium',
     timers: [],
+    waits: [],
     memory: {},
     match: {},
     balloon: {},
@@ -180,12 +181,20 @@
     return id;
   }
 
+  /** Goes on when the voice and the animal of a right answer have finished, but not before `min` ms. */
+  function afterCheer(fn, min) {
+    if (typeof window.afterSpeech !== 'function') { later(fn, min); return; }
+    g.waits.push(window.afterSpeech(fn, { gap: 250, min, max: 9000 }));
+  }
+
   function clearTimers() {
     g.timers.forEach(id => {
       clearTimeout(id);
       clearInterval(id);
     });
     g.timers = [];
+    g.waits.forEach(wait => wait.cancel());
+    g.waits = [];
   }
 
   function setHud(left, mid, right) {
@@ -416,7 +425,8 @@
         m.open = [];
         m.lock = false;
         updateMemoryHud();
-        if (m.matched === m.total) later(finishMemory, 600);
+        window.CardLife?.cheer([a.el, b.el].find(card => card.querySelector('.sb-pic')) || b.el);
+        if (m.matched === m.total) afterCheer(finishMemory, 900);
       }, 450);
     } else {
       later(() => {
@@ -527,16 +537,17 @@
       m.matchedInRound += 1;
       playSoundEffect('correct');
       speakEnglish(`${ card.en }!`, 0.92);
+      window.CardLife?.cheer(side === 'word' ? prev.el : el);
       updateMatchHud();
 
       if (m.matchedInRound === m.perRound) {
         if (m.round < m.rounds - 1) {
-          later(() => {
+          afterCheer(() => {
             m.round += 1;
             renderMatchRound();
           }, 950);
         } else {
-          later(finishMatch, 750);
+          afterCheer(finishMatch, 950);
         }
       }
     } else {
@@ -673,6 +684,7 @@
       b.starsEarned += bonus;
       playSoundEffect(bonus > 1 ? 'star' : 'correct');
       updateBalloonHud();
+      freeFromBalloon(el);
       later(() => el.remove(), 350);
       pickBalloonTarget();
     } else {
@@ -685,6 +697,24 @@
       updateBalloonHud();
       speakEnglish(b.target.en, 0.85);
     }
+  }
+
+  /** The friend from the popped balloon performs for a moment. It makes no sound: the next word is being said. */
+  function freeFromBalloon(balloon) {
+    const id = balloon.querySelector('.sb-pic[data-ch]')?.dataset.ch;
+    const sky = balloon.parentElement;
+    if (!id || !sky || !window.StoryLook) return;
+    const from = balloon.querySelector('.balloon-pic').getBoundingClientRect();
+    const box = sky.getBoundingClientRect();
+    const friend = document.createElement('span');
+    friend.className = 'balloon-friend';
+    friend.setAttribute('aria-hidden', 'true');
+    friend.style.left = `${ Math.min(box.width - 58, Math.max(58, from.left - box.left + from.width / 2)) }px`;
+    friend.style.top = `${ Math.max(40, from.top - box.top + from.height / 2) }px`;
+    friend.innerHTML = window.StoryLook.figure(id);
+    sky.appendChild(friend);
+    window.StoryLook.act(friend.firstElementChild);
+    later(() => friend.remove(), 1500);
   }
 
   function endBalloon() {
@@ -820,7 +850,9 @@
 
   function handleSortingTap(btn, basket, card) {
     const s = g.sorting;
+    if (s.solved === card) return; // its picture is still performing
     if (basket.id === card.basketId) {
+      s.solved = card;
       basket.sorted.push(card);
       s.combo += 1;
       btn.classList.add('correct');
@@ -828,10 +860,12 @@
       state.learnedIds.add(card.id);
       saveProgress();
       updateHeaderAndMissionUI();
-      later(() => {
+      speakEnglish(`${ card.en }!`, 0.92);
+      window.CardLife?.cheer($('sorting-active-card'));
+      afterCheer(() => {
         s.index += 1;
         renderSortingRound();
-      }, 480);
+      }, 900);
     } else {
       s.mistakes += 1;
       s.combo = 0;
@@ -914,6 +948,9 @@
     );
   }
 
+  /** The word is complete: nothing can be moved while its picture performs. */
+  const isWordBuilt = () => g.wordbuilder.placed.length === g.wordbuilder.targetLetters.length;
+
   function renderWordBuilderUI() {
     const wb = g.wordbuilder;
     const card = wb.queue[wb.index];
@@ -944,6 +981,7 @@
 
     $('btn-wb-speak').addEventListener('click', () => speakEnglish(card.en, 0.86));
     $('btn-wb-clear').addEventListener('click', () => {
+      if (isWordBuilt()) return;
       playSoundEffect('pop');
       wb.placed = [];
       wb.tiles.forEach(t => { t.used = false; });
@@ -969,6 +1007,7 @@
       slot.textContent = placedTile ? placedTile.ch : '_';
       if (placedTile && idx === wb.placed.length - 1) {
         slot.addEventListener('click', () => {
+          if (isWordBuilt()) return;
           playSoundEffect('pop');
           placedTile.used = false;
           wb.placed.pop();
@@ -1004,16 +1043,17 @@
       playSoundEffect('pop');
       renderWordBuilderUI();
 
-      if (wb.placed.length === wb.targetLetters.length) {
+      if (isWordBuilt()) {
         playSoundEffect('correct');
         state.learnedIds.add(card.id);
         saveProgress();
         updateHeaderAndMissionUI();
         speakEnglish(`${ card.en }!`, 0.92);
-        later(() => {
+        window.CardLife?.cheer(document.querySelector('#wordbuilder-stage .wb-pic'));
+        afterCheer(() => {
           wb.index += 1;
           setupWordBuilderRound();
-        }, 780);
+        }, 900);
       }
     } else {
       wb.mistakes += 1;
@@ -1151,7 +1191,8 @@
       saveProgress();
       updateHeaderAndMissionUI();
       speakEnglish(target.exampleEn, 0.92);
-      later(() => {
+      window.CardLife?.cheer(btn);
+      afterCheer(() => {
         st.index += 1;
         renderSentenceRound();
       }, 900);
