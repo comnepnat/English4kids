@@ -769,6 +769,42 @@ test('SRS: flagWordForSrs 10m lapse throttle and Camera AI cap_ card resolution'
   assert.strictEqual(out.lapses2, 1, 'Second immediate mistake flag should be throttled (lapses stay 1)');
 });
 
+test('Speech Coach: on Android the recogniser has the microphone for itself and no word is lost', async () => {
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const listen = async (userAgent, talk) => {
+    let recorded = 0, rec;
+    const stream = { getTracks: () => [{ stop() {} }] };
+    const seen = [];
+    const window = { MediaRecorder: function () { this.state = 'inactive'; this.start = () => {}; }, SpeechRecognition: function () { rec = this; this.start = () => {}; this.stop = () => {}; this.abort = () => {}; } };
+    const sandbox = { window, MediaRecorder: window.MediaRecorder, setTimeout, clearTimeout, setInterval, clearInterval, console,
+      navigator: { userAgent, maxTouchPoints: 0, mediaDevices: { getUserMedia: async () => { recorded += 1; return stream; } } },
+      localStorage: { getItem: () => null, setItem() {} } };
+    vm.createContext(sandbox);
+    vm.runInContext(read('speech-coach.js'), sandbox);
+    window.SpeechCoach.startSession({ targetText: 'Cow', onStateChange: st => seen.push(st),
+      onResult: res => seen.push(res.pct), onEmpty: info => seen.push(info.heardVoice ? 'not understood' : 'silence') });
+    await wait(10);
+    assert.deepStrictEqual(seen, [], 'The app says it listens before the microphone is open');
+    rec.onstart();
+    await talk(rec);
+    await wait(10);
+    window.SpeechCoach.stopAll();
+    return { recorded, seen };
+  };
+  const text = (transcript, isFinal) => ({ results: [Object.assign([{ transcript }], { isFinal })] });
+  const phone = 'Mozilla/5.0 (Linux; Android 15; K) Chrome/140.0.0.0 Mobile Safari/537.36';
+
+  const said = await listen(phone, rec => { rec.onresult(text('cow', false)); rec.onresult(text('', true)); rec.onend(); });
+  assert.strictEqual(said.recorded, 0, 'A recording next to the recogniser makes it deaf on Android');
+  assert.deepStrictEqual(said.seen, ['listening', 'idle', 100], 'An empty last text threw away the word');
+  const unclear = await listen(phone, rec => { rec.onspeechstart({ type: 'speechstart' }); rec.onerror({ error: 'no-speech' }); });
+  assert.deepStrictEqual(unclear.seen, ['listening', 'idle', 'not understood']);
+  const quiet = await listen(phone, rec => rec.onerror({ error: 'no-speech' }));
+  assert.deepStrictEqual(quiet.seen, ['listening', 'idle', 'silence']);
+  const computer = await listen('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0.0.0', rec => { rec.onresult(text('cow', true)); rec.onend(); });
+  assert.strictEqual(computer.recorded, 1, 'Computers keep the recording to listen back');
+});
+
 test('Speech Coach: homophone/contraction scoring & weak word pruning on score >= 90', () => {
   const out = vm.runInContext(`
     (function () {
