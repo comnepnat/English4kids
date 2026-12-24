@@ -628,7 +628,7 @@
                   <strong>${ escapeHtml(it.word) }</strong>
                   <span class="pd-lapse-tag">Gần nhất ${ Math.round(it.lastScore || 0) }%</span>
                 </div>
-                <div class="pd-word-vi">Luyện ${ it.attempts || 1 } lần • Cao nhất ${ Math.round(it.bestScore || 0) }%</div>
+                <div class="pd-word-vi">Luyện ${ it.attempts || 1 } lần • Cao nhất ${ Math.round(it.bestScore || 0) }%${ it.tip ? `<br>💡 ${ escapeHtml(it.tip) }` : '' }</div>
               </div>
             </div>
             <button type="button" class="btn-pd-speak" data-pd-speak-weak="${ escapeHtml(it.word) }" title="Nghe phát âm mẫu chậm">🔊</button>

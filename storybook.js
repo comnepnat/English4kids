@@ -675,7 +675,7 @@
   }
 
   // Pages to look around in: a meadow lies along the bottom
-  const FIELDS = ['view-vocab-hub', 'view-stories-hub', 'view-games-hub', 'view-books-hub', 'view-talk-studio', 'view-treehouse', 'view-stickers', 'view-milestones', 'view-scavenger', 'view-quest'];
+  const FIELDS = ['view-vocab-hub', 'view-stories-hub', 'view-games-hub', 'view-books-hub', 'view-talk-studio', 'view-treehouse', 'view-stickers', 'view-milestones', 'view-scavenger', 'view-quest', 'view-tricky'];
 
   function sync() {
     const onHome = !!$('view-home')?.classList.contains('active');

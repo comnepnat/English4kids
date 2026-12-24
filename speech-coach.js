@@ -841,7 +841,7 @@
       const missedWords = Array.isArray(result.words)
         ? result.words.filter(w => w && w.status !== 'exact' && w.word).map(w => w.word)
         : [];
-      window.recordSpeechCoachAttempt(sess.opts.targetText, result.pct, missedWords);
+      window.recordSpeechCoachAttempt(sess.opts.targetText, result.pct, missedWords, result.tipVi);
     }
     if (typeof sess.opts.onResult === 'function') {
       sess.opts.onResult(result, media || null);
