@@ -10,6 +10,7 @@
 const VERSION = 'e4k-v45';
 const SHELL_CACHE = `${ VERSION }-shell`;
 const MEDIA_CACHE = `${ VERSION }-media`;
+const VOICE_CACHE = 'e4k-voices'; // recorded sentences: kept when the app is updated, each pack has its own version
 const MAX_MEDIA_ENTRIES = 1500;
 let mediaPutCount = 0;
 
@@ -60,6 +61,7 @@ const SHELL_FILES = [
   'storybook-tales.js',
   'storybook.js',
   'animal-sounds.js',
+  'card-voice.js',
   'card-motion.js',
   'voice.js',
   'speech-coach.js',
@@ -107,7 +109,7 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(k => !k.startsWith(VERSION)).map(k => caches.delete(k))
+        keys.filter(k => !k.startsWith(VERSION) && k !== VOICE_CACHE).map(k => caches.delete(k))
       ))
       .then(() => self.clients.claim())
   );
@@ -127,6 +129,13 @@ async function trimCache(cacheName, maxEntries) {
   }
 }
 
+/** A new version of a voice pack is stored: forget the one before it. */
+async function dropOldPack(cache, request) {
+  const { pathname } = new URL(request.url);
+  const old = (await cache.keys()).filter(k => k.url !== request.url && new URL(k.url).pathname === pathname);
+  await Promise.all(old.map(k => cache.delete(k)));
+}
+
 async function cacheFirst(request, cacheName = MEDIA_CACHE) {
   const cache = await caches.open(cacheName);
   const cached = await cache.match(request);
@@ -135,6 +144,7 @@ async function cacheFirst(request, cacheName = MEDIA_CACHE) {
   // Opaque (cross-origin, no-cors) responses are fine to cache for images and audio.
   if (response && (response.ok || response.type === 'opaque')) {
     cache.put(request, response.clone()).then(() => {
+      if (cacheName === VOICE_CACHE) return dropOldPack(cache, request);
       if (cacheName !== MEDIA_CACHE) return;
       mediaPutCount += 1;
       if (mediaPutCount % 40 === 0) return trimCache(MEDIA_CACHE, MAX_MEDIA_ENTRIES);
@@ -169,6 +179,10 @@ self.addEventListener('fetch', event => {
   // The artwork of a topic and the calls of the animals belong to this version of the app, so the stored copy opens at once
   if (url.origin === self.location.origin && /\/(storybook\/\w+\.js|assets\/audio\/animals\/\w+\.mp3)$/.test(url.pathname)) {
     event.respondWith(cacheFirst(request, SHELL_CACHE));
+    return;
+  }
+  if (url.origin === self.location.origin && /\/assets\/audio\/cards\/\w+\.bin$/.test(url.pathname)) {
+    event.respondWith(cacheFirst(request, VOICE_CACHE));
     return;
   }
   if (isMediaRequest(url, request)) {

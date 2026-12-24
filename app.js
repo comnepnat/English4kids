@@ -961,6 +961,7 @@ function openTopicDeck(topicId, initialMode = 'learn', startIndex = 0) {
   openView('view-flashcard');
 
   const topic = getCurrentTopic();
+  window.CardVoice?.load(topic.id); // the recorded sentences are ready before the first tap
   document.getElementById('current-topic-icon').innerHTML = topicIconHTML(topic.id, topic.icon);
   document.getElementById('current-topic-title').textContent = `${ topic.titleVi } [${ topic.level || 'A1' }]`;
   renderDeckPatternBanner(topic);

@@ -89,7 +89,7 @@
   /* ------------------------------------------------------------------
      Current speech, shared by every visible actor
      ------------------------------------------------------------------ */
-  const speech = { id: 0, active: false, line: null, pos: 0, units: 12, last: 0, audio: null, wordIdx: -1, sentenceIdx: -1, from: 0, guided: false };
+  const speech = { id: 0, active: false, line: null, pos: 0, units: 12, last: 0, audio: null, wordIdx: -1, sentenceIdx: -1, from: 0, guided: false, marks: null, knots: null };
   const wordListeners = new Set();
   const PACE_KEY = 'e4k_voice_pace';
   let pace = 1; // how fast the voice of this device really is, learned from the sentences it has said
@@ -102,9 +102,23 @@
     speech.units = 13.5 * pace * Math.max(0.5, Math.min(1.5, rate || 1)); // timeline units per second
     speech.last = speech.from = now;
     speech.guided = false;
-    speech.audio = null;
+    speech.audio = speech.marks = speech.knots = null;
     speech.wordIdx = -1;
     speech.sentenceIdx = -1;
+  }
+
+  /** A recording that knows when each word starts (ms): pairs of [second, place on the timeline] to walk along. */
+  function knotsOf(line, marks, duration) {
+    if (!Array.isArray(marks) || marks.length !== line.words.length) return null;
+    return [[0, 0], ...marks.map((ms, i) => [ms / 1000, line.starts[line.words[i].from]]), [duration, line.total]];
+  }
+
+  function placeAt(knots, seconds) {
+    let i = 1;
+    while (i < knots.length - 1 && knots[i][0] <= seconds) i++;
+    const [t0, p0] = knots[i - 1];
+    const [t1, p1] = knots[i];
+    return t1 > t0 ? p0 + (p1 - p0) * Math.max(0, Math.min(1, (seconds - t0) / (t1 - t0))) : p1;
   }
 
   /** A voice that names no words is followed by the clock, so compare the clock with how long it really took. */
@@ -144,6 +158,7 @@
     } else if (type === 'audio') {
       beginSpeech(detail.text, now, detail.el ? detail.el.playbackRate : 1);
       speech.audio = detail.el || null;
+      speech.marks = detail.marks;
     } else if (type === 'boundary' && speech.active && speech.line) {
       const target = speech.line.starts[Math.min(detail.charIndex || 0, speech.line.src.length)];
       if (typeof target === 'number') speech.pos = target;
@@ -164,7 +179,8 @@
     speech.last = now;
     const el = speech.audio;
     if (el && isFinite(el.duration) && el.duration > 0) {
-      speech.pos = (el.currentTime / el.duration) * line.total;
+      if (speech.marks && !speech.knots) speech.knots = knotsOf(line, speech.marks, el.duration);
+      speech.pos = speech.knots ? placeAt(speech.knots, el.currentTime) : (el.currentTime / el.duration) * line.total;
     } else {
       speech.pos = Math.min(line.total, speech.pos + dt * speech.units);
     }
