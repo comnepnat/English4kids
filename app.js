@@ -1716,7 +1716,9 @@ function startFlashcardMicPractice(targetText, isSentence, feedbackId, btnId) {
         media: info && info.audioUrl ? { audioUrl: info.audioUrl, audioBlob: info.audioBlob, mimeType: info.mimeType } : null,
         message: info && info.fallbackRecordOnly
           ? `🎙️ Đã ghi âm giọng bé! Trình duyệt chưa hỗ trợ chấm tự động — bé nghe lại rồi đọc to “${ targetText }” nhé!`
-          : '🎙️ Chưa nghe rõ giọng bé — bấm Micro và đọc to hơn chút nhé!'
+          : info && info.heardVoice
+            ? `🎙️ Leo nghe thấy bé rồi, nhưng chưa nhận ra ${ isSentence ? 'câu này' : `từ “${ targetText }”` } — bé đọc chậm lại một lần nữa nhé!`
+            : '🎙️ Chưa nghe rõ giọng bé — bấm Micro và đọc to hơn chút nhé!'
       }, {
         onRetry: retry,
         onSelfConfirm: info && info.fallbackRecordOnly ? selfConfirm : null

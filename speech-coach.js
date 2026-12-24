@@ -13,8 +13,9 @@
  *   2. Best-candidate selection fix (keeps highest-confidence ASR alternative on ties)
  *   3. Homophone-aware, contraction-expanded, plural/past-forgiving kid scorer (0-100%, 1-3 stars)
  *   4. Word-by-word color feedback chips (tap any word to hear it slowly)
- *   5. Live 5-bar VU meter + MediaRecorder self-playback ("Nghe giọng bé") with auto-recovery
- *      if parallel getUserMedia conflicts with SpeechRecognition on mobile devices
+ *   5. Live 5-bar VU meter + MediaRecorder self-playback ("Nghe giọng bé") on computers. On Android the
+ *      recogniser hears only silence while the page itself records, so there it has the microphone for itself;
+ *      any other device that shows the same conflict is remembered (SINGLE_MIC_KEY)
  *   6. Optional Gemini Audio phoneme coaching when API key is configured
  */
 (function () {
@@ -95,8 +96,11 @@
   const recentObjectUrls = [];
   const MAX_OBJECT_URLS = 4;
 
-  // Module-level flag: if a device rejects parallel getUserMedia + SpeechRecognition, disable parallel stream
-  let concurrentStreamUnsupported = false;
+  // Android gives the microphone to one listener at a time and sends silence to the other, without any error:
+  // recording next to the recogniser made it answer "no-speech" however loud the child was.
+  const SINGLE_MIC_KEY = 'e4k_single_mic_v1';
+  let concurrentStreamUnsupported = isAndroid() || safeStorageGet(SINGLE_MIC_KEY) === '1';
+  let listeningBox = null; // { container, payload, handlers } of the box that says what the microphone is doing
   let sessionSeq = 0;
   let activeSession = null;
   let activePlaybackAudio = null;
@@ -117,6 +121,19 @@
     } catch {
       return null;
     }
+  }
+
+  function isAndroid() {
+    if (typeof navigator === 'undefined') return false;
+    const ua = String(navigator.userAgent || '');
+    // Android tablets often ask for desktop pages and then call themselves Linux
+    return /Android/i.test(ua) || (/Linux/i.test(ua) && !/CrOS/.test(ua) && navigator.maxTouchPoints > 1);
+  }
+
+  /** From now on the recogniser gets the microphone for itself on this device. */
+  function useSingleMic() {
+    concurrentStreamUnsupported = true;
+    try { localStorage.setItem(SINGLE_MIC_KEY, '1'); } catch { /* ignore */ }
   }
 
   function getRecognitionLang() {
@@ -621,6 +638,32 @@
     if (sess.maxTimer) { clearTimeout(sess.maxTimer); sess.maxTimer = null; }
     if (sess.finishFallbackTimer) { clearTimeout(sess.finishFallbackTimer); sess.finishFallbackTimer = null; }
     if (sess.noSpeechTimer) { clearTimeout(sess.noSpeechTimer); sess.noSpeechTimer = null; }
+    if (sess.readyTimer) { clearTimeout(sess.readyTimer); sess.readyTimer = null; }
+    if (sess.pulseTimer) { clearInterval(sess.pulseTimer); sess.pulseTimer = null; }
+  }
+
+  /** The microphone is open: only now the page may say "I am listening", or the first word is lost. */
+  function markReady(sess) {
+    if (sess.ready || sess.discarded || sess.finalized) return;
+    sess.ready = true;
+    clearTimeout(sess.readyTimer);
+    clearTimeout(sess.maxTimer);
+    sess.maxTimer = setTimeout(() => finishActive(), sess.maxMs);
+    if (typeof sess.opts.onStateChange === 'function') sess.opts.onStateChange('listening');
+    refreshListeningBox();
+    if (!sess.analyser && typeof sess.opts.onLevel === 'function') {
+      // No recording, so no volume: the bars follow what the recogniser says it hears
+      sess.pulseTimer = setInterval(() => {
+        sess.opts.onLevel(sess.hearsSound ? 0.45 + Math.random() * 0.55 : 0.06 + Math.random() * 0.08);
+      }, 110);
+    }
+  }
+
+  function refreshListeningBox() {
+    const box = listeningBox;
+    if (box && box.container.isConnected && box.container.classList.contains('is-listening')) {
+      renderFeedback(box.container, box.payload, box.handlers);
+    }
   }
 
   function stopAll() {
@@ -713,10 +756,13 @@
     }
 
     if (!candidates.length) {
+      // The page recorded a voice and the recogniser heard none: next time it gets the microphone for itself
+      if (sess.loudFrames >= 6 && reason !== 'manual_timeout') useSingleMic(); // a timeout is just a slow network
       if (typeof sess.opts.onEmpty === 'function') {
         sess.opts.onEmpty({
           fallbackRecordOnly: false,
           reason,
+          heardVoice: sess.heardVoice || sess.loudFrames >= 6,
           audioUrl: media ? media.audioUrl : '',
           audioBlob: media ? media.audioBlob : null,
           mimeType: media ? media.mimeType : ''
@@ -742,7 +788,9 @@
   function finishActive() {
     const sess = activeSession;
     if (!sess || sess.discarded || sess.finalized) return false;
+    if (!sess.ready && Date.now() - sess.openedAt < 2500) return true; // a double tap while the microphone opens
     sess.finishing = true;
+    refreshListeningBox();
 
     if (sess.recordOnly) {
       finalizeSession(sess, 'manual');
@@ -758,9 +806,10 @@
         return true;
       }
       if (sess.finishFallbackTimer) clearTimeout(sess.finishFallbackTimer);
+      // "end" normally comes first. Phones need a second or two to send the last words.
       sess.finishFallbackTimer = setTimeout(() => {
         finalizeSession(sess, 'manual_timeout');
-      }, 650);
+      }, sess.finalTranscript || sess.lastInterim ? 1200 : 2800);
       return true;
     }
 
@@ -811,6 +860,7 @@
             }
             const rms = Math.sqrt(sum / buf.length);
             const norm = Math.max(0, Math.min(1, rms * 3.8));
+            if (sess.ready && norm > 0.3) sess.loudFrames += 1;
             if (typeof sess.opts.onLevel === 'function') sess.opts.onLevel(norm);
             sess.meterRafId = requestAnimationFrame(tick);
           };
@@ -849,8 +899,17 @@
     rec.maxAlternatives = 3;
     rec.continuous = false;
 
+    rec.onstart = rec.onaudiostart = () => markReady(sess);
+    sess.readyTimer = setTimeout(() => markReady(sess), 1200); // in case a browser does not tell
+    rec.onsoundstart = rec.onspeechstart = (ev) => {
+      sess.hearsSound = true;
+      if (ev && ev.type === 'speechstart') sess.heardVoice = true;
+    };
+    rec.onsoundend = rec.onspeechend = () => { sess.hearsSound = false; };
+
     rec.onresult = (ev) => {
       if (sess.discarded || sess.finalized) return;
+      markReady(sess);
       let finalBuf = '';
       let interimBuf = '';
       const latestAlts = [];
@@ -871,7 +930,8 @@
 
       if (finalBuf.trim()) sess.finalTranscript = finalBuf.trim();
       if (latestAlts.length) sess.finalAlternatives = latestAlts;
-      sess.lastInterim = interimBuf.trim();
+      // Android may close with an empty final text: what was heard before still counts
+      if (interimBuf.trim() || finalBuf.trim()) sess.lastInterim = interimBuf.trim();
 
       const live = [sess.finalTranscript, sess.lastInterim].filter(Boolean).join(' ').trim();
       if (live && typeof sess.opts.onInterim === 'function') {
@@ -884,10 +944,11 @@
       const code = ev?.error || 'unknown';
       const elapsed = Date.now() - (sess.startedAt || 0);
 
-      // Auto-recover if parallel getUserMedia conflicts with SpeechRecognition on mobile Safari/Android
-      if (usingParallelMedia && !sess.retriedWithoutMedia && (code === 'audio-capture' || code === 'aborted') && elapsed < 1600) {
-        concurrentStreamUnsupported = true;
+      // Try once more by itself: the microphone is shared with our recording, or still busy with the last word
+      if (!sess.retriedWithoutMedia && (code === 'audio-capture' || code === 'aborted') && elapsed < 1600) {
+        if (usingParallelMedia) concurrentStreamUnsupported = true;
         sess.retriedWithoutMedia = true;
+        clearTimeout(sess.readyTimer);
         try {
           rec.onresult = null;
           rec.onerror = null;
@@ -900,7 +961,7 @@
         }
         cleanupMediaPipeline(sess);
         sess.recorder = null;
-        attachSpeechRecognition(sess, false);
+        setTimeout(() => attachSpeechRecognition(sess, false), 300);
         return;
       }
 
@@ -995,16 +1056,22 @@
       discarded: false,
       recordOnly: false,
       retriedWithoutMedia: false,
+      ready: false,        // the microphone is open
+      hearsSound: false,   // the recogniser hears something right now
+      heardVoice: false,   // it heard somebody speak
+      loudFrames: 0,       // how often our own recording was loud
+      openedAt: Date.now(),
       startedAt: Date.now(),
+      maxMs: Number(opts.maxDurationMs) || 10000,
+      readyTimer: null,
+      pulseTimer: null,
       maxTimer: null,
       finishFallbackTimer: null
     };
     activeSession = sess;
 
-    const maxMs = Number(opts.maxDurationMs) || 10000;
+    const maxMs = sess.maxMs;
     const wantsMedia = opts.recordAudio !== false && isRecordingSupported();
-
-    if (typeof opts.onStateChange === 'function') opts.onStateChange('listening');
 
     // Case A: No SpeechRecognition API available
     if (!isRecognitionSupported()) {
@@ -1021,7 +1088,8 @@
             }
             return;
           }
-          sess.maxTimer = setTimeout(() => finishActive(), Math.min(maxMs, 5500));
+          sess.maxMs = Math.min(maxMs, 5500);
+          markReady(sess);
         });
         return sess;
       }
@@ -1215,6 +1283,11 @@
 
     if (mode === 'listening') {
       const liveText = String(payload.liveText || '').trim();
+      listeningBox = { container, payload, handlers };
+      const sess = activeSession;
+      const prompt = sess && !sess.ready ? '⏳ Đợi Leo một chút xíu nhé…'
+        : sess && sess.finishing ? '⏳ Leo đang chấm điểm…'
+        : `🎙️ ${ payload.promptVi || `Bé hãy đọc rõ tiếng Anh: “${ targetText }”...` }`;
       container.className = `${ baseCls } sc-coach-box is-listening`;
       container.innerHTML = `
         <div class="sc-listening-row">
@@ -1227,7 +1300,7 @@
           </div>
           <span class="sc-live-text">${ liveText
             ? `🎙️ Đang nghe: “${ escapeHtml(liveText) }”`
-            : `🎙️ ${ escapeHtml(payload.promptVi || `Bé hãy đọc rõ tiếng Anh: “${ targetText }”...`) }` }</span>
+            : escapeHtml(prompt) }</span>
         </div>
         <div class="sc-actions-row">
           <button type="button" class="sc-btn-mini is-stop" data-sc-action="finish">⏹️ Xong • Chấm điểm</button>
