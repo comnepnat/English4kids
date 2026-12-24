@@ -16813,6 +16813,15 @@ body.little-kids-mode #talk-cefr-filter {
   line-height: 1.4;
 }
 
+.sc-tip-line {
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
 .sc-actions-row {
   display: flex;
   flex-wrap: wrap;
@@ -16843,6 +16852,12 @@ body.little-kids-mode #talk-cefr-filter {
   background: #E0F2FE;
   border-color: #38BDF8;
   color: #0369A1;
+}
+
+.sc-btn-mini.is-self.is-recording {
+  background: #EF4444;
+  border-color: #DC2626;
+  color: #FFFFFF;
 }
 
 .sc-btn-mini.is-self.is-playing {
