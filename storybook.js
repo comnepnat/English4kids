@@ -434,16 +434,20 @@
     scene.id = 'sb-scene';
     scene.innerHTML = `
       <img class="sb-meadow" src="assets/art/storybook/meadow.webp" alt="" draggable="false" />
+      ${ window.StorySky.far() }
       <div class="sb-origin">
         <img class="sb-tree" src="assets/art/storybook/tree.webp" alt="" draggable="false" style="${ at(...TREE) }" />
+        ${ window.StorySky.ground(at(...TREE)) }
         <button type="button" class="sb-play" id="sb-play" style="${ at(...PLAY) }"><span class="sb-round">${ Art.icon('play') }</span><em>Học tiếp</em></button>
         ${ SIGNS.map(([icon, label, color, key, wide, tall]) => `
         <button type="button" class="sb-sign" data-sign="${ key }" style="--c:${ color };${ at(wide, tall) }"><i aria-hidden="true"></i><span>${ Art.icon(icon) }</span><em>${ label }</em></button>`).join('') }
         ${ CAST.map(([id, wide, tall]) => `
         <button type="button" class="sb-ch${ tall[2] ? '' : ' is-wide-only' }" data-ch="${ id }" aria-label="${ WHO[id].name }, ${ WHO[id].role }" style="${ at(wide, tall) }">${ Art.figure(id) }</button>`).join('') }
       </div>
+      ${ window.StorySky.near() }
       <div class="sb-bubble hidden" id="sb-bubble" role="status"><small></small><span></span></div>`;
     home.prepend(scene);
+    window.StorySky.start(scene);
 
     const resize = () => {
       const { width, height } = scene.getBoundingClientRect();

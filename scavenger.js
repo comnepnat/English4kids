@@ -309,6 +309,27 @@
     }, { onFinish: () => coach.finishActive() });
   }
 
+  /* ---------- Animals that come to cheer: other ones each time ---------- */
+  let lastGuests = [];
+
+  function inviteGuests(count) {
+    // characters that are always loaded (the other topics have to be fetched first) and have a call
+    const all = Object.keys(window.AnimalSounds?.CLIPS || {}).filter(id => !id.includes('_') && !lastGuests.includes(id));
+    if (!window.StoryLook || !all.length) return [];
+    lastGuests = Array.from({ length: count }, () => all.splice(Math.floor(Math.random() * all.length), 1)[0]);
+    return lastGuests;
+  }
+
+  const guestHtml = id => `<span class="scav-guest" aria-hidden="true">${ window.StoryLook.figure(id) }</span>`;
+
+  /** They perform one after another; the last one gives its call. */
+  function greetGuests(stage) {
+    const guests = [...stage.querySelectorAll('.scav-guest')];
+    guests.forEach((el, i) => setTimeout(() => {
+      if (el.isConnected) window.CardLife?.cheer(el, { call: i === guests.length - 1 });
+    }, i * 450));
+  }
+
   function renderOfflineStage(autoSpeak = false, toastMsg = '') {
     const stage = $('scav-offline-stage');
     if (!stage) return;
@@ -322,12 +343,14 @@
     if (roundStep === 'done') {
       stage.innerHTML = `
         <div class="scav-done-card">
+          <div class="scav-guests">${ inviteGuests(3).map(guestHtml).join('') }</div>
           <div class="scav-done-emoji" aria-hidden="true">🏆🎉</div>
           <h3>Xuất sắc! Bé hoàn thành cả 5 thử thách Săn Đồ Vật!</h3>
           <p>Thời gian vui vẻ: <strong>${ formatTimer(roundElapsedSec) }</strong> • Thưởng hoàn thành vòng: <strong>+5 ⭐</strong> (Tổng đã săn: ${ sc.completedOffline.length }/${ SCAVENGER_MISSIONS.length } nhiệm vụ)</p>
           <button type="button" class="btn-action-mastered" id="btn-scav-new-round">🔄 Chơi vòng 5 thử thách mới</button>
         </div>
       `;
+      greetGuests(stage);
       $('btn-scav-new-round')?.addEventListener('click', () => {
         if (typeof playSoundEffect === 'function') playSoundEffect('pop');
         startNewOfflineRound();
@@ -346,7 +369,10 @@
       </div>
       ${ toastMsg ? `<div class="scav-toast-ok">${ escapeHtml(toastMsg) }</div>` : '' }
       <div class="scav-mission-card">
-        <div class="scav-mission-icon" aria-hidden="true">${ m.icon }</div>
+        <div class="scav-mission-top">
+          <div class="scav-mission-icon" aria-hidden="true">${ m.icon }</div>
+          ${ roundStep === 'speak' ? inviteGuests(1).map(guestHtml).join('') : '' }
+        </div>
         <h3 class="scav-mission-prompt">${ escapeHtml(m.promptEn) }</h3>
         <div class="scav-word-line">
           <strong>${ escapeHtml(m.word) }</strong>
@@ -379,6 +405,7 @@
       if (typeof window.speakEnglish === 'function') {
         window.speakEnglish(`Awesome! Now say: ${ m.word }!`, 0.9);
       }
+      greetGuests(stage);
     });
 
     $('btn-scav-mic')?.addEventListener('click', () => startOfflineMicCheck(m.word));
