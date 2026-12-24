@@ -13,7 +13,19 @@
 
   /** Topic -> fingerprint of its pack; a new one makes every device fetch the pack again. */
   const PACKS = {
-    animals: 'f3e85697'
+    animals: '6c3d890a', fruits_veggies: '38a09d57', family_people: '721af9d1', body_health: '8c90e906',
+    colors_shapes: '6ed2907d', numbers_time: 'e21d6505', school: '69267497', pre_a1_everyday: 'bfc3dc35',
+    pre_a1_montessori_sensory: '75236e7c', pre_a1_practical_life: 'e9351d7b', food_drinks: '8f614b5a', clothes: '263cb788',
+    home: 'f6ee8e82', toys_play: '3755b880', vehicles: '593a9fde', nature_weather: '5a23d31c',
+    actions_daily: '3c54a5cf', a1_sports_music: '7293015c', a1_nature_botany: '5f66b5c3', a1_crafts_diy: '640fc731',
+    sea_bugs: 'a0837fc3', places: '1d79cc9d', actions_play: 'c7876288', feelings: 'bcbc2c89',
+    opposites: '977aae7b', space_magic: '36e1c652', a2_shopping_cooking: 'd4e09109', a2_jobs_city: 'b2fb8990',
+    a2_geography_continents: '8125a753', a2_math_geometry: 'd9de3428', b1_science_tech: 'a2cfe7e0', b1_environment: '4f93a33a',
+    b1_lifestyle_travel: '6ff3681e', b1_communication: '5cc96263', b1_health_medicine: '4a783ae4', b1_media_arts: 'd6fa1b61',
+    b1_work_finance: 'f3aa12fc', b1_history_culture: '5dd3ba44', b1_ecology_biology: '5c7b95b9', b1_inventors_engineering: 'ed0fd821',
+    b2_critical_thinking: 'ce07825b', b2_society_community: '3d012d2c', b2_future_innovation: '460cada3', b2_academic_debate: 'd0231412',
+    b2_psychology_mind: '3f59b3f1', b2_economics_law: '5bb4a955', b2_earth_cosmos: 'ff835360', b2_academic_verbs: '57dacf53',
+    b2_literature_rhetoric: '047ede27', b2_global_leadership: 'a8f7fdfd'
   };
   const WAIT = 700; // ms a tap may wait for a pack that is still being downloaded
 
@@ -53,6 +65,11 @@
     return topicOf.get(sentence);
   }
 
+  /** Cards that come next, from any topic: have their voice ready before they are read. */
+  function prepare(cards) {
+    cards.forEach(card => { if (card) load(topicFor(card.exampleEn)); });
+  }
+
   /** The recording of a sentence: { url, marks }, or null when there is none (yet). */
   function find(sentence) {
     const topic = topicFor(sentence);
@@ -63,5 +80,5 @@
     ]);
   }
 
-  window.CardVoice = { PACKS, load, find };
+  window.CardVoice = { PACKS, load, prepare, find };
 })();

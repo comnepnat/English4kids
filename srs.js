@@ -646,6 +646,7 @@
       });
     } else drawSrsStudyCard(item, card);
     window.StoryLook?.fetchArt?.(srsSession.queue.slice(0, 5).map(cardOf).filter(Boolean));
+    window.CardVoice?.prepare([card, ...srsSession.queue.slice(0, 1).map(cardOf)]);
   }
 
   function drawSrsStudyCard(item, card) {
