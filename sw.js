@@ -7,7 +7,7 @@
  * - Images, fonts and word-audio MP3s: cache first, so each picture or sound is
  *   downloaded once and then appears instantly.
  */
-const VERSION = 'e4k-v51';
+const VERSION = 'e4k-v52';
 const SHELL_CACHE = `${ VERSION }-shell`;
 const MEDIA_CACHE = `${ VERSION }-media`;
 const VOICE_CACHE = 'e4k-voices'; // recorded sentences: kept when the app is updated, each pack has its own version
@@ -84,6 +84,7 @@ const SHELL_FILES = [
   'milestones.js',
   'backup.js',
   'quest.js',
+  'tricky-words.js',
   'writing.js',
   'journey.js',
   'treehouse.js',

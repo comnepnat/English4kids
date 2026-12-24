@@ -313,6 +313,35 @@ body.sb-field::after {
 .sb-look .sent-option-btn.correct { background: #DDF3E7; box-shadow: 0 0 0 5px #35B58F; }
 .sb-look .sent-option-btn.wrong { background: #FDE6E1; box-shadow: 0 0 0 4px #F2784B; }
 
+/* ---------- Words the child read unclearly (tricky-words.js) ----------------- */
+.tricky-banner { display: flex; align-items: center; gap: 14px; width: 100%; margin: 0 0 14px; padding: 12px 18px 12px 14px; border: 0; border-radius: 28px; background: #FFF1C9; color: var(--sb-navy); font-family: var(--font-display); text-align: left; box-shadow: var(--sb-shadow); cursor: pointer; }
+.tricky-banner.hidden { display: none; }
+.tricky-banner:active { transform: translateY(2px); }
+.tricky-faces { --pic: 54px; display: flex; flex: none; }
+.tricky-faces > span { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 50%; background: #FFFFFF; box-shadow: 0 0 0 3px #FFF1C9; overflow: hidden; }
+.tricky-faces > span + span { margin-left: -16px; }
+.tricky-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.tricky-text strong { font-size: 1.2rem; line-height: 1.25; }
+.tricky-text small { font-size: 0.92rem; font-weight: 700; line-height: 1.35; }
+.tricky-go { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--sb-orange); color: #FFFFFF; font-size: 1.1rem; }
+.tricky-card .sc-tip-line { width: fit-content; max-width: 100%; margin: 0 auto; background: #FFF1C9; }
+.tricky-card .card-mic-feedback { margin-top: 12px; }
+.sb-look .tricky-card :is(.quest-look-art, .quest-intro-art) { --pic: clamp(104px, 21vh, 210px); }
+.sb-look .tricky-card .quest-sound-btn { padding: 8px 16px; font-size: 1rem; }
+.sb-look .tricky-card .btn-speak-mic-card { flex: 1 1 100%; max-width: 340px; min-height: 58px; justify-content: center; font-size: 1.25rem; }
+.sb-look .tricky-card .quest-finish-actions .quest-sound-btn { padding: 12px 22px; font-size: 1.1rem; }
+@media (max-width: 480px) { .tricky-faces > span:nth-child(3) { display: none; } }
+@media (max-height: 740px) {
+  #view-tricky .quest-mode-title { display: none; }
+  .tricky-card { padding-top: 10px; }
+  .tricky-card .quest-intro-word { font-size: 2.1rem; }
+  .tricky-card .quest-intro-vi { margin-bottom: 6px; }
+}
+.tricky-list { display: grid; gap: 8px; margin: 14px auto 18px; padding: 0; max-width: 420px; list-style: none; }
+.tricky-list li { display: flex; align-items: center; gap: 12px; padding: 6px 14px 6px 8px; border-radius: 20px; background: #F3F6FC; font-size: 1.1rem; }
+.tricky-list strong { flex: 1; text-align: left; }
+.tricky-pic { --pic: 48px; width: 48px; height: 48px; display: grid; place-items: center; }
+
 /* ---------- Leo's mission and the exams ------------------------------------- */
 .sb-look :is(.quest-look-art, .quest-intro-art) { --pic: clamp(130px, 26vh, 220px); width: var(--pic); height: var(--pic); }
 .sb-look .quest-option { border: 0; background: #F3F6FC; color: var(--sb-navy); box-shadow: 0 3px 0 #D5DDEF; }

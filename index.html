@@ -1323,6 +1323,27 @@
         </div>
       </section>
 
+      <!-- VIEW: WORDS THE CHILD READ UNCLEARLY -->
+      <section class="view-section" id="view-tricky" aria-label="Luyện đọc từ khó">
+        <div class="quest-top-bar">
+          <button class="btn-back" id="btn-tricky-back" type="button">
+            <span class="back-arrow">⬅</span> Thoát
+          </button>
+          <div class="quest-progress-wrap" aria-hidden="true">
+            <div class="quest-progress-track">
+              <div class="quest-progress-fill" id="tricky-progress-fill"></div>
+              <span class="quest-progress-runner" id="tricky-progress-runner">🦁</span>
+            </div>
+            <span class="quest-progress-goal">🏁</span>
+          </div>
+          <div class="quest-star-pill"><strong id="tricky-count">1/5</strong></div>
+        </div>
+        <h2 class="quest-mode-title">🎤 Luyện đọc từ khó</h2>
+        <div class="quest-stage" id="tricky-stage">
+          <!-- Populated by tricky-words.js -->
+        </div>
+      </section>
+
       <!-- VIEW: STICKER ALBUM -->
       <section class="view-section" id="view-stickers" aria-label="Album sticker">
         <div class="deck-top-bar">
@@ -2142,6 +2163,9 @@
             </div>
           </div>
 
+          <!-- Words read unclearly, filled by tricky-words.js -->
+          <button type="button" class="tricky-banner hidden" id="btn-tricky-open"></button>
+
           <!-- Study Settings & Topic Picker -->
           <div class="srs-controls-card">
             <div class="srs-control-group">
@@ -2905,6 +2929,7 @@
   <script defer src="milestones.js"></script>
   <script defer src="backup.js"></script>
   <script defer src="quest.js"></script>
+  <script defer src="tricky-words.js"></script>
   <script defer src="writing.js"></script>
   <script defer src="journey.js"></script>
   <script defer src="treehouse.js"></script>

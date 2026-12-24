@@ -827,6 +827,46 @@ test('Speech Coach: a word is judged by its sounds, and never passes as another 
   assert.strictEqual(alike[0][4], '', 'A word said well needs no tip');
 });
 
+test('Tricky words: what was read unclearly comes back with its tip until it is read clearly', () => {
+  const box = { window: appSandbox.window, document: { getElementById: () => null, addEventListener() {} }, TOPICS_DATA: vm.runInContext('TOPICS_DATA', appSandbox), state: vm.runInContext('state', appSandbox) };
+  vm.createContext(box);
+  vm.runInContext(read('tricky-words.js'), box);
+  const read1 = (word, heard) => vm.runInContext(`(function () {
+    const res = window.SpeechCoach.evaluatePronunciation(${ JSON.stringify(word) }, ${ JSON.stringify(heard) });
+    window.recordSpeechCoachAttempt(${ JSON.stringify(word) }, res.pct, res.words.filter(w => w.status !== 'exact').map(w => w.word), res.tipVi);
+  })()`, appSandbox);
+  const list = () => [...appSandbox.window.TrickyWords.waiting()].map(({ card, tip }) => `${ card.en }${ tip ? ' + ' + tip.slice(0, 8) : '' }`);
+  vm.runInContext('state.speechStats = { totalAttempts: 0, totalScore: 0, weakWords: {} };', appSandbox);
+  assert.deepStrictEqual(list(), []);
+  read1('Three', 'tree');
+  read1('Elephant', 'hello');
+  read1('The dog barks at the postman.', 'the dog at the postman');
+  assert.deepStrictEqual(list(), ['Elephant', 'Three + Âm “th”:'], 'Least clear first; a word without a card stays out');
+  read1('Three', 'three');
+  assert.deepStrictEqual(list(), ['Elephant'], 'A word read clearly leaves the list');
+  vm.runInContext('state.speechStats = { totalAttempts: 0, totalScore: 0, weakWords: {} };', appSandbox);
+});
+
+test('Talk: the answer belongs to what the child said, accent or not', () => {
+  const src = read('talk.js');
+  const part = (from, to) => src.slice(src.indexOf(from), src.indexOf(to));
+  const box = { window: appSandbox.window };
+  vm.createContext(box);
+  vm.runInContext(`${ read('talk-data.js') }
+    ${ part('  function normalizeWords(', '  function awardStars(') }
+    ${ part('  /** Was this keyword said?', '  let activeTalkFilter') }
+    this.missions = TALK_MISSIONS; this.match = matchUserUtterance;`, box);
+  box.missions.forEach(m => m.turns.forEach(turn => turn.options.forEach(option => {
+    const { replyEn, said } = box.match(option.en.toLowerCase().replace(/[.,!?]/g, ''), turn);
+    assert.strictEqual(replyEn, option.replyEn, `${ m.id }: "${ option.en }" gets the answer to something else`);
+    assert.strictEqual(said, option.en);
+  })));
+  const [feeling, color] = box.missions[0].turns;
+  assert.strictEqual(box.match('i am hoppy', feeling).said, 'I am happy!');
+  assert.strictEqual(box.match('i am sad', feeling).replyEn, feeling.fallbackReplyEn, 'Leo must not be glad that the child is sad');
+  assert.strictEqual(box.match('i like dinosaurs', color).replyEn, color.fallbackReplyEn);
+});
+
 test('Speech Coach: homophone/contraction scoring & weak word pruning on score >= 90', () => {
   const out = vm.runInContext(`
     (function () {

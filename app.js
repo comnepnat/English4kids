@@ -434,7 +434,7 @@ function saveProgress() {
   }
 }
 
-window.recordSpeechCoachAttempt = function (targetText, score, missedWords = []) {
+window.recordSpeechCoachAttempt = function (targetText, score, missedWords = [], tip = '') {
   if (!state.speechStats || typeof state.speechStats !== 'object') {
     state.speechStats = { totalAttempts: 0, totalScore: 0, weakWords: {} };
   }
@@ -477,6 +477,7 @@ window.recordSpeechCoachAttempt = function (targetText, score, missedWords = [])
         lastScore: clamped,
         bestScore: prev ? Math.max(prev.bestScore || 0, clamped) : clamped,
         attempts: (prev ? (prev.attempts || 0) : 0) + 1,
+        tip: tip || (prev && prev.tip) || '', // how to make the sound that slipped
         updatedAt: now
       };
     });

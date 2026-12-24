@@ -422,6 +422,7 @@
     const srs = ensureSrsState();
     const allCounts = computeDeckCounts('all');
 
+    window.TrickyWords?.refreshBanner();
     if ($('srs-stat-new')) $('srs-stat-new').textContent = allCounts.newAvailable;
     if ($('srs-stat-learn')) $('srs-stat-learn').textContent = allCounts.learningDue;
     if ($('srs-stat-due')) $('srs-stat-due').textContent = allCounts.reviewDue;

@@ -154,6 +154,13 @@
   }
 
   let finishFallbackTimer = null;
+  let micReady = false; // the microphone is open: what is said before that is lost
+
+  /** Calls `ready` once the recogniser really listens; some browsers never tell, so a second is enough. */
+  function whenListening(rec, ready) {
+    const timer = setTimeout(ready, 1200);
+    rec.onstart = rec.onaudiostart = () => { clearTimeout(timer); ready(); };
+  }
 
   function stopMicListening() {
     isListening = false;
@@ -188,7 +195,7 @@
       const fallback = typeof getFallbackText === 'function' ? getFallbackText() : '';
       stopMicListening();
       if (fallback && typeof onFinalTranscript === 'function') onFinalTranscript(fallback);
-    }, 650);
+    }, activeMicFinalText || activeMicInterimText ? 1200 : 2800); // phones send the last words late
   }
 
   function updateMicButtonsUI(interimText = '') {
@@ -198,7 +205,7 @@
       const active = isListening && ((id === 'btn-talk-mic' && micTargetMode === 'roleplay') || (id === 'btn-ai-mic' && micTargetMode === 'ai'));
       btn.classList.toggle('is-listening', active);
       btn.innerHTML = active
-        ? '<span class="mic-pulse">🔴</span> Đang nghe bé nói... (Bấm gửi)'
+        ? (micReady ? '<span class="mic-pulse">🔴</span> Đang nghe bé nói... (Bấm gửi)' : '<span class="mic-icon">⏳</span> Đợi một chút xíu nhé...')
         : '<span class="mic-icon">🎙️</span> Bấm để nói tiếng Anh';
     });
 
@@ -207,7 +214,8 @@
     if (liveEl) {
       if (isListening) {
         liveEl.classList.remove('hidden');
-        liveEl.textContent = interimText ? `🎙️ "${ interimText }"` : '🎙️ Bé cứ nói tự nhiên bằng tiếng Anh nhé...';
+        liveEl.textContent = interimText ? `🎙️ "${ interimText }"`
+          : micReady ? '🎙️ Bé cứ nói tự nhiên bằng tiếng Anh nhé...' : '⏳ Micro đang mở, bé đợi một chút xíu nhé...';
       } else if (!interimText) {
         liveEl.classList.add('hidden');
       }
@@ -257,6 +265,9 @@
       updateMicButtonsUI('');
       if (spoken && typeof onFinalTranscript === 'function') {
         onFinalTranscript(spoken);
+      } else if (!spoken && liveEl) {
+        liveEl.classList.remove('hidden');
+        liveEl.textContent = '🎙️ Chưa nghe rõ tiếng bé — bấm Micro thử nói lại hoặc chạm thẻ gợi ý nhé!';
       }
     };
 
@@ -269,8 +280,14 @@
       rec.continuous = false;
 
       isListening = true;
+      micReady = false;
       updateMicButtonsUI('');
       if (typeof playSoundEffect === 'function') playSoundEffect('pop');
+      whenListening(rec, () => {
+        if (recognition !== rec || micReady) return;
+        micReady = true;
+        updateMicButtonsUI([activeMicFinalText, activeMicInterimText].filter(Boolean).join(' '));
+      });
 
       rec.onresult = (ev) => {
         let finalBuf = '';
@@ -281,7 +298,8 @@
           else interim += `${ text } `;
         }
         if (finalBuf.trim()) activeMicFinalText = finalBuf.trim();
-        activeMicInterimText = interim.trim();
+        if (interim.trim() || finalBuf.trim()) activeMicInterimText = interim.trim(); // Android may close with an empty text
+        micReady = true;
         const preview = [activeMicFinalText, activeMicInterimText].filter(Boolean).join(' ').trim();
         updateMicButtonsUI(preview);
       };
@@ -323,43 +341,44 @@
   /* ==========================================================================
      3. ROLEPLAY MODE (100% FREE — 8 BRANCHING MISSIONS)
      ========================================================================== */
+  /** Was this keyword said? By its sounds, so that "tank you" thanks as well; not as a part of another word. */
+  function heardKeyword(keyword, words) {
+    const kw = normalizeWords(keyword);
+    if (kw.length > 1) return ` ${ words.join(' ') } `.includes(` ${ kw.join(' ') } `);
+    const sounds = window.WordSounds;
+    return words.some(w => w === kw[0] || (kw[0].length > 3 && w.startsWith(kw[0]))
+      || (kw[0].length > 2 && w.length > 2 && Boolean(sounds) && (sounds.compare(kw[0], w)?.sim || 0) >= 0.78));
+  }
+
   function matchUserUtterance(userText, turn) {
     const words = normalizeWords(userText);
-    const wordSet = new Set(words);
+    const coach = window.SpeechCoach;
     let bestOpt = null;
     let bestScore = 0;
+    let bestRead = 0;
 
     (turn.options || []).forEach(opt => {
-      const optWords = normalizeWords(opt.en);
-      const kwList = opt.keywords || [];
-      let kwHits = 0;
-      kwList.forEach(kw => {
-        if (userText.toLowerCase().includes(kw.toLowerCase())) kwHits += 1;
-      });
-      let overlap = 0;
-      optWords.forEach(w => { if (wordSet.has(w)) overlap += 1; });
-      const ratio = optWords.length ? overlap / optWords.length : 0;
-      const score = kwHits * 2 + ratio * 3;
+      const kwHits = (opt.keywords || []).filter(kw => heardKeyword(kw, words)).length;
+      // How much of the suggested sentence was read out
+      const read = coach ? coach.evaluatePronunciation(opt.en, userText).score : 0;
+      if (!kwHits && read < 0.75) return;
+      const score = Math.min(kwHits, 3) + read * 5;
       if (score > bestScore) {
         bestScore = score;
+        bestRead = read;
         bestOpt = opt;
       }
     });
 
     let praiseTag = '👍 Rất cố gắng!';
-    if (bestScore >= 3.2 || words.length >= 4) praiseTag = '🌟 Nói cực rõ & tự nhiên!';
-    else if (bestScore >= 1.5 || words.length >= 2) praiseTag = '👏 Phát âm rõ ràng!';
+    if (bestRead >= 0.85 || words.length >= 4) praiseTag = '🌟 Nói cực rõ & tự nhiên!';
+    else if (bestOpt || words.length >= 2) praiseTag = '👏 Phát âm rõ ràng!';
 
-    if (bestOpt && bestScore >= 1.0) {
-      return {
-        replyEn: bestOpt.replyEn,
-        replyVi: bestOpt.replyVi,
-        praiseTag
-      };
-    }
     return {
-      replyEn: turn.fallbackReplyEn || 'Awesome! You spoke English so well!',
-      replyVi: turn.fallbackReplyVi || 'Tuyệt vời! Bạn nói tiếng Anh tốt lắm!',
+      replyEn: bestOpt ? bestOpt.replyEn : turn.fallbackReplyEn || 'Awesome! You spoke English so well!',
+      replyVi: bestOpt ? bestOpt.replyVi : turn.fallbackReplyVi || 'Tuyệt vời! Bạn nói tiếng Anh tốt lắm!',
+      // The sentence was read out: show it as it is written, not "I lie led"
+      said: bestOpt && bestRead >= 0.7 ? bestOpt.en : userText,
       praiseTag
     };
   }
@@ -598,7 +617,7 @@
     if (typeof playSoundEffect === 'function') playSoundEffect('correct');
     missionMessages.push({
       role: 'user',
-      en: cleaned,
+      en: matched.said || cleaned,
       viaMic,
       scoreTag: matched.praiseTag
     });
@@ -1327,7 +1346,7 @@
     if (statusBadge) {
       const labelMap = {
         speaking:  `🔊 ${ mascot.name } đang nói…`,
-        listening: '🎙️ Đến lượt bé nói… (Đang lắng nghe)',
+        listening: callState.micReady ? '🎙️ Đến lượt bé nói… (Đang lắng nghe)' : '⏳ Sắp đến lượt bé, đợi một chút xíu nhé…',
         thinking:  `💭 ${ mascot.name } đang nghĩ…`,
         done:      '🎉 Hoàn thành cuộc gọi! Tuyệt vời quá!',
         idle:      callState.muted
@@ -1431,6 +1450,7 @@
 
     stopCallRecognition();
     callState.status = 'listening';
+    callState.micReady = false;
     callState.liveTranscript = '';
     callState.noteVi = '';
     renderCallOverlayUI();
@@ -1440,6 +1460,11 @@
     try {
       const rec = new Ctor();
       callState.rec = rec;
+      whenListening(rec, () => {
+        if (callState.rec !== rec || callState.micReady) return;
+        callState.micReady = true;
+        renderCallOverlayUI();
+      });
       rec.lang = window.SpeechCoach ? window.SpeechCoach.getRecognitionLang() : 'en-US';
       rec.interimResults = true;
       rec.maxAlternatives = 1;
@@ -1455,7 +1480,8 @@
           else interim += `${ t } `;
         }
         if (finalBuf.trim()) finalSpoken = finalBuf.trim();
-        lastInterim = interim.trim();
+        if (interim.trim() || finalBuf.trim()) lastInterim = interim.trim();
+        callState.micReady = true;
         const preview = [finalSpoken, lastInterim].filter(Boolean).join(' ').trim();
         callState.liveTranscript = preview ? `🎙️ "${ preview }"` : '';
         renderCallOverlayUI();
@@ -1546,7 +1572,7 @@
         : matchUserUtterance(cleaned, turn);
 
       if (typeof playSoundEffect === 'function') playSoundEffect('correct');
-      missionMessages.push({ role: 'user', en: cleaned, viaMic, scoreTag: matched.praiseTag });
+      missionMessages.push({ role: 'user', en: matched.said || cleaned, viaMic, scoreTag: matched.praiseTag });
       renderRoleplayMessages();
 
       const isLast = missionTurnIdx >= activeMission.turns.length - 1;
