@@ -434,6 +434,27 @@ test('Lip-sync: words light up to the end without a character on screen, and at 
   assert.strictEqual(said.length, 0, 'A sentence that was cut short went on');
 });
 
+test('Card voice: every pack holds the sentences of its topic, word by word, under its own fingerprint', () => {
+  const packs = [...read('card-voice.js').match(/const PACKS = \{([\s\S]*?)\};/)[1].matchAll(/(\w+): '(\w+)'/g)];
+  assert(packs.length > 0, 'No recorded topics');
+  const sandbox = {};
+  vm.createContext(sandbox);
+  vm.runInContext(`${ read('vocab-data.js') };this.topics = TOPICS_DATA;`, sandbox);
+  assert.deepStrictEqual(packs.map(p => `${ p[1] }.bin`).sort(), fs.readdirSync(path.join(ROOT, 'assets/audio/cards')).sort(), 'card-voice.js and assets/audio/cards differ');
+  packs.forEach(([, id, print]) => {
+    const data = fs.readFileSync(path.join(ROOT, `assets/audio/cards/${ id }.bin`));
+    assert.strictEqual(require('crypto').createHash('sha256').update(data).digest('hex').slice(0, 8), print, `${ id }: devices would keep the old recordings`);
+    const size = data.readUInt32LE(0);
+    const index = JSON.parse(data.subarray(4, 4 + size));
+    assert.deepStrictEqual(index.map(clip => clip[0]), [...sandbox.topics.find(t => t.id === id).cards].map(c => c.exampleEn), `${ id }: a sentence has no recording`);
+    assert.strictEqual(4 + size + index.reduce((sum, clip) => sum + clip[1], 0), data.length, `${ id }: the recordings do not fill the file`);
+    index.forEach(([sentence, , marks]) => {
+      assert.strictEqual(marks.length, sentence.match(/[A-Za-z][A-Za-z'’-]*/g).length, `${ id }: words without a time in "${ sentence }"`);
+      assert(marks.every((ms, i) => i === 0 || ms > marks[i - 1]), `${ id }: words out of order in "${ sentence }"`);
+    });
+  });
+});
+
 test('Animal sounds: every call is on disk, credited and stored for offline, and its animal exists', () => {
   const sandbox = { window: {}, setTimeout, clearTimeout };
   vm.createContext(sandbox);

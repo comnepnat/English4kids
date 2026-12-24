@@ -945,7 +945,8 @@
               engine: 'mp3',
               chunkIndex: 0,
               chunkCount: 1,
-              chunkText: options.text || ''
+              chunkText: options.text || '',
+              marks: options.marks
             });
           }
         },
@@ -969,6 +970,16 @@
     if (preRecordedUrl && prefs.nativeWordAudio && !(prefs.speechEngine === 'google' && prefs.cloudApiKey)) {
       const ok = await tryPlayDirectAudioUrl(preRecordedUrl, effectiveRate, myToken, hookOpts, 0);
       if (ok || myToken !== speakToken) return;
+    }
+
+    // Example sentences of the word cards, recorded in one pack per topic (card-voice.js, American voice)
+    if (!preRecordedUrl && !cleanWord && window.CardVoice && prefs.nativeWordAudio && prefs.accent !== 'en-GB' && !(prefs.speechEngine === 'google' && prefs.cloudApiKey)) {
+      const clip = await window.CardVoice.find(text);
+      if (myToken !== speakToken) return;
+      if (clip) {
+        const ok = await tryPlayDirectAudioUrl(clip.url, effectiveRate, myToken, { ...hookOpts, marks: clip.marks });
+        if (ok || myToken !== speakToken) return;
+      }
     }
 
     // Priority 0b (Single words): Real human studio MP3 when enabled — never stall >420ms on live taps!
@@ -1043,7 +1054,7 @@
         pass('onSpeechStart', meta);
       },
       onAudioStart(audioEl, meta) {
-        emitMascotSpeech('audio', { id, text: (meta && meta.chunkText) || text, el: audioEl });
+        emitMascotSpeech('audio', { id, text: (meta && meta.chunkText) || text, el: audioEl, marks: meta && meta.marks });
         pass('onAudioStart', audioEl, meta);
       },
       onBoundary(ev) {
