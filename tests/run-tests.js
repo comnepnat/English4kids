@@ -699,6 +699,7 @@ loadScripts(appSandbox, [
   'vocab-data.js',
   'profiles.js',
   'app.js',
+  'word-sounds.js',
   'speech-coach.js',
   'srs.js',
   'parent.js',
@@ -803,6 +804,27 @@ test('Speech Coach: on Android the recogniser has the microphone for itself and 
   assert.deepStrictEqual(quiet.seen, ['listening', 'idle', 'silence']);
   const computer = await listen('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0.0.0', rec => { rec.onresult(text('cow', true)); rec.onend(); });
   assert.strictEqual(computer.recorded, 1, 'Computers keep the recording to listen back');
+});
+
+test('Speech Coach: a word is judged by its sounds, and never passes as another card of the lesson', () => {
+  const { alike, wrong, unknown } = vm.runInContext(`(function () {
+    const score = (target, heard) => window.SpeechCoach.evaluatePronunciation(target, heard);
+    const wrong = [];
+    TOPICS_DATA.forEach(topic => {
+      const words = topic.cards.map(c => c.en).filter(w => /^[A-Za-z]+$/.test(w));
+      words.forEach(a => words.forEach(b => { if (a !== b && score(a, b).passed) wrong.push(a + ' < ' + b); }));
+    });
+    const unknown = TOPICS_DATA.flatMap(t => t.cards.map(c => c.en.toLowerCase())).filter(w => /^[a-z]+$/.test(w) && !window.WordSounds.soundsOf(w));
+    const alike = [['Whale', 'wail'], ['Three', 'tree'], ['Sheep', 'ship'], ['Goat', 'go'], ['Bee', 'b'], ['Sheep', 's***'], ['Goat', 'xyzzy'], ['Cat', 'the cat']]
+      .map(([t, h]) => { const r = score(t, h); return [t, h, r.stars, r.heard, r.tipVi]; });
+    return { alike, wrong, unknown };
+  })()`, appSandbox);
+  assert.deepStrictEqual([...unknown], [], 'Cards without sounds in word-sounds.js');
+  assert.deepStrictEqual([...wrong], []);
+  assert.deepStrictEqual([...alike].map(row => row.slice(0, 4).join(' | ')), ['Whale | wail | 3 | Whale', 'Three | tree | 2 | tree', 'Sheep | ship | 2 | ship',
+    'Goat | go | 2 | go', 'Bee | b | 3 | Bee', 'Sheep | s*** | 2 | …', 'Goat | xyzzy | 1 | xyzzy', 'Cat | the cat | 3 | the cat']);
+  assert(/th/.test(alike[1][4]) && /âm cuối “t”/.test(alike[3][4]), 'The tip must name the sound that slipped');
+  assert.strictEqual(alike[0][4], '', 'A word said well needs no tip');
 });
 
 test('Speech Coach: homophone/contraction scoring & weak word pruning on score >= 90', () => {

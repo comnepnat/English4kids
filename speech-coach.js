@@ -335,7 +335,55 @@
     if (sim >= 0.55 && (!isMultiWord || maxLen >= 4)) {
       return { sim, status: 'close' };
     }
+    if (isMultiWord && tw.length >= 3 && hw.length >= 2 && typeof window !== 'undefined' && window.WordSounds) {
+      const sound = window.WordSounds.compare(tw, hw);
+      if (sound && sound.sim >= 1) return { sim: 1, status: 'exact' };
+      if (sound && sound.sim >= 0.68) return { sim: sound.sim, status: 'close' };
+    }
     return { sim, status: 'miss' };
+  }
+
+  let lessonsOfWord = null;
+  /** Another card of the same lesson is another word however alike it sounds: the child has that picture too. */
+  function isSiblingCard(target, heard) {
+    if (typeof TOPICS_DATA === 'undefined') return false;
+    if (!lessonsOfWord) {
+      lessonsOfWord = new Map();
+      TOPICS_DATA.forEach(topic => topic.cards.forEach(card => {
+        const word = normalizeForCompare(card.en);
+        lessonsOfWord.set(word, (lessonsOfWord.get(word) || []).concat(topic.id));
+      }));
+    }
+    const lessons = lessonsOfWord.get(heard);
+    return Boolean(lessons && (lessonsOfWord.get(target) || []).some(id => lessons.includes(id)));
+  }
+
+  /**
+   * One word, judged by its sounds (word-sounds.js). null = not all the words are known, then the spelling decides.
+   * Alike is worth two stars at most; three are for the word itself.
+   */
+  function scoreBySound(target, spoken, heardRaw) {
+    const Sounds = typeof window !== 'undefined' ? window.WordSounds : null;
+    if (!Sounds || !Sounds.soundsOf(target)) return null;
+    // The recogniser hides words it finds rude ("s***"), which a child's "sheet" may well turn into
+    const hidden = /(?:^|\s)([a-z])(\*{2,})/i.exec(heardRaw);
+    if (hidden && hidden[1].toLowerCase() === target[0] && Math.abs(hidden[0].trim().length - target.length) <= 1) {
+      return { sim: 0.7, slip: null };
+    }
+    if (spoken.some(word => !Sounds.soundsOf(word))) return null;
+    let best = { sim: 0, slip: null };
+    const offer = found => { if (found && found.sim > best.sim) best = found; };
+    spoken.forEach(word => {
+      if (target.length >= 4 && (`${ word }s` === target || `${ target }s` === word)) { offer({ sim: 0.92, slip: null }); return; }
+      const found = Sounds.compare(target, word);
+      if (found.sim >= 1) offer(found);
+      else offer({ sim: Math.min(found.sim, isSiblingCard(target, word) ? 0.5 : 0.79), slip: isSiblingCard(target, word) ? null : found.slip });
+    });
+    if (spoken.length > 1 && spoken.length < 5) {
+      const joined = Sounds.compareJoined(target, spoken);
+      offer(joined && { sim: Math.min(joined.sim, 0.79), slip: joined.slip });
+    }
+    return best;
   }
 
   function buildWordEval(displayToken, normTargetWords, spokenPool, spokenJoined, isMultiWord) {
@@ -428,6 +476,20 @@
         words: displayTokens.map(w => ({ word: w, norm: normalizeForCompare(w), sim: 1.0, status: 'exact' })),
         hits: displayTokens.length,
         total: displayTokens.length
+      };
+    }
+
+    const sound = isMultiWord ? null : scoreBySound(targetNorm, normSpokenWords, heardClean);
+    if (sound) {
+      const status = sound.sim >= 0.9 ? 'exact' : sound.sim >= 0.55 ? 'close' : 'miss';
+      return {
+        score: sound.sim,
+        // "wail" for "Whale" was said well: showing the other spelling would only puzzle
+        heard: sound.sim >= 1 ? displayTokens[0] : heardClean.replace(/\S*\*\S*/g, '…'),
+        words: [{ word: displayTokens[0], norm: targetNorm, sim: sound.sim, status }],
+        hits: status === 'exact' ? 1 : 0,
+        total: 1,
+        tipVi: sound.sim >= 0.45 && sound.sim < 0.9 ? window.WordSounds.tipFor(sound.slip) : ''
       };
     }
 
@@ -544,6 +606,7 @@
       words: best.words,
       hits: best.hits,
       total: best.total,
+      tipVi: best.tipVi || '',
       praiseVi
     };
   }
@@ -896,7 +959,7 @@
     sess.startedAt = Date.now();
     rec.lang = getRecognitionLang();
     rec.interimResults = true;
-    rec.maxAlternatives = 3;
+    rec.maxAlternatives = 5;
     rec.continuous = false;
 
     rec.onstart = rec.onaudiostart = () => markReady(sess);
@@ -1074,7 +1137,7 @@
     const wantsMedia = opts.recordAudio !== false && isRecordingSupported();
 
     // Case A: No SpeechRecognition API available
-    if (!isRecognitionSupported()) {
+    if (opts.voiceOnly || !isRecognitionSupported()) {
       if (wantsMedia) {
         sess.recordOnly = true;
         startParallelMedia(sess).then(ok => {
@@ -1088,7 +1151,7 @@
             }
             return;
           }
-          sess.maxMs = Math.min(maxMs, 5500);
+          sess.maxMs = opts.voiceOnly ? maxMs : Math.min(maxMs, 5500);
           markReady(sess);
         });
         return sess;
@@ -1261,6 +1324,35 @@
     } catch { /* ignore */ }
   }
 
+  /** Where the recogniser needs the microphone for itself, the child says it once more for the recorder alone. */
+  function recordVoice(container, payload, handlers, btn) {
+    const label = btn.innerHTML;
+    const words = String(payload.targetText || '').split(/\s+/).length;
+    let peak = 0;
+    let lastLoud = 0;
+    startSession({
+      id: 'voice-only',
+      voiceOnly: true,
+      maxDurationMs: Math.min(14000, 3500 + words * 700),
+      onStateChange(st) {
+        btn.classList.toggle('is-recording', st === 'listening');
+        btn.innerHTML = st === 'listening' ? '🔴 Đọc đi nào…' : label;
+      },
+      onLevel(level) {
+        peak = Math.max(peak, level);
+        if (peak < 0.12) return;
+        if (level > peak * 0.25) lastLoud = Date.now();
+        else if (Date.now() - lastLoud > 1100) finishActive(); // the child has stopped talking
+      },
+      onEmpty(info) {
+        if (!container.isConnected || !info || !info.audioUrl) return;
+        renderFeedback(container, { ...payload, bonusStars: 0, media: { audioUrl: info.audioUrl, audioBlob: info.audioBlob, mimeType: info.mimeType } }, handlers);
+        playSelfAudio(info.audioUrl, container.querySelector('[data-sc-action="self"]'));
+      },
+      onError() { btn.innerHTML = '🎙️ Chưa mở được micro'; }
+    });
+  }
+
   function bindMiniClick(el, fn) {
     if (!el) return;
     el.addEventListener('click', (ev) => {
@@ -1277,6 +1369,7 @@
     const media = payload.media || null;
     const hasAudio = Boolean(media && media.audioUrl);
     const hasAi = Boolean(media && media.audioBlob && getGeminiConfig().apiKey);
+    const canRecord = !hasAudio && Boolean(targetText) && concurrentStreamUnsupported && isRecordingSupported();
     const baseCls = payload.baseClass !== undefined ? payload.baseClass : 'card-mic-feedback';
 
     container.classList.remove('hidden');
@@ -1335,8 +1428,10 @@
         ${ chipsHtml ? `<div class="sc-words-row">${ chipsHtml }</div>` : '' }
         <div class="sc-heard-line">💬 Máy nghe: <em>“${ escapeHtml(res.heard || '...') }”</em></div>
         <div class="sc-praise-line">${ escapeHtml(payload.praiseOverride || res.praiseVi) }</div>
+        ${ res.tipVi ? `<div class="sc-tip-line">💡 ${ escapeHtml(res.tipVi) }</div>` : '' }
         <div class="sc-actions-row">
           ${ targetText ? `<button type="button" class="sc-btn-mini" data-sc-action="model">🔊 Nghe mẫu</button>` : '' }
+          ${ canRecord ? `<button type="button" class="sc-btn-mini is-self" data-sc-action="record">🎙️ Thu giọng bé</button>` : '' }
           ${ hasAudio ? `<button type="button" class="sc-btn-mini is-self" data-sc-action="self">🎧 Nghe giọng bé</button>` : '' }
           ${ handlers.onRetry ? `<button type="button" class="sc-btn-mini is-retry" data-sc-action="retry">🔄 Đọc lại</button>` : '' }
           ${ hasAi ? `<button type="button" class="sc-btn-mini is-ai" data-sc-action="ai">✨ AI góp ý</button>` : '' }
@@ -1359,6 +1454,12 @@
       const selfBtn = container.querySelector('[data-sc-action="self"]');
       bindMiniClick(selfBtn, () => playSelfAudio(media.audioUrl, selfBtn));
       bindMiniClick(container.querySelector('[data-sc-action="retry"]'), handlers.onRetry);
+
+      const recordBtn = container.querySelector('[data-sc-action="record"]');
+      bindMiniClick(recordBtn, () => {
+        if (isActive('voice-only')) finishActive();
+        else recordVoice(container, payload, handlers, recordBtn);
+      });
 
       const aiBtn = container.querySelector('[data-sc-action="ai"]');
       const aiBox = container.querySelector('[data-sc-ai-box]');
