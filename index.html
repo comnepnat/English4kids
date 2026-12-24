@@ -936,6 +936,19 @@
           <div class="pd-forgotten-list" id="pd-speech-weak-list"></div>
         </div>
 
+        <!-- 3C. How to use a word card together (used to stand on the back of every card) -->
+        <div class="pd-card">
+          <div class="pd-card-head">
+            <h2>🌿 Học Thẻ Từ Cùng Con (Theo Montessori)</h2>
+            <span class="pd-card-sub">Mỗi thẻ chỉ cần khoảng một phút</span>
+          </div>
+          <ul class="pd-tips">
+            <li><strong>Từ chỉ người, vật (danh từ):</strong> cùng con xem hình, đọc rõ từ đó, rồi đố con tự đặt một câu có thật trong nhà.</li>
+            <li><strong>Từ chỉ hành động (động từ):</strong> vừa đọc to vừa làm động tác. Con đọc, bố mẹ làm, rồi đổi vai.</li>
+            <li><strong>Từ chỉ tính chất (tính từ):</strong> đọc từ rồi thi nhau tìm một món quanh nhà có tính chất đó, sờ thử nếu được.</li>
+          </ul>
+        </div>
+
         <!-- 4. Eye-Break Screen-Time Guard & 4-Digit PIN Setup -->
         <div class="pd-two-col">
           <div class="pd-card">
@@ -1417,13 +1430,8 @@
                 </div>
               </div>
 
-              <!-- BACK SIDE: Vietnamese Meaning + Example Sentence + Fun Fact -->
+              <!-- BACK SIDE: Vietnamese meaning + example sentence, nothing else to read -->
               <div class="flashcard-face flashcard-back" id="card-back-face">
-                <div class="card-top-meta">
-                  <span class="card-back-tag">🇻🇳 Nghĩa Tiếng Việt & Ví dụ</span>
-                  <button class="btn-flip-back" id="btn-flip-to-front" type="button">🔄 Lật lại mặt trước</button>
-                </div>
-
                 <div class="back-header-row">
                   <div class="mini-illustration" id="back-mini-illustration">🦁</div>
                   <div class="back-word-titles">
@@ -1434,27 +1442,17 @@
                 </div>
 
                 <div class="example-sentence-card">
-                  <div class="example-label">💬 Câu ví dụ giao tiếp:</div>
                   <p class="example-en" id="card-example-en">"The lion is the king of the jungle."</p>
                   <p class="example-vi" id="card-example-vi">Sư tử là chúa tể rừng xanh.</p>
                   <div class="example-audio-row">
                     <button class="btn-speak-sentence" id="btn-speak-sentence" type="button">
-                      🔊 Nghe đọc cả câu
+                      🔊 Nghe cả câu
                     </button>
                     <button class="btn-speak-mic-card is-sentence" id="btn-speak-practice-sentence" type="button">
-                      🎙️ Bé đọc cả câu
+                      🎙️ Bé đọc
                     </button>
                   </div>
                   <div class="card-mic-feedback hidden" id="card-sent-mic-feedback" role="status"></div>
-                </div>
-
-                <div class="fun-fact-box" id="card-fun-fact">
-                  <span class="fact-icon">💡</span>
-                  <p id="card-fact-text">Mẹo nhớ: Sư tử kêu "Grừm!" và có chiếc bờm xù thật oai vệ!</p>
-                </div>
-
-                <div class="card-flip-hint">
-                  <span>👆 Chạm vào thẻ để quay lại mặt trước</span>
                 </div>
               </div>
             </div>
@@ -1464,7 +1462,7 @@
             <!-- Bottom Action Bar under Card -->
             <div class="card-bottom-actions">
               <button class="btn-action-flip" id="btn-toggle-flip" type="button">
-                <span class="bi">🔄</span> Lật thẻ xem nghĩa
+                <span class="bi">🔄</span> <span id="toggle-flip-text">Lật thẻ xem nghĩa</span>
               </button>
               <button class="btn-action-mastered" id="btn-mark-learned" type="button">
                 <span id="mark-learned-icon">⭐</span>
