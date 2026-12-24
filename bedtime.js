@@ -268,7 +268,7 @@
         navigator.mediaSession.metadata = new MediaMetadata({
           title: title || 'English4Kids Audio',
           artist: artist || 'English4Kids • Nghe Rảnh Tay',
-          album: prefs.source === 'books' ? '16 Truyện Tranh Giọng Studio' : 'Chuỗi Từ Vựng Theo Chặng',
+          album: prefs.source === 'books' ? '19 Truyện Tranh Giọng Studio' : 'Chuỗi Từ Vựng Theo Chặng',
           artwork: artworkSrc ? [{ src: artworkSrc, sizes: '512x512', type: 'image/webp' }] : []
         });
       }

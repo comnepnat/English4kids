@@ -965,7 +965,7 @@
     const isInstantTap = Boolean(options && options.instant);
     const hookOpts = options ? { ...options, text } : { text };
 
-    // Priority 0a (Pre-recorded Studio Audiobook MP3 for 16 storybooks — 0ms latency, Kokoro-82M fp32):
+    // Priority 0a (Pre-recorded Studio Audiobook MP3 for 19 storybooks — 0ms latency, Kokoro-82M fp32):
     // Played immediately unless user explicitly activated Google Cloud TTS with an API key.
     if (preRecordedUrl && prefs.nativeWordAudio && !(prefs.speechEngine === 'google' && prefs.cloudApiKey)) {
       const ok = await tryPlayDirectAudioUrl(preRecordedUrl, effectiveRate, myToken, hookOpts, 0);
