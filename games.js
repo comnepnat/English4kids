@@ -1084,6 +1084,7 @@
       finishSentenceGame();
       return;
     }
+    window.CardVoice?.prepare([card, st.queue[st.index + 1]]);
     st.locked = false;
     updateSentenceHud();
 

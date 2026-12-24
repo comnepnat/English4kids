@@ -53,6 +53,11 @@
     return topicOf.get(sentence);
   }
 
+  /** Cards that come next, from any topic: have their voice ready before they are read. */
+  function prepare(cards) {
+    cards.forEach(card => { if (card) load(topicFor(card.exampleEn)); });
+  }
+
   /** The recording of a sentence: { url, marks }, or null when there is none (yet). */
   function find(sentence) {
     const topic = topicFor(sentence);
@@ -63,5 +68,5 @@
     ]);
   }
 
-  window.CardVoice = { PACKS, load, find };
+  window.CardVoice = { PACKS, load, prepare, find };
 })();
