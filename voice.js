@@ -881,8 +881,9 @@
           synth.speak(utterance);
         });
 
-        // Wait briefly for utterance.onstart so Karaoke syncs to actual voice onset, with fast safety net
-        setTimeout(() => { if (!settled) notifyStart(); }, 220);
+        // The words light up from utterance.onstart, when the voice is really heard. Android can need more than half
+        // a second for that; the timer is only for engines that never report it.
+        setTimeout(() => { if (!settled) notifyStart(); }, 900);
 
         // Safety net in case the browser never reports the end of speech.
         const estimateMs = 2500 + (text.length * 95) / rate;
@@ -1061,7 +1062,7 @@
     const notifyEnd = () => {
       if (endNotified) return;
       endNotified = true;
-      emitMascotSpeech('end', { id: myToken });
+      emitMascotSpeech('end', { id: myToken, done: myToken === speakToken }); // done = said to the end, not cut short
       if (options && typeof options.onSpeechEnd === 'function') {
         try { options.onSpeechEnd(); } catch (e) { /* ignore */ }
       }
