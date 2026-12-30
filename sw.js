@@ -3,7 +3,7 @@
  *
  * - App code (HTML/JS/CSS): network first, so a new version on GitHub Pages shows up
  *   right away; the cached copy is used only when offline.
- * - Artwork per topic (storybook/*.js) and animal calls: cache first; every version has its own copy.
+ * - Artwork per topic (storybook/*.js), animal calls and letter sounds: cache first; every version has its own copy.
  * - Images, fonts and word-audio MP3s: cache first, so each picture or sound is
  *   downloaded once and then appears instantly.
  */
@@ -33,6 +33,12 @@ const ANIMAL_CALLS = [
   'lion', 'monkey', 'mosquito', 'mouse', 'owl', 'penguin', 'pig', 'puppy', 'rabbit', 'rooster', 'sheep',
   'tiger', 'turkey', 'wasp', 'whale', 'zebra'
 ].map(name => `assets/audio/animals/${ name }.mp3`);
+
+// Sounds of the letters, see SOUND_CLIPS in phonics.js
+const LETTER_SOUNDS = [
+  'a', 'ar', 'ay', 'b', 'ch', 'd', 'e', 'ee', 'er', 'eye', 'f', 'fr', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'ng',
+  'o', 'oh', 'oo', 'or', 'p', 'qu', 'r', 's', 'sh', 'st', 't', 'th', 'tr', 'u', 'v', 'w', 'x', 'y', 'you', 'z'
+].map(name => `assets/audio/phonics/${ name }.mp3`);
 
 const SHELL_FILES = [
   './',
@@ -97,7 +103,8 @@ const SHELL_FILES = [
   'assets/icons/icon-192.png',
   'assets/icons/icon-512.png',
   ...TOPIC_ART,
-  ...ANIMAL_CALLS
+  ...ANIMAL_CALLS,
+  ...LETTER_SOUNDS
 ];
 
 self.addEventListener('install', event => {
@@ -179,8 +186,8 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-  // The artwork of a topic and the calls of the animals belong to this version of the app, so the stored copy opens at once
-  if (url.origin === self.location.origin && /\/(storybook\/\w+\.js|assets\/audio\/animals\/\w+\.mp3)$/.test(url.pathname)) {
+  // The artwork of a topic, the calls of the animals and the letter sounds belong to this version of the app, so the stored copy opens at once
+  if (url.origin === self.location.origin && /\/(storybook\/\w+\.js|assets\/audio\/(animals|phonics)\/\w+\.mp3)$/.test(url.pathname)) {
     event.respondWith(cacheFirst(request, SHELL_CACHE));
     return;
   }

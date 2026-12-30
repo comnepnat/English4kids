@@ -1306,6 +1306,40 @@ test('Phonics: 9 blend families (+all), 53 blend words, and 50 unique Sight Word
   assert.strictEqual(out.uniqueSightCount, 50, `Expected 50 unique Sight Words, got ${ out.uniqueSightCount }`);
 });
 
+test('Phonics: every sound of the letters and words has a recording on disk, credited and stored for offline', () => {
+  const code = read('phonics.js');
+  const clips = eval(`(${ /const SOUND_CLIPS = (\{[\s\S]*?\});/.exec(code)[1] })`);
+  const needed = [...new Set([...code.matchAll(/(?:phonicsIpa|speak: '[^']+', ipa): '\/([^/]+)\/'/g)].map(m => m[1]))];
+  assert(needed.length > 35, `Only ${ needed.length } sounds found in phonics.js`);
+  assert.deepStrictEqual(Object.keys(clips).sort(), needed.sort(), 'SOUND_CLIPS and the sounds in the lessons differ');
+  const onDisk = fs.readdirSync(path.join(ROOT, 'assets/audio/phonics')).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4)).sort();
+  assert.deepStrictEqual(Object.values(clips).sort(), onDisk, 'SOUND_CLIPS and assets/audio/phonics differ');
+  const stored = read('sw.js').match(/const LETTER_SOUNDS = \[([\s\S]*?)\]/)[1].match(/\w+/g).sort();
+  assert.deepStrictEqual(stored, onDisk, 'sw.js LETTER_SOUNDS and assets/audio/phonics differ');
+  const credits = read('assets/audio/phonics/CREDITS.md');
+  onDisk.forEach(name => assert(credits.includes(`| ${ name }.mp3 |`), `${ name } has no credit`));
+});
+
+test('Phonics: a letter is its sound twice and then a word, and anything else that is said ends the series', async () => {
+  const played = [];
+  const Audio = function () { this.pause = () => {}; this.play = () => { played.push(this.src); setTimeout(() => this.onended && this.onended(), 5); return Promise.resolve(); }; };
+  const box = createAppSandbox({ Audio, setTimeout, clearTimeout });
+  loadScripts(box, ['vocab-data.js', 'profiles.js', 'app.js', 'voice.js', 'phonics.js']);
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const { speakEnglish } = box;
+  const said = [];
+  box.speakEnglish = (text, rate, options) => { said.push(text); return speakEnglish(text, rate, options || { audioUrl: 'word.mp3', letterSound: true }); };
+  await box.speakLetter(vm.runInContext('PHONICS_ALPHABET_DATA[1]', box), true);
+  assert.deepStrictEqual(said.splice(0), ['B', 'buh', 'buh', 'ball']);
+  assert.deepStrictEqual(played.splice(0), ['word.mp3', 'assets/audio/phonics/b.mp3', 'assets/audio/phonics/b.mp3', 'word.mp3']);
+  const series = box.speakLetter(vm.runInContext('PHONICS_ALPHABET_DATA[1]', box));
+  await wait(50); // in the pause after the first sound
+  box.speakEnglish('lion');
+  await series;
+  await wait(400);
+  assert.deepStrictEqual(said, ['buh', 'lion'], 'The series went on over what was said after it');
+});
+
 test('Writing: evaluateFreeWriteOffline rejects short/missing-target and passes valid sentences', () => {
   const out = vm.runInContext(`
     (function () {

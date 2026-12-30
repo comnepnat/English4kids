@@ -967,7 +967,8 @@
 
     // Priority 0a (Pre-recorded Studio Audiobook MP3 for 19 storybooks — 0ms latency, Kokoro-82M fp32):
     // Played immediately unless user explicitly activated Google Cloud TTS with an API key.
-    if (preRecordedUrl && prefs.nativeWordAudio && !(prefs.speechEngine === 'google' && prefs.cloudApiKey)) {
+    // The sound of a letter is always the recording: every engine reads "b" as a letter name and "buh" as a word.
+    if (preRecordedUrl && (options.letterSound || (prefs.nativeWordAudio && !(prefs.speechEngine === 'google' && prefs.cloudApiKey)))) {
       const ok = await tryPlayDirectAudioUrl(preRecordedUrl, effectiveRate, myToken, hookOpts, 0);
       if (ok || myToken !== speakToken) return;
     }
@@ -1083,6 +1084,20 @@
       .catch(() => {})
       .finally(notifyEnd);
     return currentSpeech;
+  };
+
+  /**
+   * Says several things one after the other, each to its end: a list of speakEnglish arguments.
+   * Anything else that is said (or a stop) in the meantime ends the series.
+   */
+  window.speakInTurn = async function (steps, gap = 260) {
+    for (const step of steps) {
+      const said = window.speakEnglish(...step);
+      const myToken = speakToken;
+      await said;
+      await new Promise(resolve => setTimeout(resolve, gap));
+      if (myToken !== speakToken) return;
+    }
   };
 
   /**

@@ -444,11 +444,8 @@
 
   function speakCurrentPhoneme(includeWord = true) {
     const obj = getCurrentLetterObj();
-    if (typeof window.speakEnglish !== 'function' || !obj) return;
-    const text = includeWord
-      ? `${ obj.phonicsSpeak }`
-      : `${ obj.letter }, ${ obj.phonicsSpeak }`;
-    window.speakEnglish(text, 0.84);
+    if (typeof window.speakLetter !== 'function' || !obj) return;
+    window.speakLetter(obj, !includeWord);
   }
 
   /* ==========================================================================
@@ -921,9 +918,7 @@
 
     // Speak phoneme + example word right after finishing!
     setTimeout(() => {
-      if (typeof window.speakEnglish === 'function') {
-        window.speakEnglish(`${ obj.letter }! ${ obj.phonicsSpeak }!`, 0.86);
-      }
+      if (typeof window.speakLetter === 'function') window.speakLetter(obj, true);
     }, 220);
   }
 

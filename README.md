@@ -34,6 +34,7 @@ https://comnepnat.github.io/English4kids/
 
 ### 4. ABC, Tập Tô & Phonics (Science of Reading)
 - **26 chữ cái A–Z & 8 âm ghép đôi** (`sh, ch, th, wh, ph, ck, ng, oo`) kèm hát A–Z và bài tập đọc.
+- **🔊 41 âm thu sẵn** (`/b/`, `/æ/`, `/ʃ/`…): bé nghe đúng âm của chữ thay vì giọng máy đọc thành "buh", "ah"; dùng được offline.
 - **✏️ Tập tô cảm ứng** chữ Hoa (`A–Z`) & chữ Thường (`a–z`) có mũi tên dẫn nét.
 - **🧩 9 nhóm ghép vần (53 từ)**: `-AT/-AN`, `-OG/-OX`, `-UN/-UG`, `-IG/-IN`, `-ED/-EN`, `SH/CH/TH`, **`Magic E (a_e / i_e / o_e / u_e)`** (có đánh dấu âm E câm), **`Nguyên âm đôi (ee / ea / ai / oa)`** và **`Âm R (ar / or / ir)`**.
 - **⭐ 50 Sight Words (Dolch/Fry)** nhìn đọc ngay, kèm câu mẫu, chấm phát âm **SpeechCoach** và đánh dấu thuộc (+1 ⭐).
