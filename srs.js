@@ -63,6 +63,14 @@
     return state.srs;
   }
 
+  /**
+   * A word in review is due on its day, not at the minute of the last answer: what was learned at 5 pm is there
+   * again the next day at 4 pm too. `getEndOfDay` is the first moment that belongs to tomorrow.
+   */
+  function getEndOfDay(now = Date.now()) {
+    return new Date(now).setHours(24, 0, 0, 0);
+  }
+
   function getCardRecord(cardId) {
     ensureSrsState();
     return state.srs.cards[cardId] || {
@@ -208,6 +216,7 @@
   function computeDeckCounts(deckKey, ignoreDailyNewCap = false) {
     const srs = ensureSrsState();
     const now = Date.now();
+    const endOfDay = getEndOfDay(now);
     const cards = getCardsForDeck(deckKey);
     const remainingNewAllowance = ignoreDailyNewCap
       ? 9999
@@ -229,7 +238,7 @@
           if (!rec.due || rec.due <= now + LEARN_AHEAD_MS) learningDue++;
         } else if (rec.state === 'review') {
           if (rec.interval >= 21) mature++;
-          if (!rec.due || rec.due <= now) reviewDue++;
+          if (!rec.due || rec.due < endOfDay) reviewDue++;
         }
       }
     }
@@ -250,6 +259,7 @@
   function buildQueueForDeck(deckKey, options = {}) {
     const srs = ensureSrsState();
     const now = Date.now();
+    const endOfDay = getEndOfDay(now);
     const cards = getCardsForDeck(deckKey);
     const extraNew = options.extraNew || 0;
     const cram = !!options.cram;
@@ -267,7 +277,7 @@
           learningList.push({ cardId: c.id, bucket: 'learning', due: rec.due || 0 });
         }
       } else if (rec.state === 'review') {
-        if (cram || !rec.due || rec.due <= now) {
+        if (cram || !rec.due || rec.due < endOfDay) {
           reviewList.push({ cardId: c.id, bucket: 'review', due: rec.due || 0 });
         }
       }
@@ -295,9 +305,21 @@
     return [...learningList, ...reviewList, ...chosenNew];
   }
 
+  /** Different words learned, reviewed or missed since midnight. */
+  function countWordsToday() {
+    const midnight = new Date().setHours(0, 0, 0, 0);
+    return Object.values(state.srs.cards).filter(rec => rec && (rec.lastReview || 0) >= midnight).length;
+  }
+
   /* ------------------------------------------------------------------
      Public Hooks for app.js & milestones.js
      ------------------------------------------------------------------ */
+  /** Is it time to ask this word again? */
+  window.isSrsDue = function (rec) {
+    if (!rec || rec.state === 'new') return false;
+    return rec.state === 'review' ? (rec.due || 0) < getEndOfDay() : (rec.due || 0) <= Date.now();
+  };
+
   window.getSrsSummary = function () {
     const srs = ensureSrsState();
     const counts = computeDeckCounts('all');
@@ -305,6 +327,7 @@
       ...counts,
       dueActionable: counts.learningDue + counts.reviewDue,
       reviewedToday: srs.stats.reviewedToday,
+      wordsToday: countWordsToday(),
       streakDays: srs.stats.streakDays,
       totalReviews: srs.stats.totalReviews
     };
@@ -314,13 +337,16 @@
    * Record an answer from a game-style review (Leo's daily quest, quick checks):
    * applies the SM-2 schedule, daily stats and streak. Stars/sounds are left to the caller.
    * rating: 1 = wrong, 2 = right after a mistake, 3 = right first time.
+   * A right answer before the word's day leaves its day as it is: playing a round again and again in one
+   * afternoon does not show that the word will be remembered for weeks.
    */
   window.srsRecordAnswer = function (cardId, rating) {
     const srs = ensureSrsState();
     const prev = srs.cards[cardId];
     const wasNew = !prev || prev.state === 'new';
-    const scheduled = computeNextSchedule(getCardRecord(cardId), rating);
-    srs.cards[cardId] = scheduled.record;
+    const isEarly = prev && prev.state === 'review' && rating > 1 && !window.isSrsDue(prev);
+    const record = isEarly ? { ...prev, lastReview: Date.now() } : computeNextSchedule(getCardRecord(cardId), rating).record;
+    srs.cards[cardId] = record;
 
     const today = todayStr();
     if (srs.stats.lastStudyDate !== today) {
@@ -334,7 +360,7 @@
     srs.stats.totalReviews += 1;
     if (wasNew) srs.stats.newToday += 1;
     if (rating >= 3) state.learnedIds.add(cardId);
-    return scheduled.record;
+    return record;
   };
 
   window.getSrsRecord = function (cardId) {
@@ -853,8 +879,8 @@
 
     // Tomorrow forecast
     const srs = ensureSrsState();
-    const tomorrowEnd = Date.now() + DAY_MS;
-    const dueTomorrow = Object.values(srs.cards).filter(r => r.state === 'review' && r.due <= tomorrowEnd).length;
+    const tomorrowEnd = getEndOfDay(Date.now() + DAY_MS);
+    const dueTomorrow = Object.values(srs.cards).filter(r => r.state === 'review' && r.due < tomorrowEnd).length;
     $('srs-done-forecast').textContent = `📅 Dự kiến ngày mai có khoảng ${ dueTomorrow } thẻ đến hạn ôn tập lại.`;
 
     const cast = document.querySelector('#srs-done .srs-done-emoji');

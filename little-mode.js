@@ -255,7 +255,7 @@
         const topicId = btn.dataset.littleTopic;
         if (typeof playSoundEffect === 'function') playSoundEffect('pop');
         if (typeof openTopicDeck === 'function' && topicId) {
-          openTopicDeck(topicId, 'learn', 0);
+          openTopicDeck(topicId);
         }
       });
     });

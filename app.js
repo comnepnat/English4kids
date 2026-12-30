@@ -177,6 +177,8 @@ const state = {
     pagesListened: 0,
     vocabListened: 0
   },
+  // Word cards: the topic opened last and the card the child stopped at in each topic
+  deck: { topicId: null, places: {} },
   currentTopicId: 'animals',
   currentCardIndex: 0,
   isFlipped: false,
@@ -192,7 +194,8 @@ const state = {
     currentIndex: 0,
     streak: 0,
     currentAnswer: null,
-    answered: false
+    answered: false,
+    missed: false // a wrong picture was tapped first
   }
 };
 
@@ -275,6 +278,7 @@ function resetStateInMemory() {
   state.scavenger = { completedOffline: [], capturedWords: [] };
   state.speechStats = { totalAttempts: 0, totalScore: 0, weakWords: {} };
   state.bedtimeStats = { pagesListened: 0, vocabListened: 0 };
+  state.deck = { topicId: null, places: {} };
   _lastLoggedStars = 0;
   _lastLoggedLearned = 0;
 }
@@ -389,6 +393,12 @@ function loadProgress() {
         vocabListened: typeof parsed.bedtimeStats.vocabListened === 'number' && parsed.bedtimeStats.vocabListened >= 0 ? parsed.bedtimeStats.vocabListened : 0
       };
     }
+    if (parsed.deck && typeof parsed.deck === 'object') {
+      state.deck = {
+        topicId: typeof parsed.deck.topicId === 'string' ? parsed.deck.topicId : null,
+        places: parsed.deck.places && typeof parsed.deck.places === 'object' ? parsed.deck.places : {}
+      };
+    }
     _lastLoggedStars = state.stars;
     _lastLoggedLearned = state.learnedIds.size;
   } catch (err) {
@@ -426,7 +436,8 @@ function saveProgress() {
       activityLog: state.activityLog,
       scavenger: state.scavenger,
       speechStats: state.speechStats,
-      bedtimeStats: state.bedtimeStats
+      bedtimeStats: state.bedtimeStats,
+      deck: state.deck
     };
     localStorage.setItem(getProgressStorageKey(), JSON.stringify(payload));
   } catch (err) {
@@ -678,9 +689,9 @@ function updateHeaderAndMissionUI() {
 
   const ag = typeof window.getActiveAgeGroup === 'function' ? window.getActiveAgeGroup() : null;
   const dailyGoal = ag ? ag.dailyGoal : 10;
-  const todayActions = Math.min(dailyGoal, (srsSum ? srsSum.reviewedToday : 0) + Math.min(learnedCount, dailyGoal));
-  const percent = Math.round((todayActions / dailyGoal) * 100);
-  missionTextEl.textContent = `${ todayActions } / ${ dailyGoal } mục tiêu hôm nay`;
+  const wordsToday = Math.min(dailyGoal, srsSum ? srsSum.wordsToday : 0);
+  const percent = Math.round((wordsToday / dailyGoal) * 100);
+  missionTextEl.textContent = `${ wordsToday } / ${ dailyGoal } từ hôm nay`;
   missionBarEl.style.width = `${ percent }%`;
 
   const wordsMetric = document.getElementById('metric-words-val');
@@ -841,7 +852,10 @@ function openView(viewId) {
   const target = document.getElementById(viewId);
   if (target) target.classList.add('active');
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  if (viewId === 'view-home' && typeof window.refreshQuestUI === 'function') window.refreshQuestUI();
+  if (viewId === 'view-home') {
+    renderRecentActivityCard();
+    if (typeof window.refreshQuestUI === 'function') window.refreshQuestUI();
+  }
   if (typeof window.notifyViewChangedForJourney === 'function') window.notifyViewChangedForJourney(viewId);
   window.StoryLook?.sync();
 }
@@ -954,7 +968,44 @@ function renderDeckPatternBanner(topic) {
   });
 }
 
-function openTopicDeck(topicId, initialMode = 'learn', startIndex = 0) {
+/** The card the child stopped at in this topic, or its first card. */
+function lastCardIn(topicId) {
+  const topic = TOPICS_DATA.find(t => t.id === topicId);
+  const index = state.deck.places[topicId];
+  return topic && topic.cards[index] ? index : 0;
+}
+
+function describePlace(topic, index) {
+  return `Thẻ từ vựng • Bài ${ Math.floor(index / LESSON_SIZE) + 1 } (Từ ${ index + 1 }/${ topic.cards.length })`;
+}
+
+/** Called for every card shown, so that the child finds it again next time. */
+function rememberPlace(topic, index) {
+  if (state.deck.topicId === topic.id && state.deck.places[topic.id] === index) return;
+  state.deck.topicId = topic.id;
+  state.deck.places[topic.id] = index;
+  const act = state.lastActivity;
+  if (act && act.kind === 'vocab' && act.topicId === topic.id) {
+    act.cardIndex = index;
+    act.subtitle = describePlace(topic, index);
+  }
+  saveProgress();
+}
+
+/** The topics one after the other; little kids stay among the easiest ones. */
+function topicPath() {
+  const isLittle = typeof window.isLittleKidsMode === 'function' && window.isLittleKidsMode();
+  return isLittle ? TOPICS_DATA.filter(t => t.level === 'Pre-A1') : TOPICS_DATA;
+}
+
+/** The big play button of little kids: on with the cards of the last topic. */
+function continueCards() {
+  const topics = topicPath();
+  playSoundEffect('pop');
+  openTopicDeck((topics.find(t => t.id === state.deck.topicId) || topics[0]).id);
+}
+
+function openTopicDeck(topicId, initialMode = 'learn', startIndex = lastCardIn(topicId)) {
   state.currentTopicId = topicId;
   state.currentCardIndex = startIndex;
   state.isFlipped = false;
@@ -967,14 +1018,13 @@ function openTopicDeck(topicId, initialMode = 'learn', startIndex = 0) {
   document.getElementById('current-topic-title').textContent = `${ topic.titleVi } [${ topic.level || 'A1' }]`;
   renderDeckPatternBanner(topic);
 
-  const lessonNum = Math.floor(startIndex / LESSON_SIZE) + 1;
   window.recordActivity({
     kind: 'vocab',
     topicId: topic.id,
     cardIndex: startIndex,
     icon: topic.icon,
     title: `${ topic.titleVi } (${ topic.level || 'A1' })`,
-    subtitle: `Thẻ từ vựng • Bài ${ lessonNum } (Từ ${ startIndex + 1 }/${ topic.cards.length })`
+    subtitle: describePlace(topic, startIndex)
   });
 
   const flashcard3d = document.getElementById('flashcard-3d');
@@ -1753,6 +1803,7 @@ function renderCurrentFlashcard(autoSpeak = false) {
   const topic = getCurrentTopic();
   const card = topic.cards[state.currentCardIndex];
   if (!card) return;
+  rememberPlace(topic, state.currentCardIndex);
   window.StoryLook?.sync();
 
   const fbFront = document.getElementById('card-mic-feedback');
@@ -1891,9 +1942,14 @@ function navigateCard(delta) {
     const lessonIds = topic.cards.slice(lessonIdx * LESSON_SIZE, lessonEnd + 1).map(c => c.id);
     playSoundEffect('pop');
     window.startQuickCheck(lessonIds, choice => {
-      if (choice === 'next') {
-        state.currentCardIndex = (lessonEnd + 1) % count;
+      if (choice === 'next' && lessonEnd + 1 === count) {
+        // That was the last lesson: on to the next topic, and this one starts again from its first card
+        const topics = topicPath();
+        state.deck.places[topic.id] = 0;
+        openTopicDeck(topics[(topics.indexOf(topic) + 1) % topics.length].id);
+        return;
       }
+      if (choice === 'next') state.currentCardIndex = lessonEnd + 1;
       state.isFlipped = false;
       openView('view-flashcard');
       renderCurrentFlashcard(choice === 'next');
@@ -1965,6 +2021,7 @@ function renderQuizQuestion() {
   const targetCard = state.quiz.pool[qIndex];
   state.quiz.currentAnswer = targetCard;
   state.quiz.answered = false;
+  state.quiz.missed = false;
 
   document.getElementById('quiz-progress-label').textContent = `Câu ${ qIndex + 1 } / ${ totalQ }`;
   document.getElementById('quiz-streak-label').textContent = `🔥 Chuỗi đúng: ${ state.quiz.streak }`;
@@ -2050,7 +2107,12 @@ function handleQuizOptionClick(clickedBtn, chosenCard) {
     state.quiz.answered = true;
     state.quiz.streak += 1;
     state.stars += 2;
-    state.learnedIds.add(target.id);
+    if (!state.quiz.missed) {
+      // Known at once: the word comes back for review tomorrow, or later when it is already on its way
+      if (window.getSrsRecord(target.id)) window.srsRecordAnswer(target.id, 3);
+      else window.enrollCardInSrs(target.id);
+      state.learnedIds.add(target.id);
+    }
     saveProgress();
     updateHeaderAndMissionUI();
     if (typeof window.refreshJourneyUI === 'function') window.refreshJourneyUI();
@@ -2077,6 +2139,8 @@ function handleQuizOptionClick(clickedBtn, chosenCard) {
   } else {
     state.quiz.streak = 0;
     document.getElementById('quiz-streak-label').textContent = `🔥 Chuỗi đúng: 0`;
+    if (!state.quiz.missed) window.flagWordForSrs(target.id, { dueNow: true, isMistake: true });
+    state.quiz.missed = true;
     clickedBtn.classList.add('wrong');
     clickedBtn.disabled = true;
     playSoundEffect('wrong');
@@ -2246,7 +2310,7 @@ function bindEvents() {
     } else if (act.kind === 'journey' && typeof window.openJourneyLevel === 'function') {
       window.openJourneyLevel(act.level, act.unitId);
     } else {
-      openTopicDeck(act.topicId || TOPICS_DATA[0].id, 'learn', act.cardIndex || 0);
+      openTopicDeck(act.topicId || TOPICS_DATA[0].id, 'learn', act.cardIndex);
     }
   });
 
@@ -2452,6 +2516,7 @@ function bindEvents() {
       state.scavenger = { completedOffline: [], capturedWords: [] };
       state.speechStats = { totalAttempts: 0, totalScore: 0, weakWords: {} };
       state.bedtimeStats = { pagesListened: 0, vocabListened: 0 };
+      state.deck = { topicId: null, places: {} };
       _lastLoggedStars = 0;
       _lastLoggedLearned = 0;
       saveProgress();

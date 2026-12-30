@@ -108,6 +108,7 @@ function createMockElement(tag = 'div', id = '') {
       el.children = el.children.filter(c => c !== child);
       return child;
     },
+    replaceChildren: (...kids) => { el.children = kids; },
     remove: () => {},
     focus: () => {},
     blur: () => {},
@@ -770,6 +771,138 @@ test('SRS: flagWordForSrs 10m lapse throttle and Camera AI cap_ card resolution'
   assert.strictEqual(out.lapses2, 1, 'Second immediate mistake flag should be throttled (lapses stay 1)');
 });
 
+// A child's days: what comes back for review, and where the lesson goes on
+const daySandbox = createAppSandbox();
+loadScripts(daySandbox, ['vocab-data.js', 'profiles.js', 'app.js', 'srs.js', 'parent.js', 'little-mode.js', 'quest.js']);
+daySandbox.launchConfettiBurst = () => {};
+
+test('SRS: a word is due for its whole day, and saying it right before that day does not push it away', () => {
+  const out = vm.runInContext(`
+    (function () {
+      resetStateInMemory();
+      const ids = TOPICS_DATA[0].cards.slice(0, 2).map(c => c.id);
+      const tonight = new Date().setHours(23, 59, 0, 0);
+      const word = due => ({ state: 'review', reps: 3, lapses: 0, interval: 6, ease: 2.5, due, lastReview: due - 6 * 86400000 });
+      state.srs = { cards: { [ids[0]]: word(tonight), [ids[1]]: word(tonight + 120000) } };
+      const before = getSrsSummary();
+      ids.forEach(id => srsRecordAnswer(id, 3));
+      const [today, tomorrow] = ids.map(id => state.srs.cards[id].interval);
+      srsRecordAnswer(ids[1], 1);
+      return { due: before.dueActionable, today, tomorrow, missed: state.srs.cards[ids[1]].state, words: [before.wordsToday, getSrsSummary().wordsToday].join() };
+    })();
+  `, daySandbox);
+  assert.strictEqual(out.due, 1, 'Only the word of today is due, from the morning on');
+  assert(out.today > 6, 'The word of today moves on');
+  assert.strictEqual(out.tomorrow, 6, 'A round played again must not stretch the interval');
+  assert.strictEqual(out.missed, 'learning', 'A mistake counts on every day');
+  assert.strictEqual(out.words, '0,2', 'Words of today');
+});
+
+test("Home: today's goal counts the words of today, and a broken streak is not shown to the parents", () => {
+  const out = vm.runInContext(`
+    (function () {
+      resetStateInMemory();
+      const word = (id, lastReview) => { state.srs.cards[id] = { state: 'review', reps: 1, lapses: 0, interval: 9, ease: 2.5, due: Date.now() + 9e8, lastReview }; state.learnedIds.add(id); };
+      TOPICS_DATA[0].cards.slice(0, 12).forEach(c => word(c.id, Date.now() - 3 * 86400000));
+      state.quest.days = ['2026-01-01', '2026-01-02', '2026-01-03'];
+      state.srs.stats.streakDays = 3;
+      state.srs.stats.lastStudyDate = '2026-01-03';
+      const goal = document.getElementById('daily-mission-text');
+      updateHeaderAndMissionUI();
+      const before = goal.textContent;
+      word(TOPICS_DATA[0].cards[12].id, Date.now());
+      updateHeaderAndMissionUI();
+      saveProgress();
+      document.getElementById('view-parent-dashboard').classList.add('active');
+      refreshParentDashboardUI();
+      return { before, after: goal.textContent, streak: /<strong>(\\d+)<\\/strong><small>Ngày duy trì/.exec(document.getElementById('pd-summary-strip').innerHTML)?.[1] };
+    })();
+  `, daySandbox);
+  assert(/^0 \/ \d+ từ hôm nay$/.test(out.before), `Nothing was done today, but the bar says "${ out.before }"`);
+  assert(/^1 \/ /.test(out.after), `One word was learned today, but the bar says "${ out.after }"`);
+  assert.strictEqual(out.streak, '0', 'Days in a row after a break');
+});
+
+test('Home: the play button opens the words to review once a day, then the lesson or the cards of little kids', () => {
+  const waiting = vm.runInContext(`
+    (function () {
+      resetStateInMemory();
+      TOPICS_DATA[0].cards.slice(0, 12).forEach(c => { state.srs.cards[c.id] = { state: 'review', reps: 1, lapses: 0, interval: 1, ease: 2.5, due: Date.now() - 1, lastReview: Date.now() - 86400000 }; });
+      const labels = [];
+      window.StoryLook = { labelPlay: n => labels.push(n), sync() {} };
+      const before = countReviewsWaiting();
+      refreshQuestUI();
+      state.quest.days.push(getLocalTodayKey());
+      const after = countReviewsWaiting();
+      refreshQuestUI();
+      delete window.StoryLook;
+      return [before, after, ...labels].join();
+    })();
+  `, daySandbox);
+  assert.strictEqual(waiting, '10,0,10,0', 'Up to ten words before the quest of the day, none after it');
+  const opened = (reviews, little) => {
+    let what = '';
+    const box = {
+      window: { StorybookArt: { ids: [], animals: {} }, addEventListener() {}, countReviewsWaiting: () => reviews },
+      document: { addEventListener() {}, getElementById: id => ({ click() { what = id; } }), body: { classList: { contains: () => little } } },
+      continueCards() { what = 'cards'; },
+      setInterval() {}, setTimeout() {}, clearTimeout() {}
+    };
+    vm.createContext(box);
+    vm.runInContext(read('storybook.js'), box);
+    box.window.StoryLook.continueLearning();
+    return what;
+  };
+  assert.strictEqual(opened(5, false), 'btn-start-quest');
+  assert.strictEqual(opened(5, true), 'btn-start-quest');
+  assert.strictEqual(opened(0, false), 'btn-jus-continue-next');
+  assert.strictEqual(opened(0, true), 'cards');
+});
+
+test('Word cards: a topic goes on at the card where the child stopped, and after its last lesson comes the next topic', () => {
+  const out = vm.runInContext(`
+    (function () {
+      resetStateInMemory();
+      const check = window.startQuickCheck, isLittle = window.isLittleKidsMode, where = [];
+      const note = () => where.push(state.currentTopicId + ' ' + state.currentCardIndex);
+      window.startQuickCheck = (ids, done) => done('next');
+      openTopicDeck('animals');
+      for (let i = 0; i < 3; i++) navigateCard(1);
+      state.deck = { topicId: null, places: {} };
+      loadProgress(); // the app was closed in between
+      openTopicDeck('animals'); note();
+      openTopicDeck('animals', 'learn', 0); note(); // "Học lại"
+      openTopicDeck('animals', 'learn', 49); navigateCard(1); note();
+      openTopicDeck('animals'); note(); // seen to the end, so it starts again
+      openTopicDeck(TOPICS_DATA.find(t => t.level === 'B1').id);
+      window.isLittleKidsMode = () => true;
+      continueCards(); note();
+      Object.assign(window, { startQuickCheck: check, isLittleKidsMode: isLittle });
+      return { where: where.join(', '), second: TOPICS_DATA[1].id };
+    })();
+  `, daySandbox);
+  assert.strictEqual(out.where, `animals 3, animals 0, ${ out.second } 0, animals 0, animals 0`);
+});
+
+test('Listening quiz: a word known at once is planned for review, a missed one comes back today', () => {
+  const out = vm.runInContext(`
+    (function () {
+      resetStateInMemory();
+      const grid = document.getElementById('quiz-options-grid');
+      const tap = right => { const id = state.quiz.currentAnswer.id; grid.children.find(b => (b.dataset.cardId === id) === right).click(); return id; };
+      const start = (from, to) => { grid.children.length = 0; startTopicQuiz(TOPICS_DATA[0].cards.slice(from, to)); };
+      start(0, 8);
+      const known = tap(true);
+      start(8, 16);
+      const missed = tap(false);
+      tap(true);
+      const card = id => ({ state: state.srs.cards[id].state, due: isSrsDue(state.srs.cards[id]), learned: state.learnedIds.has(id) });
+      return JSON.stringify([card(known), card(missed)]);
+    })();
+  `, daySandbox);
+  assert.deepStrictEqual(JSON.parse(out), [{ state: 'review', due: false, learned: true }, { state: 'learning', due: true, learned: false }]);
+});
+
 test('Speech Coach: on Android the recogniser has the microphone for itself and no word is lost', async () => {
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const listen = async (userAgent, talk) => {
@@ -1171,6 +1304,40 @@ test('Phonics: 9 blend families (+all), 53 blend words, and 50 unique Sight Word
   assert(out.allFamLabel.includes('53'), `Expected 'all' label to include 53, got "${ out.allFamLabel }"`);
   assert.strictEqual(out.sightCount, 50, `Expected 50 Sight Words, got ${ out.sightCount }`);
   assert.strictEqual(out.uniqueSightCount, 50, `Expected 50 unique Sight Words, got ${ out.uniqueSightCount }`);
+});
+
+test('Phonics: every sound of the letters and words has a recording on disk, credited and stored for offline', () => {
+  const code = read('phonics.js');
+  const clips = eval(`(${ /const SOUND_CLIPS = (\{[\s\S]*?\});/.exec(code)[1] })`);
+  const needed = [...new Set([...code.matchAll(/(?:phonicsIpa|speak: '[^']+', ipa): '\/([^/]+)\/'/g)].map(m => m[1]))];
+  assert(needed.length > 35, `Only ${ needed.length } sounds found in phonics.js`);
+  assert.deepStrictEqual(Object.keys(clips).sort(), needed.sort(), 'SOUND_CLIPS and the sounds in the lessons differ');
+  const onDisk = fs.readdirSync(path.join(ROOT, 'assets/audio/phonics')).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4)).sort();
+  assert.deepStrictEqual(Object.values(clips).sort(), onDisk, 'SOUND_CLIPS and assets/audio/phonics differ');
+  const stored = read('sw.js').match(/const LETTER_SOUNDS = \[([\s\S]*?)\]/)[1].match(/\w+/g).sort();
+  assert.deepStrictEqual(stored, onDisk, 'sw.js LETTER_SOUNDS and assets/audio/phonics differ');
+  const credits = read('assets/audio/phonics/CREDITS.md');
+  onDisk.forEach(name => assert(credits.includes(`| ${ name }.mp3 |`), `${ name } has no credit`));
+});
+
+test('Phonics: a letter is its sound twice and then a word, and anything else that is said ends the series', async () => {
+  const played = [];
+  const Audio = function () { this.pause = () => {}; this.play = () => { played.push(this.src); setTimeout(() => this.onended && this.onended(), 5); return Promise.resolve(); }; };
+  const box = createAppSandbox({ Audio, setTimeout, clearTimeout });
+  loadScripts(box, ['vocab-data.js', 'profiles.js', 'app.js', 'voice.js', 'phonics.js']);
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const { speakEnglish } = box;
+  const said = [];
+  box.speakEnglish = (text, rate, options) => { said.push(text); return speakEnglish(text, rate, options || { audioUrl: 'word.mp3', letterSound: true }); };
+  await box.speakLetter(vm.runInContext('PHONICS_ALPHABET_DATA[1]', box), true);
+  assert.deepStrictEqual(said.splice(0), ['B', 'buh', 'buh', 'ball']);
+  assert.deepStrictEqual(played.splice(0), ['word.mp3', 'assets/audio/phonics/b.mp3', 'assets/audio/phonics/b.mp3', 'word.mp3']);
+  const series = box.speakLetter(vm.runInContext('PHONICS_ALPHABET_DATA[1]', box));
+  await wait(50); // in the pause after the first sound
+  box.speakEnglish('lion');
+  await series;
+  await wait(400);
+  assert.deepStrictEqual(said, ['buh', 'lion'], 'The series went on over what was said after it');
 });
 
 test('Writing: evaluateFreeWriteOffline rejects short/missing-target and passes valid sentences', () => {

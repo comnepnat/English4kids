@@ -399,7 +399,8 @@
     }
 
     if (stepKey === 'vocab') {
-      if (typeof openTopicDeck === 'function') openTopicDeck(unit.topicId, 'learn', 0);
+      // "Học lại" starts from the first card, an unfinished step from the card the child stopped at
+      if (typeof openTopicDeck === 'function') openTopicDeck(unit.topicId, 'learn', guidedSession.alreadyDone ? 0 : undefined);
     } else if (stepKey === 'listen') {
       if (unit.listenMode === 'story' && typeof window.openStoryEpisode === 'function') {
         window.openStoryEpisode(unit.storyIdx);

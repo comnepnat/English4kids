@@ -447,7 +447,7 @@
     { word: 'SHOP', family: 'digraphs', familyLabel: 'Âm ghép SH', vi: 'Cửa Hàng', emoji: '🏪', ipa: '/ʃɒp/', parts: [{ ch: 'SH', speak: 'shhh', ipa: '/ʃ/' }, { ch: 'O', speak: 'aw', ipa: '/ɒ/' }, { ch: 'P', speak: 'puh', ipa: '/p/' }] },
     { word: 'CHIP', family: 'digraphs', familyLabel: 'Âm ghép CH', vi: 'Khoai Chiên', emoji: '🍟', ipa: '/tʃɪp/', parts: [{ ch: 'CH', speak: 'chuh', ipa: '/tʃ/' }, { ch: 'I', speak: 'ih', ipa: '/ɪ/' }, { ch: 'P', speak: 'puh', ipa: '/p/' }] },
     { word: 'CHIN', family: 'digraphs', familyLabel: 'Âm ghép CH', vi: 'Cái Cằm', emoji: '🧑', ipa: '/tʃɪn/', parts: [{ ch: 'CH', speak: 'chuh', ipa: '/tʃ/' }, { ch: 'I', speak: 'ih', ipa: '/ɪ/' }, { ch: 'N', speak: 'nnn', ipa: '/n/' }] },
-    { word: 'BATH', family: 'digraphs', familyLabel: 'Âm ghép TH', vi: 'Bồn Tắm', emoji: '🛁', ipa: '/bɑːθ/', parts: [{ ch: 'B', speak: 'buh', ipa: '/b/' }, { ch: 'A', speak: 'ah', ipa: '/ɑː/' }, { ch: 'TH', speak: 'thhh', ipa: '/θ/' }] },
+    { word: 'BATH', family: 'digraphs', familyLabel: 'Âm ghép TH', vi: 'Bồn Tắm', emoji: '🛁', ipa: '/bæθ/', parts: [{ ch: 'B', speak: 'buh', ipa: '/b/' }, { ch: 'A', speak: 'ah', ipa: '/æ/' }, { ch: 'TH', speak: 'thhh', ipa: '/θ/' }] },
 
     // Magic E: a_e / i_e / o_e / u_e (7)
     { word: 'CAKE', family: 'magic_e', familyLabel: 'Magic E (a_e)', vi: 'Bánh Kem', emoji: '🎂', ipa: '/keɪk/', parts: [{ ch: 'C', speak: 'kuh', ipa: '/k/' }, { ch: 'A', speak: 'ay', ipa: '/eɪ/' }, { ch: 'K', speak: 'kuh', ipa: '/k/' }, { ch: 'E', speak: '', ipa: '✨câm' }] },
@@ -605,6 +605,33 @@
     }
     document.querySelectorAll('.alpha-tile.singing').forEach(el => el.classList.remove('singing'));
   }
+
+  // The sounds by themselves, cut from words that the voice of the stories says (assets/audio/phonics)
+  const SOUND_CLIPS = {
+    'æ': 'a', 'e': 'e', 'ɪ': 'i', 'ɒ': 'o', 'ʌ': 'u',
+    'b': 'b', 'k': 'k', 'd': 'd', 'f': 'f', 'ɡ': 'g', 'h': 'h', 'dʒ': 'j', 'l': 'l', 'm': 'm', 'n': 'n', 'p': 'p', 'kw': 'qu',
+    'r': 'r', 's': 's', 't': 't', 'v': 'v', 'w': 'w', 'ks': 'x', 'j': 'y', 'z': 'z',
+    'ʃ': 'sh', 'tʃ': 'ch', 'θ': 'th', 'ŋ': 'ng', 'fr': 'fr', 'st': 'st', 'tr': 'tr',
+    'iː': 'ee', 'uː': 'oo', 'juː': 'you', 'eɪ': 'ay', 'aɪ': 'eye', 'oʊ': 'oh', 'ɑːr': 'ar', 'ɔːr': 'or', 'ɜːr': 'er'
+  };
+
+  /** One sound for speakEnglish; `say` is what the device voice reads when the recording cannot be played. */
+  function soundStep(ipa, say, rate = 0.86) {
+    const clip = SOUND_CLIPS[ipa.replace(/\//g, '')];
+    return [say, rate, { audioUrl: `assets/audio/phonics/${ clip }.mp3`, letterSound: true }];
+  }
+
+  /** A letter the way a teacher says it: 'buh, buh, ball' is its sound twice, then a word that has it. */
+  function letterSteps(data) {
+    const sounds = data.phonicsSpeak.split(', ');
+    const word = sounds.pop();
+    return [...sounds.map(say => soundStep(data.phonicsIpa, say)), [word, 0.86]];
+  }
+
+  /** The same with the name of the letter first, if wanted (also for the tracing page). */
+  window.speakLetter = function (data, withName = false) {
+    return speakInTurn([...(withName ? [[data.letter, 0.86]] : []), ...letterSteps(data)]);
+  };
 
   function stopBlendTimers() {
     blendRunId += 1; // stops a sound sequence that is waiting for speech to finish
@@ -847,7 +874,7 @@
 
     if (autoSpeak) {
       setTimeout(() => {
-        speakEnglish(`${ data.isDigraph ? data.phonicsSpeak : `${ data.letter }, ${ data.phonicsSpeak }` }`, 0.86);
+        speakLetter(data, !data.isDigraph);
       }, 140);
     }
   }
@@ -1008,7 +1035,7 @@
         playSoundEffect('pop');
         tile.classList.add('active-sound');
         setTimeout(() => tile.classList.remove('active-sound'), 450);
-        if (part.speak) speakEnglish(part.speak, 0.85);
+        if (part.speak) speakEnglish(...soundStep(part.ipa, part.speak));
       });
       row.appendChild(tile);
     });
@@ -1039,7 +1066,7 @@
       document.querySelectorAll('.blend-letter-tile').forEach(el => el.classList.remove('active-sound'));
       if (tile) tile.classList.add('active-sound');
       if (item.parts[idx].speak) {
-        await speakEnglish(item.parts[idx].speak, slow ? 0.72 : 0.88);
+        await speakEnglish(...soundStep(item.parts[idx].ipa, item.parts[idx].speak, slow ? 0.72 : 0.88));
       } else {
         await pause(slow ? 360 : 220);
       }
@@ -1084,9 +1111,11 @@
     if (!q.answer) return;
 
     if (q.quizMode === 'listen') {
-      speakEnglish(q.subMode === 'name' ? q.answer.nameSpeak : q.answer.phonicsSpeak, 0.86);
+      if (q.subMode === 'name') speakEnglish(q.answer.nameSpeak, 0.86);
+      else speakLetter(q.answer);
     } else if (q.quizMode === 'initial') {
-      speakEnglish(`${ q.answer.word.toLowerCase() }. ${ q.answer.parts[0].speak }, ${ q.answer.word.toLowerCase() }`, 0.85);
+      const word = [q.answer.word.toLowerCase(), 0.85];
+      speakInTurn([word, soundStep(q.answer.parts[0].ipa, q.answer.parts[0].speak), word]);
     } else {
       speakEnglish(`Which word rhymes with ${ q.answer.word.toLowerCase() }?`, 0.86);
     }
@@ -1448,16 +1477,15 @@
 
     $('btn-play-letter-phonics').addEventListener('click', () => {
       const data = getActiveBoardDataset()[pState.selectedIndex];
-      if (data) speakEnglish(data.phonicsSpeak, 0.82);
+      if (data) speakLetter(data);
     });
 
     $('btn-play-letter-chant').addEventListener('click', () => {
       const data = getActiveBoardDataset()[pState.selectedIndex];
       if (data) {
-        const line = data.isDigraph
-          ? `${ data.phonicsSpeak }. ${ data.examples[0].en } and ${ data.examples[1].en }!`
-          : `${ data.letter } is for ${ data.examples[0].en }. ${ data.phonicsSpeak }!`;
-        speakEnglish(line, 0.85);
+        speakInTurn(data.isDigraph
+          ? [...letterSteps(data), [`${ data.examples[0].en } and ${ data.examples[1].en }!`, 0.85]]
+          : [[`${ data.letter } is for ${ data.examples[0].en }.`, 0.85], ...letterSteps(data)]);
       }
     });
 
