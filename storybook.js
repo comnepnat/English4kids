@@ -470,10 +470,17 @@
     });
   }
 
-  /** The big play button: the next step of the journey, or the animal cards for little kids. */
+  /** The big play button: once a day the words to review, then the next step of the journey; little kids go on with their cards. */
   function continueLearning() {
-    if (isLittle()) document.querySelector('[data-little-topic="animals"]')?.click();
+    if (window.countReviewsWaiting?.()) $('btn-start-quest')?.click();
+    else if (isLittle()) continueCards();
     else ($('btn-jus-continue-next') || $('hub-btn-vocab'))?.click();
+  }
+
+  /** The play button says what it opens (called by refreshQuestUI in quest.js). */
+  function labelPlay(reviews) {
+    const label = document.querySelector('#sb-play em');
+    if (label) label.textContent = reviews ? `Ôn ${ reviews } từ` : 'Học tiếp';
   }
 
   function showBubble(el, text, ms) {
@@ -753,6 +760,8 @@
     mountActor,
     act,
     figure,
+    continueLearning,
+    labelPlay,
     face: id => `<span class="sb-face">${ Art.face(id) }</span>`,
     topicIcon,
     /** Picture for a card with storybook art, or '' so the caller falls back to its own. */

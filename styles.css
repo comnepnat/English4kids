@@ -8654,7 +8654,7 @@ body[data-age="age_11_15"] {
   grid-template-columns: 1.35fr 1fr;
   gap: 14px;
   align-items: center;
-  margin: 18px 0 6px;
+  margin: 18px 0;
   padding: 14px 16px;
   border-radius: 26px;
   background: linear-gradient(120deg, #FFF7D1 0%, #FFE8A3 55%, #FFD36E 100%);
@@ -9263,6 +9263,9 @@ body[data-age="age_11_15"] {
 @media (max-width: 640px) {
   .quest-banner-main {
     flex-wrap: wrap;
+  }
+  .quest-banner-text {
+    flex: 1 1 0; /* beside Leo, not under him */
   }
   .quest-start-btn {
     width: 100%;

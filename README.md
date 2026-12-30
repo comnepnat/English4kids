@@ -19,6 +19,7 @@ https://comnepnat.github.io/English4kids/
 ### 2. Lộ Trình 50 Chặng & Chế Độ Bé Nhỏ (3–5 tuổi)
 - **Bản đồ Phiêu Lưu 50 chặng** kết nối trực tiếp cả 50 chủ đề từ vựng, 19 truyện tranh, 18 bài nhập vai, 24 phim tương tác và xưởng viết.
 - **🐣 Chế độ Bé Nhỏ (3–5 tuổi)**: Lưu riêng theo từng hồ sơ bé (mặc định bật cho nhóm 4–5 tuổi), giao diện 8 nút lớn trực quan (gồm cả Nghe Rảnh Tay & Săn Đồ Vật), khóa cổng Phụ Huynh khi thoát.
+- **▶ Nút chơi lớn & ⭐ Nhiệm vụ của Leo** (ngay đầu trang chủ): mỗi ngày mở phần ôn các từ đến hạn trước, sau đó học tiếp đúng thẻ bé dừng lại lần trước — cả trong Chế độ Bé Nhỏ.
 
 ### 3. Đắm Chìm Nghe – Nói – Đọc – Viết
 - **📚 19 Truyện Tranh Minh Họa Karaoke & Micro** (Pre-A1 ➔ B2, gồm 4 truyện B2 phân bổ đều trong lộ trình): chạm từng từ để xem nghĩa và nút **`🧠 + Ôn SRS`**.
@@ -38,7 +39,7 @@ https://comnepnat.github.io/English4kids/
 - **⭐ 50 Sight Words (Dolch/Fry)** nhìn đọc ngay, kèm câu mẫu, chấm phát âm **SpeechCoach** và đánh dấu thuộc (+1 ⭐).
 
 ### 5. Ghi Nhớ Thông Minh (SM-2 SRS) & Đấu Trường CEFR
-- **SM-2 Spaced Repetition**: hàng đợi 20 phút, hoàn tác, chuỗi ngày học, tự động thêm từ yếu từ **Trò chơi**, **Xưởng Viết**, **Săn Đồ Vật**, **Truyện tranh** (có chống lặp lại quá dày) và bộ thẻ riêng **Camera AI**.
+- **SM-2 Spaced Repetition**: hàng đợi 20 phút, hoàn tác, chuỗi ngày học, từ đến hạn được tính theo ngày, tự động thêm từ yếu từ **Quiz nghe**, **Trò chơi**, **Xưởng Viết**, **Săn Đồ Vật**, **Truyện tranh** (có chống lặp lại quá dày) và bộ thẻ riêng **Camera AI**.
 - **16 Bài Thi Vượt Mốc CEFR** (1 Placement Test + 15 mốc Pre-A1 ➔ B2) với 5 dạng bài, 5 tim, combo và phân tích kỹ năng.
 - **Pronunciation Coach v2**: chấm phát âm thông minh (xử lý đồng âm, viết tắt), tự theo dõi từ yếu (< 80%) và xóa khỏi danh sách khi đọc đạt ≥ 90%.
 

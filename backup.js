@@ -39,6 +39,7 @@
       scavenger: state.scavenger || { completedOffline: [], capturedWords: [] },
       speechStats: state.speechStats || { totalAttempts: 0, totalScore: 0, weakWords: {} },
       bedtimeStats: state.bedtimeStats || { pagesListened: 0, vocabListened: 0 },
+      deck: state.deck,
       familyProfiles: typeof window.getAllProfilesBundle === 'function'
         ? window.getAllProfilesBundle()
         : null
@@ -131,6 +132,8 @@
         vocabListened: typeof data.bedtimeStats.vocabListened === 'number' && data.bedtimeStats.vocabListened >= 0 ? data.bedtimeStats.vocabListened : 0
       };
     }
+
+    if (data.deck && typeof data.deck === 'object' && data.deck.places && typeof data.deck.places === 'object') state.deck = data.deck;
 
     saveProgress();
     updateHeaderAndMissionUI();

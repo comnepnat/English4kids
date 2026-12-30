@@ -513,7 +513,9 @@
       const stars = typeof p.stars === 'number' ? p.stars : 0;
       const words = Array.isArray(p.learnedIds) ? p.learnedIds.length : 0;
       const units = Array.isArray(p.journey?.completedUnits) ? p.journey.completedUnits.length : 0;
-      const streak = p.srs?.stats?.streakDays || (Array.isArray(p.quest?.days) ? p.quest.days.length : 0);
+      // Days in a row up to today; after a day off it starts again
+      const sinceYesterday = getLast7DaysSeries(p).slice(-2).map(day => day.key);
+      const streak = sinceYesterday.includes(p.srs?.stats?.lastStudyDate) ? p.srs.stats.streakDays : 0;
       summaryEl.innerHTML = `
         <div class="pd-stat-box"><span>⭐</span><strong>${ stars }</strong><small>Tổng sao</small></div>
         <div class="pd-stat-box"><span>📚</span><strong>${ words }</strong><small>Từ đã thuộc</small></div>

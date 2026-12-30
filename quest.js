@@ -56,6 +56,10 @@
     return typeof window.getActiveAgeGroup === 'function' ? window.getActiveAgeGroup() : null;
   }
 
+  function isLittle() {
+    return typeof window.isLittleKidsMode === 'function' && window.isLittleKidsMode();
+  }
+
   function srsCards() {
     return (state.srs && state.srs.cards) || {};
   }
@@ -81,9 +85,8 @@
      Quest planning
      ------------------------------------------------------------------ */
   function getDueReviewIds() {
-    const now = Date.now();
     return Object.entries(srsCards())
-      .filter(([id, rec]) => rec && rec.state !== 'new' && (rec.due || 0) <= now && cardById(id))
+      .filter(([id, rec]) => window.isSrsDue(rec) && cardById(id))
       .sort((a, b) => (a[1].due || 0) - (b[1].due || 0))
       .map(([id]) => id);
   }
@@ -91,10 +94,11 @@
   function getNewCandidateIds(limit) {
     if (limit <= 0) return [];
     const ag = ageGroup();
-    const levels = ag ? ag.levels : ['Pre-A1', 'A1'];
+    const studied = TOPICS_DATA.find(t => t.id === state.deck.topicId);
+    const levels = isLittle() ? ['Pre-A1'] : [...(ag ? ag.levels : ['Pre-A1', 'A1']), studied ? studied.level : ''];
     const topics = TOPICS_DATA.filter(t => levels.includes(t.level));
     // Start from the topic the child is currently studying, then continue in order
-    const startIdx = Math.max(0, topics.findIndex(t => t.id === state.currentTopicId));
+    const startIdx = Math.max(0, topics.indexOf(studied));
     const ordered = topics.slice(startIdx).concat(topics.slice(0, startIdx));
     const known = srsCards();
     const out = [];
@@ -110,7 +114,7 @@
   function planQuest() {
     const ag = ageGroup();
     const due = getDueReviewIds().slice(0, MAX_REVIEWS);
-    const newTarget = NEW_WORDS_BY_AGE[ag ? ag.id : 'age_6_7'] || 5;
+    const newTarget = NEW_WORDS_BY_AGE[isLittle() ? 'age_4_5' : ag ? ag.id : 'age_6_7'] || 5;
     // Fewer new words on days with lots of reviews, but always at least one
     const newCount = due.length >= MAX_REVIEWS ? 1 : Math.max(1, newTarget - Math.floor(due.length / 3));
     const fresh = getNewCandidateIds(newCount);
@@ -220,6 +224,7 @@
   }
 
   function chooseQuizType(card) {
+    if (isLittle()) return 'listen'; // every other question has something to read
     const canSpeak = Boolean(
       window.SpeechCoach &&
       window.SpeechCoach.isRecognitionSupported() &&
@@ -532,7 +537,8 @@
             ? `<button type="button" class="quest-sound-btn" id="btn-check-back">↩ Xem lại thẻ</button>
                <button type="button" class="quest-go-btn" id="btn-check-next">Học bài tiếp theo ➔</button>`
             : `<button type="button" class="quest-sound-btn" id="btn-finish-album">📒 Xem album</button>
-               <button type="button" class="quest-go-btn" id="btn-finish-home">🏠 Về trang chủ</button>` }
+               <button type="button" class="quest-sound-btn" id="btn-finish-home">🏠 Về trang chủ</button>
+               <button type="button" class="quest-go-btn" id="btn-finish-next">Học tiếp ➔</button>` }
         </div>
       </div>`;
 
@@ -550,6 +556,10 @@
     } else {
       $('btn-finish-album').addEventListener('click', () => openAlbum());
       $('btn-finish-home').addEventListener('click', () => openView('view-home'));
+      $('btn-finish-next').addEventListener('click', () => {
+        openView('view-home'); // draws the next step of the journey, which the play button opens
+        window.StoryLook.continueLearning();
+      });
     }
   }
 
@@ -576,6 +586,11 @@
     }
     startSession('quest', items);
   }
+
+  /** How many words today's quest still has to review; the play button of the home page starts with them. */
+  window.countReviewsWaiting = function () {
+    return questDoneToday() ? 0 : planQuest().due.length;
+  };
 
   /** Quick 1-minute check over a lesson's cards; onDone('back' | 'next') */
   window.startQuickCheck = function (cardIds, onDone) {
@@ -650,6 +665,7 @@
     }
     $('garden-strip').innerHTML = gardenHtml();
     $('album-count-pill').textContent = String(stickerCount());
+    window.StoryLook?.labelPlay?.(done ? 0 : due.length);
   };
 
   /* ------------------------------------------------------------------

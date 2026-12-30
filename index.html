@@ -203,6 +203,25 @@
           <button type="button" class="install-banner-close" id="btn-install-dismiss" aria-label="Ẩn">✕</button>
         </div>
 
+        <!-- Leo's Daily Quest + Garden + Sticker album -->
+        <div class="quest-banner" id="quest-banner">
+          <div class="quest-banner-main">
+            <div class="quest-banner-icon" id="quest-banner-icon" aria-hidden="true">🦁</div>
+            <div class="quest-banner-text">
+              <span class="quest-banner-kicker">⭐ Nhiệm vụ của Leo hôm nay</span>
+              <strong id="quest-banner-title">12 thẻ • khoảng 5 phút</strong>
+              <span id="quest-banner-sub">Ôn từ cũ và học vài từ mới bằng trò chơi!</span>
+            </div>
+            <button type="button" class="quest-start-btn" id="btn-start-quest">▶ Bắt đầu</button>
+          </div>
+          <div class="quest-banner-side">
+            <div class="garden-strip" id="garden-strip" aria-label="Khu vườn của Leo tuần này"></div>
+            <button type="button" class="album-open-btn" id="btn-open-album">
+              <span aria-hidden="true">📒</span> Album sticker <strong id="album-count-pill">0</strong>
+            </button>
+          </div>
+        </div>
+
         <!-- TOP 2-MODE SWITCHER: Guided 50-Unit Adventure Map vs Free Explore Library -->
         <div class="home-mode-tabs" id="home-mode-tabs" role="tablist" aria-label="Chọn chế độ học trên Trang chủ">
           <button type="button" class="home-mode-tab active" id="home-tab-journey" role="tab" aria-selected="true">
@@ -231,7 +250,7 @@
           <div class="journey-islands-grid" id="journey-islands-grid"></div>
         </div>
 
-        <!-- PANE 2: FREE EXPLORE LIBRARY (All Hubs, Daily Quest, Books, Talk, CEFR Grid) -->
+        <!-- PANE 2: FREE EXPLORE LIBRARY (All Hubs, Books, Talk, CEFR Grid) -->
         <div class="home-pane-library hidden" id="home-pane-library">
           <!-- Top Dashboard Row: Continue Learning + Learning Progress -->
           <div class="home-dashboard-grid">
@@ -260,7 +279,7 @@
             <div class="dash-card progress-card" id="progress-overview-card">
               <div class="dash-card-head">
                 <span class="dash-tag progress-tag">📊 Tiến trình học tập</span>
-                <span class="mission-progress-text" id="daily-mission-text">0 / 10 mục tiêu hôm nay</span>
+                <span class="mission-progress-text" id="daily-mission-text">0 / 10 từ hôm nay</span>
               </div>
               <div class="progress-bar-track">
                 <div class="progress-bar-fill" id="daily-mission-bar" style="width: 0%"></div>
@@ -298,25 +317,6 @@
             </div>
           </div>
 
-          <!-- Leo's Daily Quest + Garden + Sticker album -->
-          <div class="quest-banner" id="quest-banner">
-            <div class="quest-banner-main">
-              <div class="quest-banner-icon" id="quest-banner-icon" aria-hidden="true">🦁</div>
-              <div class="quest-banner-text">
-                <span class="quest-banner-kicker">⭐ Nhiệm vụ của Leo hôm nay</span>
-                <strong id="quest-banner-title">12 thẻ • khoảng 5 phút</strong>
-                <span id="quest-banner-sub">Ôn từ cũ và học vài từ mới bằng trò chơi!</span>
-              </div>
-              <button type="button" class="quest-start-btn" id="btn-start-quest">▶ Bắt đầu</button>
-            </div>
-            <div class="quest-banner-side">
-              <div class="garden-strip" id="garden-strip" aria-label="Khu vườn của Leo tuần này"></div>
-              <button type="button" class="album-open-btn" id="btn-open-album">
-                <span aria-hidden="true">📒</span> Album sticker <strong id="album-count-pill">0</strong>
-              </button>
-            </div>
-          </div>
-
           <div class="section-title-bar compact-bar">
             <h2>🌟 Khám Phá Nội Dung Chính</h2>
           </div>
@@ -344,14 +344,14 @@
                   <div class="hub-icon-wrap">🔤</div>
                   <h3>ABC, Tập Tô &amp; Phonics</h3>
                   <span class="hub-sub">Tập tô A–Z/a–z • 8 Âm ghép</span>
-                  <p>Tập tô cảm ứng có mũi tên dẫn nét, hát A–Z, ghép vần 33 từ &amp; đố vui</p>
+                  <p>Tập tô cảm ứng có mũi tên dẫn nét, hát A–Z, ghép vần 53 từ &amp; đố vui</p>
                   <span class="hub-cta">Học &amp; Tập tô ➔</span>
                 </button>
 
                 <button class="main-hub-card" id="hub-btn-writing" type="button" style="--hub-accent:#EA580C; --hub-border:#FDBA74; --hub-shadow:#C2410C; --hub-soft:#FFF7ED;">
                   <div class="hub-icon-wrap">✍️</div>
                   <h3>Luyện Viết &amp; Câu</h3>
-                  <span class="hub-sub">50 Mẫu câu • 3 Chế độ</span>
+                  <span class="hub-sub">50 Mẫu câu • 4 Chế độ</span>
                   <p>Tập tô từ ngắn, Sắp xếp câu ngữ pháp &amp; Nghe viết chính tả</p>
                   <span class="hub-cta">Vào xưởng viết ➔</span>
                 </button>
@@ -2489,7 +2489,7 @@
             <div class="roadmap-item active-phase">
               <div class="phase-badge done">Đã hoàn thành</div>
               <h3>🔤 ABC, 8 Âm Ghép, 👨‍👩‍👧‍👦 Đa Hồ Sơ Gia Đình &amp; ☁️ Sao Lưu Google Drive</h3>
-              <p>26 chữ cái, 8 âm ghép đôi, 33 từ ghép vần, quản lý hồ sơ nhiều bé theo độ tuổi và sao lưu tiến trình qua file hoặc Google Drive.</p>
+              <p>26 chữ cái, 8 âm ghép đôi, 53 từ ghép vần, quản lý hồ sơ nhiều bé theo độ tuổi và sao lưu tiến trình qua file hoặc Google Drive.</p>
             </div>
             <div class="roadmap-item">
               <div class="phase-badge done">Đã hoàn thành • Coach v2</div>
