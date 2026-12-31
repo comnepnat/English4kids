@@ -1170,6 +1170,12 @@
       if (fb) {
         fb.className = 'sc-feedback is-wrong';
         fb.textContent = '💡 Thứ tự từ chưa đúng lắm — chạm vào từ để đổi chỗ hoặc bấm "Gợi ý từ tiếp" nhé!';
+        const why = window.WhyWrong;
+        if (why) {
+          const words = wState.scPlaced.map(t => t.word);
+          const at = why.firstDifference(words.map(w => w.toLowerCase()), wState.scTargetTokens.map(w => w.toLowerCase()));
+          fb.innerHTML = `💡 Từ thứ ${ at + 1 } đang là <b>${ why.esc(words[at]) }</b>, đúng phải là <b>${ why.esc(wState.scTargetTokens[at]) }</b>:<br /><b>${ why.markAt(wState.scTargetTokens.slice(0, at + 1), at, ' ') } …</b><br />Chạm vào từ để đổi chỗ nhé!`;
+        }
       }
     }
   }
@@ -1372,6 +1378,16 @@
       if (fb) {
         fb.className = 'sc-feedback is-wrong';
         fb.textContent = '💡 Chưa khớp chính tả rồi — nghe chậm lại (🐢) hoặc bấm "Gợi ý 1 chữ" nhé!';
+        const why = window.WhyWrong;
+        if (why) {
+          const at = why.firstDifference(wState.dcTyped.split(''), wState.dcLetters);
+          const typed = wState.dcTyped[at];
+          const wanted = wState.dcLetters[at];
+          const what = !wanted ? `Từ này chỉ có ${ wState.dcLetters.length } chữ cái, bé viết thừa rồi.`
+            : typed ? `Chữ thứ ${ at + 1 } đang là <b>${ why.esc(typed) }</b>, đúng phải là <b>${ wanted }</b>.`
+              : `Còn thiếu chữ thứ ${ at + 1 }: <b>${ wanted }</b>.`;
+          fb.innerHTML = `💡 ${ what }<br /><b>${ why.markAt(wState.dcLetters.slice(0, at + 1), at) }${ at + 1 < wState.dcLetters.length ? '…' : '' }</b><br />Nghe chậm lại (🐢) rồi sửa nhé!`;
+        }
       }
     }
   }

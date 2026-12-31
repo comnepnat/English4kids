@@ -1161,7 +1161,7 @@
           <span class="pquiz-letter">${ opt.letter } <small>${ opt.letter.toLowerCase() }</small></span>
           <span class="pquiz-word-hint">${ opt.examples[0].emoji }</span>
         `;
-        btn.addEventListener('click', () => handlePhonicsQuizPick(btn, opt.letter === target.letter, `${ opt.letter } (${ opt.examples[0].en } - ${ opt.examples[0].vi })`));
+        btn.addEventListener('click', () => handlePhonicsQuizPick(btn, opt.letter === target.letter, `${ opt.letter } (${ opt.examples[0].en } - ${ opt.examples[0].vi })`, opt));
         grid.appendChild(btn);
       });
     } else if (q.quizMode === 'initial') {
@@ -1186,7 +1186,7 @@
         btn.style.setProperty('--opt-color', opt.color);
         btn.style.setProperty('--opt-bg', opt.bg);
         btn.innerHTML = `<span class="pquiz-letter">${ opt.letter } <small>${ opt.letter.toLowerCase() }</small></span>`;
-        btn.addEventListener('click', () => handlePhonicsQuizPick(btn, opt.letter === firstCh, `${ target.word } (${ target.vi })`));
+        btn.addEventListener('click', () => handlePhonicsQuizPick(btn, opt.letter === firstCh, `${ target.word } (${ target.vi })`, opt));
         grid.appendChild(btn);
       });
     } else {
@@ -1196,6 +1196,7 @@
       const rhymeMatch = rhymeMatches[Math.floor(Math.random() * rhymeMatches.length)];
       const distractors = shuffleArray(BLEND_WORDS.filter(w => !w.word.endsWith(ending) && w.word !== target.word)).slice(0, 3);
       const options = shuffleArray([rhymeMatch, ...distractors]);
+      q.rhyme = rhymeMatch;
 
       $('pquiz-instruction').textContent = `🎶 Tìm từ CÓ CÙNG VẦN (${ target.familyLabel }) với từ mẫu nhé!`;
       visualPrompt.classList.remove('hidden');
@@ -1216,7 +1217,7 @@
           <span class="pquiz-word-hint">${ opt.emoji }</span>
           <span class="pquiz-rhyme-word">${ opt.word }</span>
         `;
-        btn.addEventListener('click', () => handlePhonicsQuizPick(btn, opt.word === rhymeMatch.word, `${ target.word } & ${ rhymeMatch.word } (${ rhymeMatch.vi })`));
+        btn.addEventListener('click', () => handlePhonicsQuizPick(btn, opt.word === rhymeMatch.word, `${ target.word } & ${ rhymeMatch.word } (${ rhymeMatch.vi })`, opt));
         grid.appendChild(btn);
       });
     }
@@ -1224,7 +1225,44 @@
     setTimeout(speakPhonicsQuizPrompt, 200);
   }
 
-  function handlePhonicsQuizPick(btn, isCorrect, labelText) {
+  /** Why the letter or the word that was picked is not the answer. */
+  function explainPhonics(picked) {
+    const why = window.WhyWrong;
+    if (!why?.note) return false;
+    const { answer, quizMode, subMode, rhyme } = pState.quiz;
+    const letter = (x, label, kind) => why.side({
+      label, kind, en: x.examples[0].en, vi: x.examples[0].vi, ipa: x.phonicsIpa,
+      pic: `<span class="why-letter" style="color:${ x.color }">${ x.letter }</span>`
+    });
+    const word = (x, label, kind) => why.side({ label, kind, en: x.word, vi: x.vi, ipa: x.ipa, pic: `<span class="why-letter is-emoji">${ x.emoji }</span>` });
+    const sound = x => `<b>${ x.letter }</b> đọc là <b>${ x.phonicsIpa }</b>, như trong <b>${ x.examples[0].en }</b> (${ x.examples[0].vi })`;
+
+    if (quizMode === 'rhyme') {
+      const end = w => w.word.slice(-2);
+      return why.note({
+        pic: why.pair(word(picked, 'Bé chọn', 'picked'), word(rhyme, 'Đáp án đúng', 'right')),
+        lines: [
+          ['picked', `<b>${ picked.word }</b> có vần cuối <b>-${ end(picked) }</b>.`],
+          ['right', `<b>${ answer.word }</b> và <b>${ rhyme.word }</b> cùng có vần cuối <b>-${ end(rhyme) }</b>, nên nghe giống nhau.`]
+        ],
+        say: `${ answer.word.toLowerCase() }, ${ rhyme.word.toLowerCase() }.`
+      });
+    }
+    const right = quizMode === 'initial' ? ALPHABET_DATA.find(x => x.letter === answer.parts[0].ch) : answer;
+    const byName = quizMode === 'listen' && subMode === 'name' && !right.isDigraph;
+    const name = x => `Tên chữ <b>${ x.letter }</b> đọc là <b>${ x.nameIpa }</b>.`;
+    return why.note({
+      pic: why.pair(letter(picked, 'Bé chọn', 'picked'), letter(right, 'Đáp án đúng', 'right')),
+      lines: [
+        ['picked', byName ? name(picked) : `${ sound(picked) }.`],
+        ['right', byName ? name(right) : `${ sound(right) }.`]
+      ],
+      ask: quizMode === 'initial' ? `Từ <b>${ answer.word }</b> (${ answer.vi }) bắt đầu bằng âm <b>${ right.phonicsIpa }</b>.` : '',
+      say: quizMode === 'initial' ? answer.word.toLowerCase() : byName ? right.nameSpeak : right.examples[0].en
+    });
+  }
+
+  function handlePhonicsQuizPick(btn, isCorrect, labelText, picked) {
     const q = pState.quiz;
     if (q.answered) return;
 
@@ -1256,7 +1294,7 @@
       btn.classList.add('wrong');
       btn.disabled = true;
       playSoundEffect('wrong');
-      speakPhonicsQuizPrompt();
+      if (!explainPhonics(picked)) speakPhonicsQuizPrompt();
     }
   }
 

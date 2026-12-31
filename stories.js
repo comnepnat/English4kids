@@ -543,7 +543,15 @@
       window.AnimalSounds?.call(btn);
       advanceAfterSuccess(scene, btn);
     } else {
-      triggerWrongBounce(btn, `Try again! ${ scene.promptEn }`);
+      const goal = scene.items.find(x => x.id === scene.targetId);
+      triggerWrongBounce(btn, `Try again! ${ scene.promptEn }`, {
+        pic: whyPair(item, goal),
+        lines: [
+          ['picked', `Bé chạm vào ${ labelText(item) }.`],
+          ['right', `Câu hỏi cần tìm ${ labelText(goal) }.`]
+        ],
+        ask: scene.promptVi
+      });
     }
   }
 
@@ -570,7 +578,13 @@
         speakEnglish(`${ item.label }!`, 0.95, { instant: true });
       }
     } else {
-      triggerWrongBounce(btn, `Hmm, ${ item.label } does not belong in this basket!`);
+      triggerWrongBounce(btn, `Hmm, ${ item.label } does not belong in this basket!`, {
+        pic: whySide(item, 'Bé chọn', 'picked'),
+        lines: [
+          ['picked', `${ labelText(item) } không thuộc <b>${ scene.basketLabel || 'giỏ này' }</b>.`],
+          ['right', `Giỏ này cần: ${ scene.items.filter(x => targets.includes(x.id)).map(labelText).join(' và ') }.`]
+        ]
+      });
     }
   }
 
@@ -618,7 +632,15 @@
         speakEnglish(`${ item.label }!`, 0.95, { instant: true });
       }
     } else {
-      triggerWrongBounce(btn, `Not yet! ${ scene.promptEn }`);
+      const next = scene.items.find(x => x.id === expectedId);
+      triggerWrongBounce(btn, `Not yet! ${ scene.promptEn }`, {
+        pic: whyPair(item, next, `Bước ${ scene.order.indexOf(item.id) + 1 }`, `Bước ${ sState.seqStep + 1 }`),
+        lines: [
+          ['picked', `${ labelText(item) } là bước ${ scene.order.indexOf(item.id) + 1 }, chưa đến lượt.`],
+          ['right', `Bây giờ là bước ${ sState.seqStep + 1 }: ${ labelText(next) }.`]
+        ],
+        ask: scene.promptVi
+      });
     }
   }
 
@@ -629,16 +651,35 @@
       window.AnimalSounds?.call(btn);
       advanceAfterSuccess(scene, btn);
     } else {
-      triggerWrongBounce(btn, `Hmm, try another answer!`);
+      const answer = scene.options.find(x => x.id === scene.targetId);
+      triggerWrongBounce(btn, `Hmm, try another answer!`, {
+        lines: [
+          ['picked', `Bé chọn: <b>${ opt.en }</b> – ${ opt.vi }`],
+          ['right', `Câu hợp nhất: <b>${ answer.en }</b> – ${ answer.vi }`]
+        ],
+        ask: scene.whyVi
+      });
     }
   }
 
-  function triggerWrongBounce(btn, retryVoice) {
+  const labelVi = item => (typeof STORY_LABELS_VI !== 'undefined' && STORY_LABELS_VI[item.label]) || window.WhyWrong?.translate?.(item.label) || '';
+  const labelText = item => `<b>${ item.label }</b>${ labelVi(item) ? ` (${ labelVi(item) })` : '' }`;
+  const whyPicture = item => {
+    if (item.colorHex) return `<span class="why-swatch" style="background:${ item.colorHex }"></span>`;
+    const friend = window.StorybookArt.castOf(item.emoji);
+    return friend ? window.StoryLook.figure(friend) : window.StoryLook.stagePicture(item.emoji);
+  };
+  const whySide = (item, label, kind) =>
+    window.WhyWrong?.side?.({ label, kind, en: item.label, vi: labelVi(item), pic: whyPicture(item) }) || '';
+  const whyPair = (picked, right, pickedLabel = 'Bé chọn', rightLabel = 'Đáp án đúng') =>
+    window.WhyWrong?.pair?.(whySide(picked, pickedLabel, 'picked'), whySide(right, rightLabel, 'right')) || '';
+
+  function triggerWrongBounce(btn, retryVoice, why) {
     btn.classList.remove('wrong-hit');
     void btn.offsetWidth;
     btn.classList.add('wrong-hit');
     playSoundEffect('wrong');
-    speakEnglish(retryVoice, 0.90);
+    if (!window.WhyWrong?.note?.({ ...why, say: retryVoice })) speakEnglish(retryVoice, 0.90);
   }
 
   function finishEpisode() {

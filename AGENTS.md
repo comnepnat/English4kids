@@ -22,7 +22,7 @@
 
 ## 2. Tech Stack & Runtime Constraints
 
-- **Frontend**: Vanilla HTML5, CSS3 (`styles.css` 19.2k L, `storybook.css` 1.7k L, `storybook-pages.css` 650 L, `journey-map.css`), ES2020+ IIFE scripts via **53 `<script defer>` tags** in `index.html` (+ `kokoro-worker.js` module Worker + `sw.js` = 55 root `.js` files). Zero npm dependencies.
+- **Frontend**: Vanilla HTML5, CSS3 (`styles.css` 19.2k L, `storybook.css` 1.7k L, `storybook-pages.css` 650 L, `journey-map.css`), ES2020+ IIFE scripts via **55 `<script defer>` tags** in `index.html` (+ `kokoro-worker.js` module Worker + `sw.js` = 57 root `.js` files). Zero npm dependencies.
 - **CI / runtime**: Node.js `22` (`.github/workflows/ci.yml`). Google Fonts: `Baloo 2` & `Nunito` (500–800).
 - **TTS / Audio pipeline (`voice.js`, `kokoro-worker.js`, `card-voice.js`, `animal-sounds.js`)**:
   1. Pre-recorded studio clips: `assets/audio/books/*.mp3`, `assets/audio/phonics/*.mp3` (always forced for `letterSound: true`), `assets/audio/animals/*.mp3` (Web Audio `AudioBuffer`), `assets/audio/cards/<topic>.bin` (Kokoro-82M US packs).
@@ -38,7 +38,7 @@
 
 ### Directories & Asset Summaries
 - `.github/workflows/ci.yml` — Runs `node tests/run-tests.js` on Node 22.
-- `tests/run-tests.js` — 45 test assertions.
+- `tests/run-tests.js` — 47 test assertions.
 - `storybook/` — **42 `.js` files** (1.5 MB), lazy-loaded per-topic SVG art (`a1_crafts_diy.js`…`vehicles.js`), precached in `sw.js` `TOPIC_ART`.
 - `assets/art/storybook/` — 3 `.webp` (`meadow`, `patch`, `tree`).
 - `assets/icons/` — 6 `.png` (`apple-touch-icon`, `icon-192`, `icon-512`, `icon-maskable-192`, `icon-maskable-512`, `shortcut-album`).
@@ -48,13 +48,13 @@
 - `assets/audio/cards/` — **50 `.bin`** (33.9 MiB): `<topicId>.bin`.
 
 ### Root Files
-- `index.html` (2,943 L) — 22 `.view-section` views, 9 `.modal-backdrop` dialogs, `#talk-call-overlay`, 53 `<script defer>` tags.
+- `index.html` (2,976 L) — 22 `.view-section` views, 9 `.modal-backdrop` dialogs, `#talk-call-overlay`, 55 `<script defer>` tags.
 - `manifest.json` — Standalone PWA manifest w/ shortcuts (`./?start=quest`, `./?open=album`).
-- `sw.js` (`VERSION = 'e4k-v54'`, 185 precached entries in `SHELL_FILES`).
+- `sw.js` (`VERSION = 'e4k-v55'`, 187 precached entries in `SHELL_FILES`).
 - `README.md`, `styles.css`, `storybook.css`, `storybook-pages.css`, `journey-map.css`.
 
-### Root JS Modules (55 files; loaded in exact `<script defer>` order)
-- **Data & Artwork**: `vocab-data.js` (`TOPICS_DATA`, 50×50=2,500 cards, 740 KB), `art.js` (Montessori drawings & unified picker), 14 `storybook-*.js` files extending `window.StorybookArt` (`art`, `animals`, `fruits`, `people`, `body`, `shapes`, `numbers`, `school`, `everyday`, `kit`, `signs`, `scenes`, `places`, `tales` — unique SVGs for all 2,500 cards).
+### Root JS Modules (57 files; loaded in exact `<script defer>` order)
+- **Data & Artwork**: `vocab-data.js` (`TOPICS_DATA`, 50×50=2,500 cards, 740 KB), `art.js` (Montessori drawings & unified picker), 14 `storybook-*.js` files extending `window.StorybookArt` (`art`, `animals`, `fruits`, `people`, `body`, `shapes`, `numbers`, `school`, `everyday`, `kit`, `signs`, `scenes`, `places`, `tales` — unique SVGs for all 2,500 cards), `storybook-meaning.js` (`Art.meaning(id)`: moving strokes over ~60 shape, measure and opposite words such as *side* and *spiral*), `why-wrong.js` (`window.WhyWrong`: explains a wrong answer; `HINTS` for colours/shapes, geometry and opposites, the example sentence for all other words).
 - **Core / State / Scene**: `profiles.js` (family multi-profile, migrates legacy key before `DOMContentLoaded`), `app.js` (`state`, `CEFR_LEVELS`, `openView`, `saveProgress`, flashcards, 3-period lesson, quiz, SFX, legacy fallback `speakEnglish`), `mascot-actor.js` (`MascotEmotion`, lip-sync, `e4k_voice_pace`), `stage-motion.js`, `storybook-sky.js` (`StorySky` day/night 5:30–18:00), `storybook.js` (`StoryLook`, `fetchArt`, emoji `MutationObserver`).
 - **Audio & Speech**: `animal-sounds.js` (`AnimalSounds`, 160ms post-speech queue), `card-voice.js` (`CardVoice`, `.bin` unpacker w/ SHA-256 `PACKS`, 700ms cap), `card-motion.js` (`CardLife`, word highlighting), `voice.js` (3-layer TTS overriding `window.speakEnglish`), `word-sounds.js` (`WordSounds`, CMUdict table, 167 KB), `speech-coach.js` (`window.SpeechCoach`), `kokoro-worker.js` *(module Worker, NOT in `index.html`)*.
 - **Games & Boardgames**: `games.js` (6 mini-games, 3 difficulties), `boardgames-engine.js` (pure UMD Caro 9×9–15×15 & Chess engine w/ 4 AI levels), `boardgames.js` (bilingual SVG UI).
@@ -69,10 +69,10 @@
   - *Device-local (NOT backed up)*: `e4k_parent_prefs_v1` (PIN, daily limit/usage), `e4k_little_kids_mode_map_v2`, `english4kids_voice_prefs_v1` (incl. `cloudApiKey`), `english4kids_audio_cache_v1` (max 600), `e4k_talk_prefs_v1` (incl. `geminiKey`), `e4k_bedtime_prefs_v1`, `e4k_book_show_vi`, `e4k_single_mic_v1`, `e4k_voice_pace`, `english4kids_install_dismissed_v1`, `english4kids_gdrive_client_id`, `english4kids_gdrive_last_sync`.
   - *IndexedDB*: `e4k_kokoro_audio_v1` (v1, store `clips`).
 - **Per-profile `state` fields**: `stars`, `learnedIds`, `learnedLetters`, `tracedLetters`, `spokenIds`, `writingCompleted`, `completedEpisodes`, `completedBooks`, `completedTalkMissions`, `journey`, `lastActivity`, `soundEnabled`, `srs`, `milestones`, `quest`, `treehouse`, `activityLog` (30 days), `scavenger`, `speechStats` (`weakWords` cap 30; pruned ≥90%), `bedtimeStats`, `deck`, `focus`.
-- **Service Worker (`sw.js`, `VERSION = 'e4k-v54'`)**:
-  - `e4k-v54-shell` (`SHELL_CACHE`, 185 entries): `storybook/*.js`, animal MP3s, phonics MP3s served **cache-first**; other same-origin GETs **network-first**.
+- **Service Worker (`sw.js`, `VERSION = 'e4k-v55'`)**:
+  - `e4k-v55-shell` (`SHELL_CACHE`, 187 entries): `storybook/*.js`, animal MP3s, phonics MP3s served **cache-first**; other same-origin GETs **network-first**.
   - `e4k-voices` (`VOICE_CACHE`): `assets/audio/cards/<topic>.bin` **cache-first**; **survives `VERSION` bumps** (`dropOldPack()` purges stale query-versioned entries).
-  - `e4k-v54-media` (`MEDIA_CACHE`): book MP3s, webp art, remaining icons, fonts **cache-first** (cap `1500` entries).
+  - `e4k-v55-media` (`MEDIA_CACHE`): book MP3s, webp art, remaining icons, fonts **cache-first** (cap `1500` entries).
 
 ## 5. Data Schemas & Formats
 
@@ -92,7 +92,7 @@
 ## 6. Build, Test & Deploy Commands
 
 - **Build / Lint**: None (zero-build static site).
-- **CI / Tests** (`.github/workflows/ci.yml`, Node 22, 45 assertions):
+- **CI / Tests** (`.github/workflows/ci.yml`, Node 22, 47 assertions):
   ```bash
   node tests/run-tests.js
   ```
@@ -103,12 +103,14 @@
 ## 7. Coding Conventions & Authoring Rules
 
 - Every `<script>` in `index.html` must have `defer`, exist on disk, and appear in `sw.js` `SHELL_FILES`.
-- Bump `VERSION` (`'e4k-v54'`) in `sw.js` when editing shell/media assets (`e4k-voices` intentionally persists).
+- Bump `VERSION` (`'e4k-v55'`) in `sw.js` when editing shell/media assets (`e4k-voices` intentionally persists).
 - Regenerating `assets/audio/cards/<topic>.bin` requires updating its 8-char SHA-256 fingerprint in `card-voice.js` `PACKS`.
 - Adding/removing `storybook/<topic>.js` requires updating `storybook.js` `TOPIC_FILES` and `sw.js` `TOPIC_ART`.
 - Adding/removing animal or phonics MP3s requires updating `animal-sounds.js`/`phonics.js`, `sw.js`, and `CREDITS.md`.
 - Any emoji in the 17 checked source/data files must have an SVG sign in `storybook-signs.js` (`Art.sign(...)`).
 - Escape AI/user strings with `escapeHtml`; gate sensitive parent actions behind `window.requireParentGate(...)`.
+- A new exercise explains wrong answers with `window.WhyWrong?.cards/note/tip`; a new book question needs `whyPage` + `whyVi`, a new story dialogue `whyVi`, a new stage label its translation in `STORY_LABELS_VI` (CI-enforced).
+- `state.journey.current` (`{ unitId, stepKey }`) is the step the child left unfinished; the home page opens the map there.
 - Anything new that opens a game, a film or another play area must ask `window.FocusMode?.stops(...)` first, and its view belongs in `PLAY_VIEWS` of `focus-mode.js`.
 - In `games.js` and `quest.js`, call `speakEnglish(...)` before `CardLife?.cheer(...)` and wait via `afterCheer(...)` so animal calls aren't cut off (CI-enforced).
 - `storybook.css` must keep `prefers-reduced-motion`; `storybook-sky.js` animates only `transform`/`opacity`.

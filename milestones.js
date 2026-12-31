@@ -891,7 +891,39 @@
       }
     });
     clickedBtn.classList.add(isCorrect ? 'is-correct' : 'is-wrong');
+    q.picked = (q.options || []).find(opt => opt.id === clickedBtn.dataset.cardId) || null;
     evaluateExamAnswer(isCorrect, q);
+  }
+
+  function nextExamQuestion() {
+    exam.currentIndex += 1;
+    renderCurrentExamQuestion();
+  }
+
+  /** What was wrong with the answer, for the box under the question. */
+  function explainMistake(q) {
+    const why = window.WhyWrong;
+    const right = why.side({ card: q.card, label: 'Đáp án đúng', kind: 'right' });
+    if (q.picked) {
+      const ask = q.type === 'context' ? why.sentence(q.card) : '';
+      return why.compareHtml({ picked: q.picked, right: q.card, ask });
+    }
+    if (q.type === 'truefalse' && !q.isTrue) {
+      return why.compareHtml({ picked: q.shownCard, right: q.card, pickedLabel: 'Hình trong câu hỏi', rightLabel: `“${ q.card.en }” là`, ask: 'Hai thứ này khác nhau, nên câu trả lời là <b>SAI</b>.' });
+    }
+    if (q.type === 'truefalse') {
+      return why.noteHtml({ pic: right, lines: [['right', why.meaning(q.card)]], ask: 'Từ và hình khớp với nhau, nên câu trả lời là <b>ĐÚNG</b>.' });
+    }
+    if (q.type === 'spelling') {
+      const built = exam.spellingSelected.map(t => t.text);
+      const at = why.firstDifference(built, q.targetTokens);
+      const lines = [
+        ['picked', `Bé ghép: <b>${ why.esc(built.join(' ')) }</b>`],
+        ['right', `Đúng là: <b>${ why.markAt(q.targetTokens, at, ' ') }</b>. Ô thứ ${ at + 1 } phải là <b>${ why.esc(q.targetTokens[at]) }</b>.`]
+      ];
+      return why.noteHtml({ pic: right, lines });
+    }
+    return why.noteHtml({ pic: right, lines: [['right', why.meaning(q.card)]] });
   }
 
   function evaluateExamAnswer(isCorrect, q) {
@@ -939,18 +971,14 @@
       drawer.classList.add('is-wrong');
       titleEl.textContent = '💡 Chưa đúng rồi — Ghi nhớ đáp án nhé!';
       detailEl.textContent = `Đáp án đúng: ${ q.card.emoji } ${ q.card.en } ${ q.card.phonetic } = ${ q.card.vi }`;
+      const why = window.WhyWrong && explainMistake(q);
+      if (why) detailEl.innerHTML = why;
     }
 
     updateExamHud();
     const isLast = exam.currentIndex >= exam.questions.length - 1;
     nextBtn.textContent = isLast ? '🏆 Xem Kết Quả & Chứng Chỉ' : 'Tiếp tục ➔';
     drawer.classList.remove('hidden');
-
-    if (!isCorrect && exam.hearts === 0 && !exam.practiceNoHeartLoss && !isLast) {
-      setTimeout(() => {
-        $('ms-hearts-guard').classList.remove('hidden');
-      }, 450);
-    }
   }
 
   /* ------------------------------------------------------------------
@@ -1181,12 +1209,9 @@
     $('btn-ms-next-q').addEventListener('click', () => {
       if (window.SpeechCoach && typeof window.SpeechCoach.stopAll === 'function') window.SpeechCoach.stopAll();
       playSoundEffect('pop');
-      if (exam.currentIndex < exam.questions.length - 1) {
-        exam.currentIndex += 1;
-        renderCurrentExamQuestion();
-      } else {
-        finishMilestoneExam();
-      }
+      if (exam.currentIndex >= exam.questions.length - 1) finishMilestoneExam();
+      else if (exam.hearts === 0 && !exam.practiceNoHeartLoss) $('ms-hearts-guard').classList.remove('hidden'); // only now: the child has read why
+      else nextExamQuestion();
     });
 
     $('btn-ms-guard-finish').addEventListener('click', () => {
@@ -1199,6 +1224,7 @@
       exam.practiceNoHeartLoss = true;
       $('ms-hearts-guard').classList.add('hidden');
       updateExamHud();
+      nextExamQuestion();
     });
 
     $('btn-ms-rep-hub').addEventListener('click', () => {

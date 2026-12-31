@@ -452,6 +452,7 @@
     if (!q || q.busy) return;
     q.busy = true;
     const correct = btn.dataset.id === card.id;
+    let explained = false;
     const stage = $('quest-stage');
     stage.querySelectorAll('.quest-option').forEach(b => { b.disabled = true; });
     q.practiced.add(card.id);
@@ -480,13 +481,15 @@
       if ((item.requeues || 0) < 3) {
         requeue({ cardId: card.id, kind: 'quiz', requeues: (item.requeues || 0) + 1 }, 3);
       }
-      speakEnglish(`This is ${ card.en }.`, 0.88);
+      explained = window.WhyWrong?.cards?.({ picked: cardById(btn.dataset.id), right: card, ok: 'Con hiểu rồi! ➔', then: () => nextItem() });
+      if (!explained) speakEnglish(`This is ${ card.en }.`, 0.88);
     }
 
     saveProgress();
     updateHeaderAndMissionUI();
     q.done += 1;
     updateProgress();
+    if (explained) return; // the child reads why, and goes on when ready
     window.afterSpeech(() => nextItem(), { gap: correct ? 450 : 900, min: correct ? 900 : 1600, max: 8000 });
   }
 

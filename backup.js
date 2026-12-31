@@ -28,7 +28,7 @@
       completedEpisodes: Array.from(state.completedEpisodes || []),
       completedBooks: Array.from(state.completedBooks || []),
       completedTalkMissions: Array.from(state.completedTalkMissions || []),
-      journey: state.journey || { completedSteps: {}, completedUnits: [], activeLevel: null, selectedUnitId: null },
+      journey: state.journey || { completedSteps: {}, completedUnits: [], activeLevel: null, selectedUnitId: null, current: null },
       lastActivity: state.lastActivity || null,
       soundEnabled: state.soundEnabled,
       srs: state.srs || { cards: {}, stats: {} },
@@ -72,7 +72,8 @@
         completedSteps: data.journey.completedSteps && typeof data.journey.completedSteps === 'object' ? data.journey.completedSteps : {},
         completedUnits: Array.isArray(data.journey.completedUnits) ? data.journey.completedUnits : [],
         activeLevel: data.journey.activeLevel || null,
-        selectedUnitId: data.journey.selectedUnitId || null
+        selectedUnitId: data.journey.selectedUnitId || null,
+        current: data.journey.current || null
       };
     }
     if (data.lastActivity && typeof data.lastActivity === 'object') state.lastActivity = data.lastActivity;

@@ -1388,11 +1388,24 @@
               if (opts[i] && opts[i].correct) b.classList.add('correct');
             });
           }
-          setTimeout(() => {
+          const goOn = () => {
             quizIndex += 1;
             if (quizIndex < questions.length) renderBookQuizQuestion();
             else finishBook();
-          }, 1350);
+          };
+          const page = currentBook.pages[(q.whyPage || 0) - 1];
+          const answer = q.options.find(o => o.correct);
+          const explained = !opt.correct && window.WhyWrong?.note?.({
+            lines: [
+              ['picked', `Bé chọn: <b>${ escapeHtml(opt.text) }</b>`],
+              ['right', `Đáp án đúng: <b>${ escapeHtml(answer.text) }</b>. ${ escapeHtml(q.whyVi || '') }`]
+            ],
+            ask: page ? `📖 Trang ${ q.whyPage }: “${ escapeHtml(page.en) }”<br />${ escapeHtml(page.vi) }` : '',
+            say: page ? page.en : '',
+            ok: 'Con hiểu rồi! ➔',
+            then: goOn
+          });
+          if (!explained) setTimeout(goOn, 1350);
         });
         optsWrap.appendChild(btn);
       });

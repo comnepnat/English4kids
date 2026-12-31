@@ -124,7 +124,8 @@ const state = {
     completedSteps: {},
     completedUnits: [],
     activeLevel: null,
-    selectedUnitId: null
+    selectedUnitId: null,
+    current: null
   },
   lastActivity: null,
   activeCefrFilter: 'age',
@@ -247,7 +248,8 @@ function resetStateInMemory() {
     completedSteps: {},
     completedUnits: [],
     activeLevel: null,
-    selectedUnitId: null
+    selectedUnitId: null,
+    current: null
   };
   state.lastActivity = null;
   state.activeCefrFilter = 'age';
@@ -322,7 +324,8 @@ function loadProgress() {
           : {},
         completedUnits: Array.isArray(parsed.journey.completedUnits) ? parsed.journey.completedUnits : [],
         activeLevel: parsed.journey.activeLevel || null,
-        selectedUnitId: parsed.journey.selectedUnitId || null
+        selectedUnitId: parsed.journey.selectedUnitId || null,
+        current: parsed.journey.current || null
       };
     }
     if (parsed.lastActivity && typeof parsed.lastActivity === 'object') {
@@ -853,6 +856,7 @@ function openView(viewId) {
   if (viewId !== 'view-phonics' && typeof window.stopPhonics === 'function') {
     window.stopPhonics();
   }
+  window.WhyWrong?.dismiss?.();
   document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
   const target = document.getElementById(viewId);
   if (target) target.classList.add('active');
@@ -861,7 +865,7 @@ function openView(viewId) {
     renderRecentActivityCard();
     if (typeof window.refreshQuestUI === 'function') window.refreshQuestUI();
   }
-  if (typeof window.notifyViewChangedForJourney === 'function') window.notifyViewChangedForJourney(viewId);
+  if (typeof window.notifyViewChangedForJourney === 'function') window.notifyViewChangedForJourney(viewId, prevViewId);
   window.StoryLook?.sync();
 }
 
@@ -1287,7 +1291,7 @@ function renderMontessoriPeriod() {
           void cardEl.offsetWidth;
           cardEl.classList.add('wrong');
           playSoundEffect('wrong');
-          speakEnglish(promptEn, 0.86);
+          if (!window.WhyWrong?.cards?.({ picked: card, right: targetCard })) speakEnglish(promptEn, 0.86);
           window.CardLife?.wrong(cardEl);
         }
       });
@@ -1482,7 +1486,7 @@ function renderMontessoriPeriod() {
           btn.classList.add('wrong');
           btn.disabled = true;
           playSoundEffect('wrong');
-          speakEnglish('What is this? Try again!', 0.88);
+          if (!window.WhyWrong?.cards?.({ picked: opt, right: targetCard })) speakEnglish('What is this? Try again!', 0.88);
           window.CardLife?.wrong(btn);
         }
       });
@@ -2149,7 +2153,7 @@ function handleQuizOptionClick(clickedBtn, chosenCard) {
     clickedBtn.classList.add('wrong');
     clickedBtn.disabled = true;
     playSoundEffect('wrong');
-    speakEnglish(target.en, 0.85);
+    if (!window.WhyWrong?.cards?.({ picked: chosenCard, right: target })) speakEnglish(target.en, 0.85);
     window.CardLife?.wrong(clickedBtn);
   }
 }
@@ -2501,7 +2505,7 @@ function bindEvents() {
       state.completedEpisodes.clear();
       state.completedBooks.clear();
       state.completedTalkMissions.clear();
-      state.journey = { completedSteps: {}, completedUnits: [], activeLevel: null, selectedUnitId: null };
+      state.journey = { completedSteps: {}, completedUnits: [], activeLevel: null, selectedUnitId: null, current: null };
       state.lastActivity = null;
       state.srs = {
         cards: {},

@@ -561,6 +561,15 @@
         later(() => node.classList.remove('wrong'), 450);
       });
       updateMatchHud();
+      const [picture, word] = side === 'word' ? [prev.card, card] : [card, prev.card];
+      window.WhyWrong?.cards?.({
+        picked: picture,
+        right: word,
+        pickedLabel: 'Hình bé chọn',
+        rightLabel: 'Chữ bé chọn',
+        ask: 'Hình và chữ này nói về hai thứ khác nhau.',
+        say: `This is ${ picture.en }. The word is ${ word.en }.`
+      });
     }
   }
 
@@ -687,6 +696,7 @@
       playSoundEffect(bonus > 1 ? 'star' : 'correct');
       updateBalloonHud();
       freeFromBalloon(el);
+      window.WhyWrong?.tip?.('');
       later(() => el.remove(), 350);
       pickBalloonTarget();
     } else {
@@ -698,6 +708,7 @@
       playSoundEffect('wrong');
       updateBalloonHud();
       speakEnglish(b.target.en, 0.85);
+      window.WhyWrong?.tip?.(`💡 Quả bóng đó là <b>${ card.en }</b> (${ card.vi }). Bé tìm <b>${ b.target.en }</b> (${ b.target.vi }) nhé!`);
     }
   }
 
@@ -877,7 +888,17 @@
       btn.classList.add('wrong');
       playSoundEffect('wrong');
       updateSortingHud();
-      speakEnglish(card.en, 0.85);
+      const home = s.baskets.find(b => b.id === card.basketId);
+      const explained = home && window.WhyWrong?.note?.({
+        pic: window.WhyWrong.side({ card, kind: 'right' }),
+        lines: [
+          ['right', window.WhyWrong.meaning(card)],
+          ['picked', `Giỏ bé chọn là <b>${ basket.titleVi }</b>, không có ${ card.vi }.`],
+          ['right', `<b>${ card.en }</b> thuộc giỏ <b>${ home.titleVi }</b>.`]
+        ],
+        say: `${ card.en }.`
+      });
+      if (!explained) speakEnglish(card.en, 0.85);
     }
   }
 
@@ -1043,6 +1064,7 @@
       tile.used = true;
       wb.placed.push(tile);
       playSoundEffect('pop');
+      window.WhyWrong?.tip?.('');
       renderWordBuilderUI();
 
       if (isWordBuilt()) {
@@ -1067,6 +1089,7 @@
         btnEl.classList.add('wrong');
       }
       updateWordBuilderHud();
+      window.WhyWrong?.tip?.(`💡 Chữ thứ ${ nextPos + 1 } của từ “${ card.vi }” là <b>${ expectedChar }</b>, không phải <b>${ tile.ch }</b>.`);
     }
   }
 
@@ -1206,7 +1229,8 @@
       btn.disabled = true;
       playSoundEffect('wrong');
       updateSentenceHud();
-      speakEnglish(target.en, 0.86);
+      const explained = window.WhyWrong?.cards?.({ picked: chosen, right: target, ask: window.WhyWrong.sentence(target) });
+      if (!explained) speakEnglish(target.en, 0.86);
     }
   }
 

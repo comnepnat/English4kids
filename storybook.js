@@ -340,8 +340,11 @@
 
   /** Markup of one character. `still` leaves out every idle movement (thumbnails). */
   function figure(id, { still = false } = {}) {
-    const svg = Art.figure(id);
+    let svg = Art.figure(id);
     const [, width, height] = /viewBox="0 0 (\d+) (\d+)"/.exec(svg);
+    // The part that carries the meaning is drawn over the picture, which steps back meanwhile (storybook-meaning.js)
+    const meaning = Art.meaning?.(id);
+    if (meaning) svg = svg.replace(/^(<svg[^>]*>)([\s\S]*)<\/svg>\s*$/, (_, open, body) => `${ open }<g class="sb-mean-back">${ body }</g><g class="sb-mean">${ meaning }</g></svg>`);
     // --sb-ratio keeps wide animals inside the card, --sb-size draws small ones a little smaller
     const style = `--sb-ratio:${ (width / height).toFixed(2) };--sb-size:${ (Art.animals[id] || {}).size || 1 }`;
     return `<span class="sb-ch${ still ? ' is-still' : '' }" data-ch="${ id }" style="${ style }">${ svg }</span>`;

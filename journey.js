@@ -146,6 +146,7 @@
   let jUnitsCache = null;
   let activeHomeTab = 'journey'; // 'journey' | 'library'
   let guidedSession = null;      // { unitId, stepKey, stepNum, stepLabel }
+  let shownProfileId = null;     // whose map is on the home page
   let bannerToastTimer = null;
   let initialized = false;
 
@@ -198,10 +199,10 @@
 
   function ensureJourneyState() {
     if (typeof state === 'undefined') {
-      return { completedSteps: {}, completedUnits: [], activeLevel: null, selectedUnitId: null };
+      return { completedSteps: {}, completedUnits: [], activeLevel: null, selectedUnitId: null, current: null };
     }
     if (!state.journey || typeof state.journey !== 'object') {
-      state.journey = { completedSteps: {}, completedUnits: [], activeLevel: null, selectedUnitId: null };
+      state.journey = { completedSteps: {}, completedUnits: [], activeLevel: null, selectedUnitId: null, current: null };
     }
     if (!state.journey.completedSteps || typeof state.journey.completedSteps !== 'object') {
       state.journey.completedSteps = {};
@@ -284,11 +285,23 @@
   function getNextLesson() {
     const units = getJourneyUnits();
     const start = window.FocusMode?.startUnitId?.();
-    const from = start ? units.findIndex(u => u.id === start) : units.indexOf(getActiveUnitForLevel(getActiveWorldLevel()));
     const todo = u => !isUnitCompleted(u);
+    // The step the child opened last and did not finish, whatever world is on the screen
+    const { current } = ensureJourneyState();
+    const begun = !start && current && units.find(u => u.id === current.unitId);
+    if (begun && todo(begun) && STEP_KEYS.includes(current.stepKey) && !isStepCompleted(begun, current.stepKey)) {
+      return { unit: begun, stepKey: current.stepKey };
+    }
+    const from = start ? units.findIndex(u => u.id === start) : units.indexOf(begun || getActiveUnitForLevel(getActiveWorldLevel()));
     // The parents' order never leads back to units they skipped; without it the skipped ones come last
     const unit = units.slice(Math.max(0, from)).find(todo) || (start ? null : units.find(todo));
     return unit ? { unit, stepKey: STEP_KEYS.find(k => !isStepCompleted(unit, k)) } : null;
+  }
+
+  /** Has the child done or opened any step yet? */
+  function isUnderway() {
+    const j = ensureJourneyState();
+    return Boolean(j.current || j.completedUnits.length || Object.values(j.completedSteps).some(list => list.length) || getJourneyUnits().some(getUnitCompletedStepCount));
   }
 
   /** 'open', or why a step has to wait while the parents keep the order: 'ahead' of the lesson, or a film or game to 'play' again. */
@@ -403,6 +416,8 @@
       const j = ensureJourneyState();
       j.activeLevel = unit.level;
       j.selectedUnitId = unit.id;
+      j.current = { unitId: unit.id, stepKey };
+      if (typeof saveProgress === 'function') saveProgress();
     }
 
     const steps = getStepDetails(unit);
@@ -754,6 +769,9 @@
         if (typeof playSoundEffect === 'function') playSoundEffect('pop');
         const lvl = btn.dataset.jworld;
         const j = ensureJourneyState();
+        // Looking around in another world does not lose the place on the road
+        const next = !j.current && isUnderway() && getNextLesson();
+        if (next) j.current = { unitId: next.unit.id, stepKey: next.stepKey };
         j.activeLevel = lvl;
         j.selectedUnitId = null; // auto-pick first incomplete unit in that world
         if (typeof saveProgress === 'function') saveProgress();
@@ -857,7 +875,7 @@
       openNextLesson();
     });
     $('btn-jm-exam').addEventListener('click', () => window.openMilestonesHub?.());
-    $('btn-jm-find').addEventListener('click', scrollToLesson);
+    $('btn-jm-find').addEventListener('click', () => scrollToLesson());
     map.querySelectorAll('[data-jstep]').forEach(btn => btn.addEventListener('click', () => {
       openStopCard(units.find(u => u.id === btn.dataset.junit), btn.dataset.jstep);
     }));
@@ -883,7 +901,7 @@
   }
 
   /** Shows the world of the next lesson with its stop in the middle of the screen. */
-  function scrollToLesson() {
+  function scrollToLesson({ behavior = 'smooth' } = {}) {
     const next = getNextLesson();
     if (next) {
       const j = ensureJourneyState();
@@ -892,7 +910,27 @@
       renderJourneyMap();
     }
     const target = document.querySelector('#journey-map .jm-node.is-next') || $('journey-map');
-    target?.scrollIntoView({ behavior: 'smooth', block: next ? 'center' : 'start' });
+    target?.scrollIntoView({ behavior, block: next ? 'center' : 'start' });
+  }
+
+  /** The map comes up at the stop where the child is; a child who has not begun sees the page from the top. */
+  function showLessonPlace() {
+    if (activeHomeTab !== 'journey' || !$('view-home')?.classList.contains('active') || !$('home-pane-journey')?.offsetParent) return;
+    if (isUnderway()) scrollToLesson({ behavior: 'instant' });
+  }
+
+  /** At the start the page still grows while its pictures and letters load, so the place is found again after that. */
+  function showLessonPlaceAtStart() {
+    let touched = false;
+    const touch = () => { touched = true; };
+    const signs = ['pointerdown', 'wheel', 'keydown'];
+    signs.forEach(sign => window.addEventListener(sign, touch, { once: true, passive: true }));
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    setTimeout(showLessonPlace); // after little-mode.js has put its own page up
+    window.addEventListener('load', () => setTimeout(() => {
+      if (!touched) showLessonPlace();
+      signs.forEach(sign => window.removeEventListener(sign, touch));
+    }, 60));
   }
 
   function openNextLesson() {
@@ -982,6 +1020,8 @@
 
     switchHomeMainTab('journey');
     renderGuidedActiveBar();
+    shownProfileId = getActiveProfileId();
+    showLessonPlaceAtStart();
   }
 
   /* ==========================================================================
@@ -995,6 +1035,7 @@
       j.activeLevel = levelId;
     }
     j.selectedUnitId = unitId || null;
+    if (j.current?.unitId !== unitId) j.current = null;
     if (typeof saveProgress === 'function') saveProgress();
     if (typeof openView === 'function') openView('view-home');
     switchHomeMainTab('journey');
@@ -1013,7 +1054,7 @@
     renderGuidedActiveBar();
   };
 
-  window.notifyViewChangedForJourney = function (viewId) {
+  window.notifyViewChangedForJourney = function (viewId, fromViewId = null) {
     checkGuidedVocabStep();
     if (viewId === 'view-home') {
       const currentProfId = getActiveProfileId();
@@ -1032,6 +1073,9 @@
       } else {
         renderJourneyMap();
       }
+      // The logo on the home page itself goes to the top of the page
+      if (fromViewId !== 'view-home' || shownProfileId !== currentProfId) requestAnimationFrame(showLessonPlace); // once the cards above it have their new size
+      shownProfileId = currentProfId;
     }
     renderGuidedActiveBar();
   };

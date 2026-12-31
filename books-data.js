@@ -132,6 +132,8 @@ const BOOKS_DATA = [
       {
         qEn: 'What color is Leo\'s big ball?',
         qVi: 'Quả bóng to của Leo màu gì?',
+        whyPage: 1,
+        whyVi: 'Ngay trang đầu, truyện kể Leo có một quả bóng to màu đỏ (red).',
         options: [
           { text: 'Red (Màu đỏ)', emoji: '🔴', correct: true },
           { text: 'Blue (Màu xanh)', emoji: '🔵', correct: false },
@@ -141,6 +143,8 @@ const BOOKS_DATA = [
       {
         qEn: 'Who helps Leo find the ball?',
         qVi: 'Ai đã giúp Leo tìm lại quả bóng?',
+        whyPage: 4,
+        whyVi: 'Quả bóng lăn ra sau gốc cây, thỏ Lulu nhặt được và đưa lại cho Leo.',
         options: [
           { text: 'Lulu the bunny', emoji: '🐰', correct: true },
           { text: 'A big whale', emoji: '🐳', correct: false },
@@ -273,6 +277,8 @@ const BOOKS_DATA = [
       {
         qEn: 'How many red strawberries does Mimi count?',
         qVi: 'Mimi đã đếm được mấy quả dâu tây đỏ?',
+        whyPage: 3,
+        whyVi: 'Mimi đếm “One, two, three!” dưới tán lá: đúng 3 quả dâu.',
         options: [
           { text: 'Three (3 quả)', emoji: '🍓', correct: true },
           { text: 'Ten (10 quả)', emoji: '🍎', correct: false },
@@ -282,6 +288,8 @@ const BOOKS_DATA = [
       {
         qEn: 'Who dances around the sunflowers?',
         qVi: 'Ai đã nhảy múa quanh những bông hoa hướng dương?',
+        whyPage: 4,
+        whyVi: 'Bay quanh hoa hướng dương là một con ong vàng (bee) và một con bướm xanh (butterfly).',
         options: [
           { text: 'A bee and a butterfly', emoji: '🐝', correct: true },
           { text: 'A tiger and a bear', emoji: '🐯', correct: false },
@@ -416,6 +424,8 @@ const BOOKS_DATA = [
       {
         qEn: 'What does Lulu make on the rainy day?',
         qVi: 'Lulu đã chuẩn bị gì vào ngày mưa?',
+        whyPage: 2,
+        whyVi: 'Trời mưa lạnh nên Lulu pha trà mật ong ấm và bày bánh cupcake.',
         options: [
           { text: 'Warm honey tea & cupcakes', emoji: '🧁', correct: true },
           { text: 'Cold ice cream', emoji: '🍦', correct: false },
@@ -425,6 +435,8 @@ const BOOKS_DATA = [
       {
         qEn: 'What shines in the sky after the rain stops?',
         qVi: 'Điều gì tỏa sáng trên bầu trời sau khi tạnh mưa?',
+        whyPage: 5,
+        whyVi: 'Mưa vừa tạnh, có nắng lên thì cầu vồng (rainbow) hiện ra trên đồi.',
         options: [
           { text: 'A bright rainbow', emoji: '🌈', correct: true },
           { text: 'A dark storm', emoji: '⛈️', correct: false },
@@ -565,6 +577,8 @@ const BOOKS_DATA = [
       {
         qEn: 'What is the lost puppy\'s name?',
         qVi: 'Chú cún đi lạc tên là gì?',
+        whyPage: 3,
+        whyVi: 'Tên cún ghi trên chiếc vòng cổ đỏ: “His name is Max”.',
         options: [
           { text: 'Max', emoji: '🐶', correct: true },
           { text: 'Bella', emoji: '🐱', correct: false },
@@ -574,6 +588,8 @@ const BOOKS_DATA = [
       {
         qEn: 'How did Toby and Leo know where Max lived?',
         qVi: 'Làm sao Toby và Leo biết nhà của Max ở đâu?',
+        whyPage: 3,
+        whyVi: 'Các bạn nhìn kỹ vòng cổ đỏ (red collar), trên đó có tên và chỗ ở của cún.',
         options: [
           { text: 'They checked his red collar', emoji: '🏷️', correct: true },
           { text: 'They flew in a rocket', emoji: '🚀', correct: false },
@@ -717,6 +733,8 @@ const BOOKS_DATA = [
       {
         qEn: 'What fruit did Leo bring to the picnic?',
         qVi: 'Leo đã mang loại trái cây nào đi dã ngoại?',
+        whyPage: 3,
+        whyVi: 'Leo mang dưa hấu. Táo là của Mimi, chuối là của Lulu, bánh mì kẹp là của Toby.',
         options: [
           { text: 'Juicy watermelon', emoji: '🍉', correct: true },
           { text: 'Sour lemons', emoji: '🍋', correct: false },
@@ -726,6 +744,8 @@ const BOOKS_DATA = [
       {
         qEn: 'What did the friends do before going home?',
         qVi: 'Các bạn nhỏ đã làm gì trước khi ra về?',
+        whyPage: 5,
+        whyVi: 'Trước khi về, cả bốn bạn nhặt hết rác để ngọn đồi sạch sẽ.',
         options: [
           { text: 'Cleaned up the hill', emoji: '♻️', correct: true },
           { text: 'Left their basket behind', emoji: '🧺', correct: false },
@@ -851,6 +871,8 @@ const BOOKS_DATA = [
       {
         qEn: 'What did Leo remove from the coral reef?',
         qVi: 'Leo đã nhặt bỏ thứ gì khỏi rạn san hô?',
+        whyPage: 4,
+        whyVi: 'Một chai nhựa mắc giữa hai tảng đá, Leo gỡ ra và cho vào túi lưới.',
         options: [
           { text: 'A plastic bottle', emoji: '♻️', correct: true },
           { text: 'A golden crown', emoji: '👑', correct: false },
@@ -860,6 +882,8 @@ const BOOKS_DATA = [
       {
         qEn: 'What is the secret of the coral reef?',
         qVi: 'Bí mật của rạn san hô là gì?',
+        whyPage: 5,
+        whyVi: 'Truyện nói rõ: mọi sinh vật ở rạn san hô đều cần nước sạch (clean water).',
         options: [
           { text: 'Every sea creature needs clean water', emoji: '🌊', correct: true },
           { text: 'Fish love loud cars', emoji: '🚗', correct: false },
@@ -993,6 +1017,8 @@ const BOOKS_DATA = [
       {
         qEn: 'How did Mimi fix her spinning kite?',
         qVi: 'Mimi đã sửa cánh diều bị xoay bằng cách nào?',
+        whyPage: 3,
+        whyVi: 'Diều bị xoay vì mất thăng bằng, nên Mimi buộc thêm đuôi ruy băng dài cho vững.',
         options: [
           { text: 'She tied a long ribbon tail for balance', emoji: '🎀', correct: true },
           { text: 'She put heavy rocks on it', emoji: '🪨', correct: false },
@@ -1002,6 +1028,8 @@ const BOOKS_DATA = [
       {
         qEn: 'What lesson does Mimi\'s kite teach us?',
         qVi: 'Câu chuyện cánh diều của Mimi dạy ta điều gì?',
+        whyPage: 6,
+        whyVi: 'Lần đầu diều rơi, Mimi tìm ra lý do rồi thử lại và diều bay. Sai là manh mối để học.',
         options: [
           { text: 'Mistakes are clues—keep trying!', emoji: '💡', correct: true },
           { text: 'Never play outdoors', emoji: '🏠', correct: false },
@@ -1132,6 +1160,8 @@ const BOOKS_DATA = [
       {
         qEn: 'What did Lulu and Mimi find at the end of the silver book?',
         qVi: 'Lulu và Mimi đã thấy gì ở những trang cuối cuốn sách bìa bạc?',
+        whyPage: 5,
+        whyVi: 'Những trang cuối để trống, kèm lời nhắn mời người đọc viết tiếp khám phá của mình.',
         options: [
           { text: 'Blank pages inviting readers to write', emoji: '✏️', correct: true },
           { text: 'A locked treasure chest', emoji: '🔒', correct: false },
@@ -1141,6 +1171,8 @@ const BOOKS_DATA = [
       {
         qEn: 'Why did Mimi marvel at the Starlight Library?',
         qVi: 'Vì sao Mimi lại trầm trồ về Thư Viện Ánh Sao?',
+        whyPage: 4,
+        whyVi: 'Mimi nói: một cuốn sách đưa ta qua đại dương và thiên hà mà không cần rời ghế.',
         options: [
           { text: 'Books can take us across oceans and galaxies', emoji: '🚀', correct: true },
           { text: 'It was full of video games', emoji: '🎮', correct: false },
@@ -1279,6 +1311,8 @@ const BOOKS_DATA = [
       {
         qEn: 'What did Leo and Toby do when the sudden rain shower started?',
         qVi: 'Leo và Toby đã làm gì khi cơn mưa rào bất chợt đổ xuống?',
+        whyPage: 3,
+        whyVi: 'Hai bạn không hoảng sợ mà trú dưới tán cây sồi rồi xem lại la bàn.',
         options: [
           { text: 'Sheltered under an oak tree and checked their compass', emoji: '🌳', correct: true },
           { text: 'Threw away their map', emoji: '🗺️', correct: false },
@@ -1288,6 +1322,8 @@ const BOOKS_DATA = [
       {
         qEn: 'According to the story, what does every great journey require?',
         qVi: 'Theo câu chuyện, mỗi hành trình tuyệt vời cần điều gì?',
+        whyPage: 6,
+        whyVi: 'Trang cuối kể đủ ba điều: kiên nhẫn, chuẩn bị kỹ và một người bạn đáng tin.',
         options: [
           { text: 'Patience, preparation, and a trusted partner', emoji: '🤝', correct: true },
           { text: 'Only running as fast as possible', emoji: '🏃', correct: false },
@@ -1421,6 +1457,8 @@ const BOOKS_DATA = [
       {
         qEn: 'What caused the golden tower clock to stop?',
         qVi: 'Điều gì khiến chiếc đồng hồ tháp vàng ngừng chạy?',
+        whyPage: 3,
+        whyVi: 'Mimi tìm thấy trong bánh xe chính một răng cưa bị cong và một chiếc lông chim sẻ.',
         options: [
           { text: 'A bent gear tooth and a stray feather', emoji: '⚙️', correct: true },
           { text: 'A heavy snowstorm', emoji: '❄️', correct: false },
@@ -1430,6 +1468,8 @@ const BOOKS_DATA = [
       {
         qEn: 'What is the main message of the story?',
         qVi: 'Thông điệp chính của câu chuyện là gì?',
+        whyPage: 6,
+        whyVi: 'Mimi sửa đồng hồ chậm rãi, cẩn thận từng bước: giữ lời hứa cũng như vậy.',
         options: [
           { text: 'Promises are kept through patience and careful work', emoji: '🕰️', correct: true },
           { text: 'Always rush to finish as fast as you can', emoji: '⚡', correct: false },
@@ -1567,6 +1607,8 @@ const BOOKS_DATA = [
       {
         qEn: 'Why did the fast hare lose the race?',
         qVi: 'Vì sao chú Thỏ chạy nhanh lại thua cuộc đua?',
+        whyPage: 3,
+        whyVi: 'Thỏ nghĩ mình nhanh, còn nhiều thời gian nên nằm ngủ; lúc đó Rùa vượt qua.',
         options: [
           { text: 'He stopped to take a nap', emoji: '💤', correct: true },
           { text: 'He forgot his shoes', emoji: '👟', correct: false },
@@ -1576,6 +1618,8 @@ const BOOKS_DATA = [
       {
         qEn: 'What is the moral of this fable?',
         qVi: 'Bài học của câu chuyện ngụ ngôn này là gì?',
+        whyPage: 6,
+        whyVi: 'Rùa đi chậm nhưng không dừng lại nên thắng: chậm mà chắc.',
         options: [
           { text: 'Slow and steady wins the race', emoji: '🏆', correct: true },
           { text: 'Never try anything new', emoji: '🛑', correct: false },
@@ -1714,6 +1758,8 @@ const BOOKS_DATA = [
       {
         qEn: 'Why did the ant work hard during summer?',
         qVi: 'Vì sao chú Kiến làm việc chăm chỉ suốt mùa hè?',
+        whyPage: 2,
+        whyVi: 'Kiến nói mùa đông sắp đến, phải cất sẵn thức ăn (store food).',
         options: [
           { text: 'To store food for winter', emoji: '🌾', correct: true },
           { text: 'To build a sailboat', emoji: '⛵', correct: false },
@@ -1723,6 +1769,8 @@ const BOOKS_DATA = [
       {
         qEn: 'What did the kind ant do when the hungry grasshopper knocked?',
         qVi: 'Bạn Kiến tốt bụng đã làm gì khi Châu Chấu đói bụng gõ cửa?',
+        whyPage: 5,
+        whyVi: 'Kiến mời Châu Chấu vào nhà và chia cho bát súp ấm.',
         options: [
           { text: 'Welcomed him and shared warm soup', emoji: '🍲', correct: true },
           { text: 'Closed the window', emoji: '🪟', correct: false },
@@ -1850,6 +1898,8 @@ const BOOKS_DATA = [
       {
         qEn: 'How did the little mouse save the mighty lion?',
         qVi: 'Chú Chuột nhỏ đã cứu Sư Tử bằng cách nào?',
+        whyPage: 5,
+        whyVi: 'Chuột dùng răng nhỏ sắc cắn đứt từng nút lưới cho đến khi lưới bung ra.',
         options: [
           { text: 'She chewed through the rope net', emoji: '🐭', correct: true },
           { text: 'She called a giant helicopter', emoji: '🚁', correct: false },
@@ -1859,6 +1909,8 @@ const BOOKS_DATA = [
       {
         qEn: 'What does this fable teach us?',
         qVi: 'Câu chuyện ngụ ngôn này dạy ta điều gì?',
+        whyPage: 6,
+        whyVi: 'Chuột bé xíu mà cứu được Sư Tử to lớn: bạn nhỏ cũng giúp được việc lớn.',
         options: [
           { text: 'Even a small friend can be a big help', emoji: '❤️', correct: true },
           { text: 'Only big animals can be heroes', emoji: '🐘', correct: false },
@@ -1997,6 +2049,8 @@ const BOOKS_DATA = [
       {
         qEn: 'Which house stayed strong when the wolf blew?',
         qVi: 'Ngôi nhà nào vẫn đứng vững khi chó sói thổi?',
+        whyPage: 5,
+        whyVi: 'Nhà rơm và nhà gỗ đều bị thổi bay, chỉ tường gạch (brick) là không nhúc nhích.',
         options: [
           { text: 'The sturdy brick house', emoji: '🧱', correct: true },
           { text: 'The straw house', emoji: '🌾', correct: false },
@@ -2006,6 +2060,8 @@ const BOOKS_DATA = [
       {
         qEn: 'Why did the third little pig\'s house keep everyone safe?',
         qVi: 'Vì sao ngôi nhà của chú heo út giữ an toàn cho cả ba anh em?',
+        whyPage: 3,
+        whyVi: 'Heo út không vội, xếp từng viên gạch thật cẩn thận nên nhà rất chắc.',
         options: [
           { text: 'He took his time and built carefully', emoji: '🏠', correct: true },
           { text: 'He painted it purple', emoji: '🎨', correct: false },
@@ -2140,6 +2196,8 @@ const BOOKS_DATA = [
       {
         qEn: 'Where did clever Grandmother hide when she heard the wolf?',
         qVi: 'Bà ngoại thông minh đã trốn ở đâu khi nghe thấy tiếng sói?',
+        whyPage: 3,
+        whyVi: 'Nghe tiếng chân sói, bà trốn ngay vào tủ gỗ (wooden closet).',
         options: [
           { text: 'Safely inside the wooden closet', emoji: '🏡', correct: true },
           { text: 'On top of a tall cloud', emoji: '☁️', correct: false },
@@ -2149,6 +2207,8 @@ const BOOKS_DATA = [
       {
         qEn: 'Who helped scare the sneaky wolf away?',
         qVi: 'Ai đã giúp đuổi con sói ranh mãnh đi?',
+        whyPage: 5,
+        whyVi: 'Bác tiều phu làm việc gần đó nghe tiếng kêu cứu, chạy vào làm sói sợ bỏ chạy.',
         options: [
           { text: 'A friendly woodcutter nearby', emoji: '🪓', correct: true },
           { text: 'A tiny goldfish', emoji: '🐠', correct: false },
@@ -2284,6 +2344,8 @@ const BOOKS_DATA = [
       {
         qEn: 'What grew overnight from Jack\'s five magic beans?',
         qVi: 'Thứ gì đã mọc lên sau một đêm từ năm hạt đậu thần của Jack?',
+        whyPage: 2,
+        whyVi: 'Sáng hôm sau, từ hạt đậu thần mọc lên một cây đậu khổng lồ cao quá mây.',
         options: [
           { text: 'An enormous beanstalk into the clouds', emoji: '🌱', correct: true },
           { text: 'A giant pumpkin carriage', emoji: '🎃', correct: false },
@@ -2293,6 +2355,8 @@ const BOOKS_DATA = [
       {
         qEn: 'What magical treasure did Jack return to the village?',
         qVi: 'Jack đã mang báu vật kỳ diệu nào trở về cho dân làng?',
+        whyPage: 4,
+        whyVi: 'Cây đàn hạc vàng (golden harp) nhờ Jack đưa về làng, và Jack đã mang đàn về.',
         options: [
           { text: 'A golden harp that played sweet music', emoji: '🎵', correct: true },
           { text: 'A pair of flying boots', emoji: '👢', correct: false },
@@ -2398,6 +2462,8 @@ const BOOKS_DATA = [
       {
         qEn: 'How do sponge pavements help cities during heavy storms?',
         qVi: 'Mặt đường thấm nước giúp thành phố thế nào khi có mưa lớn?',
+        whyPage: 3,
+        whyVi: 'Mặt đường thấm nước mưa rồi dẫn xuống bể chứa ngầm, để dành tưới cây mùa khô.',
         options: [
           { text: 'They absorb rainwater and store it underground', emoji: '💧', correct: true },
           { text: 'They turn streets into ice rinks', emoji: '🧊', correct: false },
@@ -2407,6 +2473,8 @@ const BOOKS_DATA = [
       {
         qEn: 'What does the author say is needed beyond technology?',
         qVi: 'Tác giả cho rằng ngoài công nghệ, thành phố còn cần điều gì?',
+        whyPage: 5,
+        whyVi: 'Tác giả nói công nghệ một mình là chưa đủ, mọi người cần cùng nhau thiết kế.',
         options: [
           { text: 'People collaborating for future generations', emoji: '🤝', correct: true },
           { text: 'More noisy traffic highways', emoji: '🚗', correct: false },
@@ -2511,6 +2579,8 @@ const BOOKS_DATA = [
       {
         qEn: 'What does confirmation bias cause people to do?',
         qVi: 'Thiên kiến xác nhận khiến con người thường làm gì?',
+        whyPage: 2,
+        whyVi: 'Thiên kiến xác nhận làm ta chỉ để ý điều hợp với ý mình và bỏ qua điều trái ý.',
         options: [
           { text: 'Notice facts that match existing beliefs', emoji: '⚖️', correct: true },
           { text: 'Check every source twice', emoji: '🔍', correct: false },
@@ -2520,6 +2590,8 @@ const BOOKS_DATA = [
       {
         qEn: 'According to the story, changing your mind based on new proof is a sign of:',
         qVi: 'Theo câu chuyện, thay đổi quan điểm dựa trên bằng chứng mới là dấu hiệu của:',
+        whyPage: 4,
+        whyVi: 'Truyện nói đổi ý khi có bằng chứng mới không phải yếu đuối mà là dũng cảm.',
         options: [
           { text: 'Intellectual courage', emoji: '🦁', correct: true },
           { text: 'Extreme impatience', emoji: '⏰', correct: false },
@@ -2624,6 +2696,8 @@ const BOOKS_DATA = [
       {
         qEn: 'What rule did Leo propose to calm the tense debate?',
         qVi: 'Leo đề xuất nguyên tắc nào để làm dịu cuộc tranh luận căng thẳng?',
+        whyPage: 2,
+        whyVi: 'Leo đề nghị: trước khi nêu giải pháp, phải tóm tắt đúng ý của người nói trước.',
         options: [
           { text: 'Summarize another speaker’s concern fairly first', emoji: '🤝', correct: true },
           { text: 'Only let the loudest person speak', emoji: '📣', correct: false },
@@ -2633,6 +2707,8 @@ const BOOKS_DATA = [
       {
         qEn: 'How did the students build lasting trust in their cooperative project?',
         qVi: 'Các học sinh xây dựng niềm tin bền vững cho dự án hợp tác bằng cách nào?',
+        whyPage: 4,
+        whyVi: 'Các bạn viết quy tắc minh bạch và công bố báo cáo mỗi mùa, nên ai cũng tin tưởng.',
         options: [
           { text: 'Transparent rules and open seasonal reports', emoji: '⚖️', correct: true },
           { text: 'Keeping all budgets secret', emoji: '🔒', correct: false },

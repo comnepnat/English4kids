@@ -236,7 +236,8 @@
   function firstUnitFor(profileId) {
     if (!profileId || profileId === activeId()) return window.getNextLesson?.()?.unit.id || 'unit_01';
     const progress = readProgress(profileId);
-    if (progress.journey?.selectedUnitId) return progress.journey.selectedUnitId;
+    const unitId = progress.journey?.current?.unitId || progress.journey?.selectedUnitId;
+    if (unitId) return unitId;
     const child = window.getAllProfilesBundle?.().profiles.find(p => p.id === profileId);
     const age = (window.AGE_GROUPS_DATA || []).find(a => a.id === child?.ageGroup);
     return (window.getJourneyUnits?.() || []).find(u => u.level === age?.defaultCefr)?.id || 'unit_01';

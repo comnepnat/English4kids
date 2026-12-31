@@ -1173,6 +1173,7 @@ test('Storybook: every card of a drawn topic has a character and the artwork is 
   require('../storybook-kit.js'); // brings everything up to storybook-everyday.js
   global.window = { StorybookArt: Art };
   TOPIC_FILES.forEach(id => require(`../storybook/${ id }.js`));
+  require('../storybook-meaning.js');
   delete global.window;
   const inWorker = eval(/const TOPIC_ART = (\[[^\]]*\])/.exec(read('sw.js'))[1]);
   const onDisk = fs.readdirSync(path.join(ROOT, 'storybook')).map(file => file.replace('.js', ''));
@@ -1207,6 +1208,13 @@ test('Storybook: every card of a drawn topic has a character and the artwork is 
     ['sb-mo', 'sb-ey', 'sb-ez', 'sb-pu'].forEach(part => assert(svg.includes(part), `${ id } has no ${ part }`));
     assert.strictEqual((svg.match(/<g[ >]/g) || []).length, (svg.match(/<\/g>/g) || []).length, `${ id } has unbalanced groups`);
     assert(Art.face(id).includes('viewBox='), `${ id } has no face`);
+  });
+  assert(Art.meanings.length >= 60, 'Words that are hard to guess have moving strokes');
+  Art.meanings.forEach(id => {
+    assert(Art.ids.includes(id), `Strokes over a picture that does not exist: ${ id }`);
+    const strokes = Art.meaning(id);
+    assert(!/undefined|NaN/.test(strokes), `${ id } has a broken stroke`);
+    assert.strictEqual((strokes.match(/<g[ >]/g) || []).length, (strokes.match(/<\/g>/g) || []).length, `${ id } has unbalanced strokes`);
   });
   Art.icons.forEach(name => assert(Art.icon(name).length > 150 && !/undefined|NaN/.test(Art.icon(name)), `Icon ${ name } is broken`));
   Object.values(CARD_CHARACTERS).forEach(id => assert(Art.ids.includes(id), `No drawing for ${ id }`));
@@ -1419,6 +1427,73 @@ test('Writing: evaluateFreeWriteOffline rejects short/missing-target and passes 
   assert.strictEqual(out.perfect.passed, true);
   assert.strictEqual(out.perfect.score, 100);
   assert.strictEqual(out.perfect.matchedTargets.length, 2);
+});
+
+test('Wrong answers: every quiz, game and exercise tells the child why, in words that belong to the cards', () => {
+  const sandbox = { window: {} };
+  vm.createContext(sandbox);
+  vm.runInContext(['vocab-data.js', 'stories-data.js', 'books-data.js', 'why-wrong.js'].map(read).join('\n')
+    + ';this.data = { TOPICS_DATA, STORY_EPISODES, STORY_LABELS_VI, BOOKS_DATA };', sandbox);
+  const Why = sandbox.window.WhyWrong;
+  const { TOPICS_DATA, STORY_EPISODES, STORY_LABELS_VI, BOOKS_DATA } = sandbox.data;
+
+  Object.entries(Why.HINTS).forEach(([topicId, hints]) => {
+    const words = TOPICS_DATA.find(t => t.id === topicId).cards.map(c => c.en);
+    assert.deepStrictEqual(Object.keys(hints).sort(), [...words].sort(), `${ topicId }: an explanation for every word and for nothing else`);
+  });
+  const card = (topicId, en) => TOPICS_DATA.find(t => t.id === topicId).cards.find(c => c.en === en);
+  assert(Why.meaning(card('colors_shapes', 'Side')).includes('cạnh'), 'Side is explained');
+  assert(Why.meaning(card('animals', 'Cat')).includes(card('animals', 'Cat').exampleVi), 'Other words show their example');
+  assert.strictEqual(Why.firstDifference(['a', 'b'], ['a', 'b']), -1);
+  assert.strictEqual(Why.firstDifference(['a', 'c'], ['a', 'b']), 1);
+  assert.strictEqual(Why.firstDifference(['a'], ['a', 'b']), 1);
+  assert(!Why.side({ en: '<b>"', vi: '' }).includes('<b>"'), 'Words are escaped');
+
+  BOOKS_DATA.forEach(book => (book.quiz || []).forEach(q => {
+    assert(book.pages[q.whyPage - 1], `${ book.id }: "${ q.qEn }" points to a page of the book`);
+    assert(q.whyVi, `${ book.id }: "${ q.qEn }" has a reason`);
+  }));
+  STORY_EPISODES.forEach(ep => ep.scenes.forEach(scene => {
+    if (scene.type === 'dialogue') assert(scene.whyVi, `${ ep.id }: "${ scene.promptEn }" has a reason`);
+    if (!['interact', 'classify', 'sequence'].includes(scene.type)) return;
+    scene.items.forEach(item => assert(STORY_LABELS_VI[item.label] || Why.translate(item.label), `${ ep.id }: "${ item.label }" has a translation`));
+  }));
+
+  ['app.js', 'quest.js', 'games.js', 'milestones.js', 'stories.js', 'books.js', 'phonics.js', 'writing.js'].forEach(file =>
+    assert(read(file).includes('WhyWrong'), `${ file } does not explain wrong answers`));
+});
+
+test('Journey: the map keeps the step that was left unfinished, also after a look at another world', () => {
+  const out = vm.runInContext(`
+    (function () {
+      resetStateInMemory();
+      const next = () => { const n = window.getNextLesson(); return n.unit.id + ':' + n.stepKey; };
+      const j = () => state.journey;
+      j().completedSteps = { unit_05: ['vocab'] };
+      j().activeLevel = 'Pre-A1';
+      j().selectedUnitId = 'unit_05';
+      const log = { before: next() };
+      j().current = { unitId: 'unit_05', stepKey: 'speak' };
+      log.begun = next();
+      j().activeLevel = 'B1';
+      j().selectedUnitId = null;
+      log.otherWorld = next();
+      saveProgress();
+      loadProgress();
+      log.reloaded = next();
+      j().completedSteps.unit_05.push('speak');
+      log.finished = next();
+      j().completedUnits.push('unit_05');
+      log.unitDone = next();
+      return log;
+    })();
+  `, focusSandbox);
+  assert.strictEqual(out.before, 'unit_05:listen', 'Progress saved by older versions');
+  assert.strictEqual(out.begun, 'unit_05:speak');
+  assert.strictEqual(out.otherWorld, 'unit_05:speak');
+  assert.strictEqual(out.reloaded, 'unit_05:speak');
+  assert.strictEqual(out.finished, 'unit_05:listen');
+  assert.strictEqual(out.unitDone, 'unit_06:vocab');
 });
 
 Promise.all(pending).then(() => {
