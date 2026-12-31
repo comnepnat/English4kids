@@ -1,0 +1,396 @@
+/**
+ * English4Kids - the journey as a winding road (journey.js) and "lesson first, then play" (focus-mode.js)
+ *
+ * .jm is one world: a landscape that stands still (.jm-scene) while the road (.jm-path) scrolls over it.
+ * Every stop is one row; --x is where it stands. The road between two stops is drawn with the borders of
+ * two boxes that meet between the rows, so rows may have any height.
+ */
+
+/* ---------- Order of the journey page ------------------------------------- */
+.focus-on #journey-placement-card { display: none; } /* it invites the child to pick any unit */
+#journey-placement-card:has(.is-placed) { order: 9; }
+
+.journey-toast-banner {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  z-index: 90;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  transform: translateX(-50%);
+}
+
+/* ---------- The world ------------------------------------------------------ */
+.jm {
+  --jm-node: 88px;
+  --jm-gap: 30px;
+  --jm-road: 14px;
+  position: relative;
+  border-radius: 30px;
+  background: #EAF6E4;
+  box-shadow: var(--sb-shadow);
+  overflow: clip;
+  overflow-anchor: none;
+}
+.jm-scene {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  margin-bottom: -100vh;
+  margin-bottom: -100dvh;
+  overflow: hidden;
+}
+.jm-scene .pl-still {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+  opacity: 0.72;
+}
+.jm-path {
+  position: relative;
+  max-width: 470px;
+  margin: 0 auto;
+  padding: 18px 12px 26px;
+}
+.jm-path ol { margin: 0; padding: 0; list-style: none; }
+
+.jm-world {
+  margin-bottom: 18px;
+  padding: 10px 16px 12px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--sb-navy);
+  text-align: center;
+}
+.jm-world strong { display: block; font: 800 1.4rem/1.3 var(--font-display); }
+.jm-world span { font-size: 0.92rem; font-weight: 700; }
+
+/* ---------- Sign of a unit -------------------------------------------------- */
+.jm-sign {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 24px;
+  background: var(--jm-color);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(40, 54, 107, 0.22);
+}
+.jm-sign::before { /* keeps white letters readable on every world colour */
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: rgba(20, 30, 70, 0.22);
+}
+.jm-sign-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  font-size: 1.9rem;
+}
+.jm-sign-icon > * { width: 38px; height: 38px; }
+.jm-sign-copy { flex: 1; min-width: 0; }
+.jm-sign-copy small { display: block; font-size: 0.86rem; font-weight: 800; }
+.jm-sign-copy strong { display: block; font: 800 1.16rem/1.25 var(--font-display); }
+.jm-sign-copy span { display: block; margin-top: 2px; font-size: 0.86rem; font-weight: 700; }
+.jm-say {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  background: #FFFFFF;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+/* ---------- Stops ----------------------------------------------------------- */
+.jm-stop { position: relative; padding: var(--jm-gap) 0 12px; }
+
+.jm-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  width: 128px;
+  margin-left: calc(var(--x) - 64px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.jm-disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--jm-node);
+  height: var(--jm-node);
+  border: 6px solid #FFFFFF;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 6px 14px rgba(40, 54, 107, 0.24);
+  transition: transform 0.16s;
+}
+.jm-node:active .jm-disc { transform: scale(0.94); }
+.jm-disc > .sb-icon { width: 62%; height: 62%; }
+.jm-label {
+  padding: 2px 14px 3px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: var(--sb-navy);
+  font: 800 1rem/1.4 var(--font-display);
+  box-shadow: 0 2px 6px rgba(40, 54, 107, 0.16);
+}
+.jm-badge {
+  position: absolute;
+  right: -10px;
+  bottom: -6px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 4px solid #FFFFFF;
+  border-radius: 50%;
+  background: #DDE3F1;
+  color: #FFFFFF;
+  font-size: 1rem;
+  font-style: normal;
+}
+.jm-badge.is-done { background: var(--sb-green); }
+.jm-badge > svg { width: 20px; height: 20px; }
+
+.jm-node.is-done .jm-disc { border-color: #35B58F; }
+.jm-node.is-locked .jm-disc { background: #D5DBE9; }
+.jm-node.is-locked .jm-disc > .sb-icon { filter: grayscale(1); opacity: 0.55; }
+.jm-node.is-locked.is-done .jm-disc { background: var(--c); }
+.jm-node.is-locked.is-done .jm-disc > .sb-icon { filter: none; opacity: 1; }
+.jm-node.is-locked .jm-label { color: var(--sb-soft); }
+
+.jm-node.is-next { --jm-node: 102px; }
+.jm-node.is-next .jm-disc { box-shadow: 0 0 0 7px var(--sb-orange), 0 10px 20px rgba(40, 54, 107, 0.3); }
+.jm-node.is-next .jm-label { margin-top: 5px; background: var(--sb-orange); color: #FFFFFF; }
+.jm-here {
+  position: absolute;
+  top: -27px;
+  z-index: 2;
+  padding: 4px 16px 5px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  color: var(--sb-orange);
+  font: 800 1.1rem/1.3 var(--font-display);
+  box-shadow: 0 3px 10px rgba(40, 54, 107, 0.26);
+  animation: jmBob 1.4s ease-in-out infinite alternate;
+}
+.jm-here::after {
+  content: '';
+  position: absolute;
+  top: 99%;
+  left: 50%;
+  margin-left: -8px;
+  border: 8px solid transparent;
+  border-top-color: #FFFFFF;
+}
+@keyframes jmBob { to { transform: translateY(-7px); } }
+
+.jm-friend {
+  position: absolute;
+  bottom: 0;
+  left: calc(100% - var(--x) - 62px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 124px;
+  height: 132px;
+  pointer-events: none;
+}
+.jm-friend > svg { width: 100%; height: 100%; }
+
+/* ---------- Road ------------------------------------------------------------ */
+.jm-road {
+  position: absolute;
+  left: var(--from);
+  width: calc(var(--span) + var(--jm-road) / 2 + 1px);
+  border: 0 solid #F3CD8B;
+}
+.jm-road.is-done { border-color: #35B58F; }
+.jm-road.is-in { top: calc(var(--jm-road) / -2); height: calc(var(--jm-gap) + var(--jm-node) / 2 + var(--jm-road) / 2); border-top-width: var(--jm-road); }
+.jm-road.is-out { top: calc(var(--jm-gap) + var(--jm-node) / 2); bottom: calc(var(--jm-road) / -2); border-bottom-width: var(--jm-road); }
+.jm-road.is-right { margin-left: calc(var(--jm-road) / -2); border-left-width: var(--jm-road); }
+.jm-road.is-left { margin-left: -1px; border-right-width: var(--jm-road); }
+.jm-road.is-in.is-right { border-top-left-radius: 46px; }
+.jm-road.is-in.is-left { border-top-right-radius: 46px; }
+.jm-road.is-out.is-right { border-bottom-left-radius: 46px; }
+.jm-road.is-out.is-left { border-bottom-right-radius: 46px; }
+.jm-road.is-straight { width: 0; margin-left: calc(var(--jm-road) / -2); border-width: 0 0 0 var(--jm-road); }
+
+.jm-end { padding-top: 26px; }
+.jm-end .jm-node { width: 220px; margin: 0 auto; }
+
+/* ---------- Bar at the bottom of the screen --------------------------------- */
+.jm-bar {
+  position: sticky;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 12px 12px;
+  pointer-events: none;
+}
+.jm-bar button { pointer-events: auto; }
+.jm-bar .btn-jus-primary { min-height: 54px; padding: 12px 24px; font-size: 1.08rem; }
+.jm-find {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border: 0;
+  border-radius: 50%;
+  background: #FFFFFF;
+  font-size: 1.6rem;
+  box-shadow: 0 3px 12px rgba(40, 54, 107, 0.3);
+  cursor: pointer;
+}
+.jm-find.hidden { display: none; }
+
+/* ---------- Cards of a stop and of a locked place --------------------------- */
+.jm-card { position: relative; max-width: 400px; text-align: center; }
+.jm-card > .btn-close-modal { position: absolute; top: 14px; right: 14px; border: 0; cursor: pointer; }
+.jm-card .jm-disc { --jm-node: 104px; margin: 4px auto 12px; }
+.jm-card > .sb-face { display: block; width: 104px; height: 104px; margin: 0 auto 8px; }
+.jm-card small { color: var(--sb-soft); font-size: 0.92rem; font-weight: 800; }
+.jm-card h2 { margin: 4px 0 6px; font: 800 1.4rem/1.3 var(--font-display); }
+.jm-card p { margin: 0 0 10px; color: var(--sb-soft); font-size: 1rem; font-weight: 700; }
+.jm-card .jm-card-state { color: var(--sb-navy); }
+.jm-card :is(.btn-primary-modal, .btn-secondary-pill) { width: 100%; min-height: 52px; margin-top: 6px; border: 0; cursor: pointer; }
+.jm-card .btn-primary-modal { font-size: 1.15rem; }
+.jm-card .btn-secondary-pill { border-radius: 999px; background: #EDF1FA; color: var(--sb-navy); box-shadow: none; }
+
+/* ---------- Lesson first, then play ----------------------------------------- */
+.focus-today {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 18px;
+  padding: 16px 20px;
+  border-radius: 28px;
+  background: #FFF3D2;
+  box-shadow: var(--sb-shadow);
+}
+.focus-today.hidden { display: none; }
+.focus-today.is-open { background: #E4F6EC; }
+.ft-copy { flex: 1 1 200px; }
+.ft-copy strong { display: block; color: var(--sb-navy); font: 800 1.25rem/1.3 var(--font-display); }
+.ft-copy span { color: var(--sb-navy); font-weight: 700; }
+.ft-road { display: flex; align-items: center; }
+.ft-bead, .ft-gift {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 4px solid #FFFFFF;
+  border-radius: 50%;
+  background: #E3E8F3;
+  color: var(--sb-navy);
+  font: 800 1.2rem/1 var(--font-display);
+}
+.ft-road > * + * { margin-left: 18px; }
+.ft-road > * + *::before {
+  content: '';
+  position: absolute;
+  right: 100%;
+  width: 22px;
+  height: 8px;
+  margin-right: 2px;
+  background: #FFFFFF;
+}
+.ft-bead.is-done { background: var(--sb-green); color: #FFFFFF; }
+.ft-bead.is-next { box-shadow: 0 0 0 4px var(--sb-orange); }
+.ft-gift { width: 64px; height: 64px; background: #B79BF0; }
+.ft-gift > .sb-icon { width: 66%; height: 66%; }
+.ft-go {
+  min-height: 50px;
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sb-green);
+  color: #FFFFFF;
+  font: 800 1.1rem/1.2 var(--font-display);
+  box-shadow: 0 3px 10px rgba(31, 133, 103, 0.32);
+  cursor: pointer;
+}
+
+.fm-lock {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  z-index: 2;
+  display: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 3px solid #FFFFFF;
+  border-radius: 50%;
+  background: #DDE3F1;
+}
+.fm-lock > svg { width: 20px; height: 20px; }
+.focus-locked .fm-lock { display: grid; }
+.ft-gift > .fm-lock { width: 30px; height: 30px; right: -9px; top: auto; bottom: -7px; }
+.focus-locked :is(.main-hub-card, .star-pill) { position: relative; }
+.focus-locked .main-hub-card > .fm-lock { top: 10px; right: 10px; }
+.focus-locked .star-pill > .fm-lock { width: 24px; height: 24px; top: -7px; border-width: 2px; }
+.focus-locked .star-pill > .fm-lock > svg { width: 14px; height: 14px; }
+
+/* The little kids' page has games and films but no journey; a lesson game stays on its topic */
+.focus-on #btn-little-mode-toggle,
+.focus-locked #view-games .game-topic-select-wrap,
+.focus-locked #btn-jab-dismiss { display: none; }
+
+/* Parent dashboard */
+.pd-focus-row { margin-top: 14px; }
+.pd-focus-row > strong, .pd-focus-row label { display: block; margin-bottom: 6px; color: var(--sb-navy); }
+.pd-focus-select {
+  width: 100%;
+  max-width: 460px;
+  min-height: 46px;
+  padding: 8px 14px;
+  border: 2px solid var(--sb-line);
+  border-radius: 16px;
+  background: #FFFFFF;
+  color: var(--sb-navy);
+  font: 700 1rem var(--font-body);
+}
+
+/* ---------- Small screens ---------------------------------------------------- */
+@media (max-width: 720px) {
+  .journey-world-bar { gap: 6px; }
+  .sb-look .journey-world-tab { align-items: center; padding: 9px 2px; border-radius: 18px; text-align: center; }
+  .journey-world-tab .jwt-top { flex-direction: column; gap: 2px; }
+  .journey-world-tab :is(.jwt-name, .jwt-fit) { display: none; }
+  .jwt-prog { font-size: 0.75rem; }
+  .jm-friend { left: calc(100% - var(--x) - 56px); width: 108px; height: 118px; }
+  .jm-bar .btn-jus-primary { flex: 1; padding: 12px 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jm-here { animation: none; }
+  .jm-disc { transition: none; }
+}

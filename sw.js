@@ -7,7 +7,7 @@
  * - Images, fonts and word-audio MP3s: cache first, so each picture or sound is
  *   downloaded once and then appears instantly.
  */
-const VERSION = 'e4k-v53';
+const VERSION = 'e4k-v54';
 const SHELL_CACHE = `${ VERSION }-shell`;
 const MEDIA_CACHE = `${ VERSION }-media`;
 const VOICE_CACHE = 'e4k-voices'; // recorded sentences: kept when the app is updated, each pack has its own version
@@ -46,6 +46,7 @@ const SHELL_FILES = [
   'styles.css',
   'storybook.css',
   'storybook-pages.css',
+  'journey-map.css',
   'vocab-data.js',
   'profiles.js',
   'app.js',
@@ -92,6 +93,7 @@ const SHELL_FILES = [
   'quest.js',
   'tricky-words.js',
   'writing.js',
+  'focus-mode.js',
   'journey.js',
   'treehouse.js',
   'parent.js',

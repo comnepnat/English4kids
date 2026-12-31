@@ -776,6 +776,66 @@ const daySandbox = createAppSandbox();
 loadScripts(daySandbox, ['vocab-data.js', 'profiles.js', 'app.js', 'srs.js', 'parent.js', 'little-mode.js', 'quest.js']);
 daySandbox.launchConfettiBurst = () => {};
 
+// "Lesson first, then play": two steps of the journey open the play area
+const focusSandbox = createAppSandbox();
+loadScripts(focusSandbox, ['vocab-data.js', 'stories-data.js', 'books-data.js', 'talk-data.js', 'profiles.js', 'app.js', 'focus-mode.js', 'journey.js']);
+
+test('Focus mode: play stays locked until the steps of today are done, and the journey keeps its order', () => {
+  const out = vm.runInContext(`
+    (function () {
+      resetStateInMemory();
+      const F = window.FocusMode;
+      const units = window.getJourneyUnits();
+      const finish = (unit, step) => { state.journey.completedSteps[unit] = (state.journey.completedSteps[unit] || []).concat(step); return F.recordStep(unit, step); };
+      const next = () => { const n = window.getNextLesson(); return n.unit.id + ':' + n.stepKey; };
+      const log = { off: [F.gate('view-games'), F.isLocked()].join() };
+      F.saveSettings(null, { on: true, startUnit: 'unit_03' });
+      log.steps = F.status().steps;
+      log.first = next();
+      log.locked = ['view-games-hub', 'view-games', 'view-stories-hub', 'view-stories', 'view-boardgames', 'view-scavenger', 'view-treehouse'].map(F.gate).join('');
+      log.lessons = ['view-home', 'view-flashcard', 'view-book-reader', 'view-talk-studio', 'view-srs'].every(v => F.gate(v) === v);
+      log.opened = [finish('unit_03', 'vocab'), next(), F.isLocked(), finish('unit_03', 'listen'), F.isLocked(), F.gate('view-games')].join();
+      finish('unit_03', 'listen'); // the same step again does not count twice
+      log.count = F.status().doneSteps;
+      saveProgress();
+      loadProgress();
+      log.reloaded = [F.isOn(), F.isLocked()].join();
+      state.focus.day = '2020-01-01';
+      log.tomorrow = [F.isLocked(), F.keepsOrder()].join();
+      const d = new Date();
+      F.saveSettings(null, { openDate: [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-') });
+      log.parent = [F.isLocked(), F.keepsOrder()].join();
+      F.saveSettings(null, { openDate: '', quest: true, steps: 1 });
+      finish('unit_03', 'read');
+      log.quest = F.isLocked();
+      state.quest.days.push(state.focus.day);
+      log.questDone = F.isLocked();
+      state.focus.day = '2020-01-01';
+      state.journey.completedUnits = units.slice(2).map(u => u.id);
+      log.roadEnds = F.isLocked();
+      return log;
+    })();
+  `, focusSandbox);
+  assert.strictEqual(out.off, 'view-games,false', 'Nothing is locked before the parents switch it on');
+  assert.strictEqual(out.steps, 2, 'Two steps a day by default');
+  assert.strictEqual(out.first, 'unit_03:vocab', 'The road starts where the parents say');
+  assert.strictEqual(out.locked, '', 'Every play view is locked');
+  assert(out.lessons, 'Lessons stay open');
+  assert.strictEqual(out.opened, 'false,unit_03:listen,true,true,false,view-games', 'The second step opens the play area');
+  assert.strictEqual(out.count, 2, 'A step counts once');
+  assert.strictEqual(out.reloaded, 'true,false', 'The settings and the lesson of today are saved');
+  assert.strictEqual(out.tomorrow, 'true,true', 'A new day has a new lesson');
+  assert.strictEqual(out.parent, 'false,false', 'Parents open the whole day');
+  assert.strictEqual(out.quest, true, "Leo's quest is a part of the lesson when the parents want it");
+  assert.strictEqual(out.questDone, false, 'Steps and quest done');
+  assert.strictEqual(out.roadEnds, false, 'A child who finished the road is never locked out');
+});
+
+test('Focus mode: every way into a game, a film or the treehouse asks first', () => {
+  const guards = { 'app.js': 'FocusMode.gate(viewId)', 'games.js': "FocusMode?.stops('game'", 'stories.js': "FocusMode?.stops('story'", 'boardgames.js': "FocusMode?.stops('play')", 'scavenger.js': "FocusMode?.stops('play')", 'treehouse.js': "FocusMode?.stops('play')" };
+  Object.entries(guards).forEach(([file, call]) => assert(read(file).includes(call), `${ file } opens without asking focus-mode.js`));
+});
+
 test('SRS: a word is due for its whole day, and saying it right before that day does not push it away', () => {
   const out = vm.runInContext(`
     (function () {
@@ -1240,7 +1300,7 @@ test('Signs: every topic and every emoji of the pages, stories and lessons has a
     assert.strictEqual((html.match(/<g[ >]/g) || []).length, (html.match(/<\/g>/g) || []).length, 'A sign has unbalanced groups');
   });
   const emoji = /(?![0-9#*©®™])\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*|[\u{1F1E6}-\u{1F1FF}]{2}/gu;
-  ['index.html', 'app.js', 'journey.js', 'quest.js', 'profiles.js', 'milestones.js', 'srs.js', 'bedtime.js', 'talk.js', 'talk-data.js', 'scavenger.js',
+  ['index.html', 'app.js', 'journey.js', 'focus-mode.js', 'quest.js', 'profiles.js', 'milestones.js', 'srs.js', 'bedtime.js', 'talk.js', 'talk-data.js', 'scavenger.js',
     'treehouse.js', 'phonics.js', 'stories-data.js', 'books-data.js', 'boardgames.js'].forEach(file => {
     const text = read(file).replace(/^\s*(\/\/|\*).*$/gm, '');
     const missing = [...new Set(text.match(emoji) || [])].filter(one => !Art.sign(one));

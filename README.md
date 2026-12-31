@@ -18,6 +18,7 @@ https://comnepnat.github.io/English4kids/
 
 ### 2. Lộ Trình 50 Chặng & Chế Độ Bé Nhỏ (3–5 tuổi)
 - **Bản đồ Phiêu Lưu 50 chặng** kết nối trực tiếp cả 50 chủ đề từ vựng, 19 truyện tranh, 18 bài nhập vai, 24 phim tương tác và xưởng viết.
+- **Học Trước, Chơi Sau** (Góc Phụ Huynh, bật riêng cho từng bé): game, phim, săn đồ và Nhà Trên Cây khóa lại tới khi bé học xong 1–3 bước trong ngày; bản đồ đi lần lượt từng bước.
 - **🐣 Chế độ Bé Nhỏ (3–5 tuổi)**: Lưu riêng theo từng hồ sơ bé (mặc định bật cho nhóm 4–5 tuổi), giao diện 8 nút lớn trực quan (gồm cả Nghe Rảnh Tay & Săn Đồ Vật), khóa cổng Phụ Huynh khi thoát.
 - **▶ Nút chơi lớn & ⭐ Nhiệm vụ của Leo** (ngay đầu trang chủ): mỗi ngày mở phần ôn các từ đến hạn trước, sau đó học tiếp đúng thẻ bé dừng lại lần trước — cả trong Chế độ Bé Nhỏ.
 

@@ -300,6 +300,14 @@
   /* ------------------------------------------------------------------
      Modal Rendering: Profile Switcher Cards + Add/Edit Form
      ------------------------------------------------------------------ */
+  /** Today's lesson is not done yet (focus-mode.js): a profile without a lesson would be a way around it. */
+  function askParentToLeaveLesson(onSuccess) {
+    window.requireParentGate(onSuccess, {
+      title: '🔒 Bé chưa học xong bài hôm nay',
+      subtitle: 'Bố mẹ xác nhận để đổi sang hồ sơ khác hoặc tạo hồ sơ mới.'
+    });
+  }
+
   function renderProfileCardsGrid() {
     const grid = $('profile-cards-grid');
     if (!grid) return;
@@ -334,11 +342,15 @@
       `;
 
       card.querySelector('.profile-select-area').addEventListener('click', () => {
-        playSoundEffect('star');
-        if (!isActive) {
-          switchToProfile(prof.id);
-        }
-        closeProfileModal();
+        const select = () => {
+          playSoundEffect('star');
+          if (!isActive) {
+            switchToProfile(prof.id);
+          }
+          closeProfileModal();
+        };
+        if (!isActive && window.FocusMode?.guardsProfile(prof.id)) askParentToLeaveLesson(select);
+        else select();
       });
 
       card.querySelector('.edit-btn').addEventListener('click', e => {
@@ -564,7 +576,8 @@
     if (addBtn) {
       addBtn.addEventListener('click', () => {
         playSoundEffect('pop');
-        openProfileForm(null);
+        if (window.FocusMode?.guardsProfile()) askParentToLeaveLesson(() => openProfileForm(null));
+        else openProfileForm(null);
       });
     }
 

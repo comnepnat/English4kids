@@ -279,6 +279,7 @@ function resetStateInMemory() {
   state.speechStats = { totalAttempts: 0, totalScore: 0, weakWords: {} };
   state.bedtimeStats = { pagesListened: 0, vocabListened: 0 };
   state.deck = { topicId: null, places: {} };
+  state.focus = null; // "lesson first, then play", see focus-mode.js
   _lastLoggedStars = 0;
   _lastLoggedLearned = 0;
 }
@@ -399,6 +400,7 @@ function loadProgress() {
         places: parsed.deck.places && typeof parsed.deck.places === 'object' ? parsed.deck.places : {}
       };
     }
+    if (parsed.focus && typeof parsed.focus === 'object') state.focus = parsed.focus;
     _lastLoggedStars = state.stars;
     _lastLoggedLearned = state.learnedIds.size;
   } catch (err) {
@@ -437,7 +439,8 @@ function saveProgress() {
       scavenger: state.scavenger,
       speechStats: state.speechStats,
       bedtimeStats: state.bedtimeStats,
-      deck: state.deck
+      deck: state.deck,
+      focus: state.focus
     };
     localStorage.setItem(getProgressStorageKey(), JSON.stringify(payload));
   } catch (err) {
@@ -814,6 +817,8 @@ function renderCefrRoadmap() {
 }
 
 function openView(viewId) {
+  if (window.FocusMode) viewId = window.FocusMode.gate(viewId);
+  if (!viewId) return; // locked until today's lesson is done
   const prevViewEl = document.querySelector('.view-section.active');
   const prevViewId = prevViewEl ? prevViewEl.id : null;
   if (typeof stopFlashcardMic === 'function') stopFlashcardMic();

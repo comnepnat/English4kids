@@ -40,6 +40,7 @@
       speechStats: state.speechStats || { totalAttempts: 0, totalScore: 0, weakWords: {} },
       bedtimeStats: state.bedtimeStats || { pagesListened: 0, vocabListened: 0 },
       deck: state.deck,
+      focus: state.focus,
       familyProfiles: typeof window.getAllProfilesBundle === 'function'
         ? window.getAllProfilesBundle()
         : null
@@ -134,6 +135,7 @@
     }
 
     if (data.deck && typeof data.deck === 'object' && data.deck.places && typeof data.deck.places === 'object') state.deck = data.deck;
+    if (data.focus && typeof data.focus === 'object') state.focus = data.focus;
 
     saveProgress();
     updateHeaderAndMissionUI();

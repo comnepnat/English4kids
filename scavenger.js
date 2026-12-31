@@ -889,6 +889,7 @@
   }
 
   function openScavengerView(initialTab = 'offline') {
+    if (window.FocusMode?.stops('play')) return;
     if (typeof playSoundEffect === 'function') playSoundEffect('pop');
     if (typeof window.stopAllSpeech === 'function') window.stopAllSpeech();
     if (typeof openView === 'function') openView('view-scavenger');

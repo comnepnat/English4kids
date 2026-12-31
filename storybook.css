@@ -617,7 +617,7 @@ body.sb-home.sb-night { background: linear-gradient(180deg, #1D2A66 0, #1D2A66 2
 .sb-look .hmt-copy span, .sb-look .home-mode-tab.active .hmt-copy span { color: var(--sb-soft); }
 
 /* Every panel is the same sheet of white paper */
-.sb-look :is(.jp-card, .jp-card.is-placed, .journey-unit-spotlight, .journey-island-card, .journey-world-tab, .dash-card, .quest-banner, .quest-banner.is-done,
+.sb-look :is(.jp-card, .jp-card.is-placed, .journey-world-tab, .dash-card, .quest-banner, .quest-banner.is-done,
   .main-hub-card, .main-hub-card.is-scenic-hub, .home-books-shelf, .home-talk-banner, .cefr-step-card, .install-banner) {
   border: 0;
   background: #FFFFFF;
@@ -639,9 +639,8 @@ body.sb-home.sb-night { background: linear-gradient(180deg, #1D2A66 0, #1D2A66 2
   overflow: visible;
 }
 .sb-look :is(.home-world-stage-bg, .meadow-friends-strip, #home-hero-mascot) { display: none; }
-
-.sb-look #view-home :is(h1, h2, h3, .jus-title, .jic-title, .jwt-name, .jp-copy strong, .quest-banner-text strong, .metric-chip strong, .jsc-copy strong, .cefr-step-code) { color: var(--sb-navy); }
-.sb-look #view-home :is(.jus-desc, .jus-title span, .jus-step-counter, .jic-en, .jwt-prog, .jp-copy p, .jsc-copy span, .main-hub-card p, .books-shelf-sub, .htb-copy p, .recent-info p, .quest-banner-text span, .metric-chip span) { color: var(--sb-soft); }
+.sb-look #view-home :is(h1, h2, h3, .jwt-name, .jp-copy strong, .quest-banner-text strong, .metric-chip strong, .cefr-step-code) { color: var(--sb-navy); }
+.sb-look #view-home :is(.jwt-prog, .jp-copy p, .main-hub-card p, .books-shelf-sub, .htb-copy p, .recent-info p, .quest-banner-text span, .metric-chip span) { color: var(--sb-soft); }
 .sb-look #view-home :is(.quest-banner-kicker, .htb-kicker) { color: var(--sb-orange); }
 
 /* One green button for "go", quiet blue-grey ones for the rest */
@@ -653,7 +652,7 @@ body.sb-home.sb-night { background: linear-gradient(180deg, #1D2A66 0, #1D2A66 2
   box-shadow: 0 3px 10px rgba(31, 133, 103, 0.32);
   text-shadow: none;
 }
-.sb-look #view-home :is(.btn-secondary-pill, .btn-jp-treehouse, .btn-switch-mini, .album-open-btn, .btn-jus-pat-speak, .hub-cta) {
+.sb-look #view-home :is(.btn-secondary-pill, .btn-jp-treehouse, .btn-switch-mini, .album-open-btn, .hub-cta) {
   border: 0;
   border-radius: 999px;
   background: #EDF1FA;
@@ -664,16 +663,6 @@ body.sb-home.sb-night { background: linear-gradient(180deg, #1D2A66 0, #1D2A66 2
 /* Journey */
 .sb-look .jp-icon { width: 58px; }
 .sb-look .journey-world-tab.active { background: var(--jw-bg); box-shadow: inset 0 0 0 3px var(--jw-color); }
-.sb-look .journey-unit-spotlight { padding: 22px; }
-.sb-look .jus-unit-icon { border: 0; border-radius: 50%; background: var(--unit-bg, #DCFCE7); }
-.sb-look .jus-pattern-strip { border: 0; background: #F4F7FD; }
-.sb-look .jus-step-card { border: 0; background: #F4F7FD; box-shadow: none; }
-.sb-look .jus-step-card.is-next { background: #FFF3D2; box-shadow: inset 0 0 0 3px #FFC83D; }
-.sb-look .jus-step-card.is-done { background: #E4F6EC; }
-.sb-look .jsc-icon .sb-icon { width: 46px; }
-.sb-look .journey-island-card.is-selected { box-shadow: inset 0 0 0 3px #7CCBE8, var(--sb-shadow); }
-.sb-look .journey-island-card.is-current-target { box-shadow: inset 0 0 0 3px #FFC83D, var(--sb-shadow); }
-.sb-look .journey-island-card.is-done { background: #EEF9F2; }
 
 /* Library */
 .sb-look .hub-group-block { border: 0; background: none; box-shadow: none; padding: 0; }

@@ -707,6 +707,7 @@
     if (removeBtn) {
       removeBtn.classList.toggle('hidden', !prefs.pin);
     }
+    window.FocusMode?.renderParentCard(selectedProfileId, Boolean(prefs.pin)); // its lock is as strong as the gate
   }
 
   /* ==========================================================================

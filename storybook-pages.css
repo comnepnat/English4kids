@@ -248,7 +248,6 @@ body.sb-field::after {
 .sb-look :is(.ep-en, .prof-age-pill) { color: var(--sb-soft); }
 .sb-look .ms-node-cta { color: #1C7A5E; }
 .sb-look .alpha-pair { color: color-mix(in srgb, var(--alpha-color, var(--sb-navy)) 55%, var(--sb-navy)); }
-.sb-look .jus-step-card.is-next .jsc-num { background: #C9560A; color: #FFFFFF; }
 .sb-look .age-fit-dot { background: #1C7A5E; color: #FFFFFF; }
 .sb-look .book-level-badge { background: var(--sb-navy); color: #FFFFFF; }
 .sb-look .is-night-mode .qs-label { color: #CBD5E1; }
