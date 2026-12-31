@@ -1132,6 +1132,7 @@
      Public Open / Stop API
      ------------------------------------------------------------------ */
   function openBoardGame(gameType, returnView) {
+    if (window.FocusMode?.stops('play')) return;
     if (returnView) bg.returnView = returnView;
     if (gameType === 'caro' || gameType === 'chess') {
       bg.game = gameType;

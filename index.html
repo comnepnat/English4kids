@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="storybook.css" />
   <link rel="stylesheet" href="storybook-pages.css" />
+  <link rel="stylesheet" href="journey-map.css" />
 </head>
 <body class="sb-look">
   <!-- Decorative Floating Clouds & Stars Background -->
@@ -203,6 +204,9 @@
           <button type="button" class="install-banner-close" id="btn-install-dismiss" aria-label="Ẩn">✕</button>
         </div>
 
+        <!-- "Lesson first, then play": the lesson of today (focus-mode.js) -->
+        <div class="focus-today hidden" id="focus-today"></div>
+
         <!-- Leo's Daily Quest + Garden + Sticker album -->
         <div class="quest-banner" id="quest-banner">
           <div class="quest-banner-main">
@@ -245,9 +249,7 @@
           <div class="journey-toast-banner hidden" id="journey-toast-banner" role="status"></div>
           <div id="journey-placement-card"></div>
           <div class="journey-world-bar" id="journey-world-bar" role="tablist" aria-label="5 Vùng Đất CEFR"></div>
-          <div class="journey-unit-spotlight" id="journey-unit-spotlight"></div>
-          <div class="section-title-bar compact-bar journey-world-head" id="journey-world-heading"></div>
-          <div class="journey-islands-grid" id="journey-islands-grid"></div>
+          <div class="jm" id="journey-map"></div>
         </div>
 
         <!-- PANE 2: FREE EXPLORE LIBRARY (All Hubs, Books, Talk, CEFR Grid) -->
@@ -899,6 +901,15 @@
           </div>
           <div class="pd-profile-selector" id="pd-profile-selector"></div>
           <div class="pd-summary-strip" id="pd-summary-strip"></div>
+        </div>
+
+        <!-- 1B. Lesson first, then play (focus-mode.js) -->
+        <div class="pd-card">
+          <div class="pd-card-head">
+            <h2>🎯 Học Trước, Chơi Sau</h2>
+            <span class="pd-card-sub">Game, phim, săn đồ và Nhà Trên Cây khóa lại tới khi bé học xong bài trong ngày; bản đồ đi lần lượt từng bước</span>
+          </div>
+          <div id="pd-focus-box"></div>
         </div>
 
         <!-- 2. 7-Day Activity Chart + 4-Skill Balance -->
@@ -2785,6 +2796,26 @@
       </div>
     </div>
 
+    <!-- MODAL: one stop of the journey map (journey.js) -->
+    <div class="modal-backdrop hidden" id="journey-stop-modal" role="dialog" aria-modal="true" aria-labelledby="journey-stop-title">
+      <div class="modal-dialog jm-card">
+        <button class="btn-close-modal" id="btn-close-journey-stop" type="button" aria-label="Đóng">✕</button>
+        <div id="journey-stop-body"></div>
+      </div>
+    </div>
+
+    <!-- MODAL: locked until the lesson of today is done (focus-mode.js) -->
+    <div class="modal-backdrop hidden" id="focus-lock-modal" role="dialog" aria-modal="true" aria-labelledby="focus-lock-title">
+      <div class="modal-dialog jm-card">
+        <button class="btn-close-modal" id="btn-close-focus-lock" type="button" aria-label="Đóng">✕</button>
+        <span class="sb-face" data-face="leo" aria-hidden="true"></span>
+        <h2 id="focus-lock-title">Học xong rồi chơi nhé!</h2>
+        <p id="focus-lock-text"></p>
+        <button type="button" class="btn-primary-modal" id="btn-focus-lock-learn">Học tiếp ➔</button>
+        <button type="button" class="btn-secondary-pill" id="btn-focus-lock-parent">👨‍👩‍👧 Bố mẹ mở khóa hôm nay</button>
+      </div>
+    </div>
+
     <!-- MODAL: PARENT GATE (MULTIPLICATION / 4-DIGIT PIN) -->
     <div class="modal-backdrop hidden" id="parent-gate-modal" role="dialog" aria-modal="true" aria-labelledby="parent-gate-modal-title">
       <div class="modal-dialog parent-gate-dialog">
@@ -2931,6 +2962,7 @@
   <script defer src="quest.js"></script>
   <script defer src="tricky-words.js"></script>
   <script defer src="writing.js"></script>
+  <script defer src="focus-mode.js"></script>
   <script defer src="journey.js"></script>
   <script defer src="treehouse.js"></script>
   <script defer src="parent.js"></script>

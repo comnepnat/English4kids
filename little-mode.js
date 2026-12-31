@@ -44,6 +44,7 @@
   }
 
   function loadPreferenceForActiveProfile() {
+    if (window.FocusMode?.isOn()) return false; // the lesson of the day is on the full home page
     const pid = getActiveProfileId();
     const map = loadModeMap();
     if (Object.prototype.hasOwnProperty.call(map, pid)) {

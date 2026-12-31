@@ -284,6 +284,7 @@
 
   function openGame(name) {
     if (!GAMES_META[name]) name = 'memory';
+    if (window.FocusMode?.stops('game', { gameName: name })) return;
     g.current = name;
     if (typeof openView === 'function') {
       openView('view-games');
@@ -332,6 +333,7 @@
   };
 
   function startCurrent() {
+    if ($('view-games').classList.contains('active') && window.FocusMode?.stops('game', { gameName: g.current })) return;
     stopAll();
     hideResult();
     if (g.current === 'memory') startMemory();

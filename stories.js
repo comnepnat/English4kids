@@ -140,6 +140,7 @@
 
   function openEpisode(epIdx) {
     if (!EPISODES[epIdx]) epIdx = 0;
+    if (window.FocusMode?.stops('story', { storyIdx: epIdx })) return;
     clearStoryTimer();
     stopAudioCleanly();
     sState.epIndex = epIdx;

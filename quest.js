@@ -666,6 +666,7 @@
     $('garden-strip').innerHTML = gardenHtml();
     $('album-count-pill').textContent = String(stickerCount());
     window.StoryLook?.labelPlay?.(done ? 0 : due.length);
+    window.FocusMode?.refresh(); // the quest may be a part of today's lesson
   };
 
   /* ------------------------------------------------------------------

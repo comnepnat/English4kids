@@ -634,13 +634,8 @@
   /** The sign of a vocabulary topic, or its emoji. */
   const topicIcon = (topicId, emoji = '') => (Art.topicSign && Art.topicSign(topicId)) || emoji;
 
-  /** Journey, quest and shelf are drawn again by their own modules, so faces are swapped after each redraw. */
+  /** The journey draws its placement card again and again, so its compass is swapped after each redraw. */
   function swapFaces(root) {
-    const step = { vocab: 'cards', listen: 'film', read: 'story', speak: 'talk', write: 'write' };
-    root.querySelectorAll('.jus-step-card').forEach(card => {
-      const box = card.querySelector('.jsc-icon');
-      if (box && !box.querySelector('.sb-icon')) box.innerHTML = Art.icon(step[card.dataset.jstep]);
-    });
     const compass = root.querySelector('.jp-icon');
     if (compass && !compass.querySelector('.sb-icon')) compass.innerHTML = Art.icon('compass');
   }

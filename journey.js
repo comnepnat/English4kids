@@ -10,8 +10,9 @@
  *      3. 📖 Đọc sáng đèn (Karaoke Read-Aloud Picture Book)
  *      4. 🗣️ Phản xạ Nói (Roleplay Mission or Flashcard Pronunciation Mic)
  *      5. ✍️ Luyện Viết & Câu (Word Tracing / Sentence Scramble / Audio Dictation)
- *  - Flexible Unlock: Highlights the recommended active Unit & auto-advances upon completion,
- *    while allowing parents/older kids to jump freely to any Unit or World at any time.
+ *  - Drawn as a winding road, one world at a time: every Unit is a sign with its 5 steps as round stops below it.
+ *    The next lesson glows; a stop opens a small card with the start button.
+ *  - Flexible Unlock: every stop can be opened at any time, unless the parents keep the order (focus-mode.js).
  *  - Persistent Guided Step Bar (#journey-active-bar) when inside an activity launched from the Map.
  */
 (function () {
@@ -25,6 +26,7 @@
       icon: '🌱',
       worldName: 'Vùng Đất Mầm Xanh',
       ageHint: '4–6 tuổi • Chặng 1–10',
+      place: 'hills',
       color: '#16A34A',
       border: '#4ADE80',
       bg: '#DCFCE7',
@@ -35,6 +37,7 @@
       icon: '🌿',
       worldName: 'Thung Lũng Khám Phá',
       ageHint: '6–8 tuổi (Starters) • Chặng 11–20',
+      place: 'forest',
       color: '#0284C7',
       border: '#38BDF8',
       bg: '#E0F2FE',
@@ -45,6 +48,7 @@
       icon: '🌳',
       worldName: 'Đảo Phiêu Lưu Kỳ Thú',
       ageHint: '8–10 tuổi (Movers/Flyers) • Chặng 21–30',
+      place: 'beach',
       color: '#D97706',
       border: '#FBBF24',
       bg: '#FEF3C7',
@@ -55,6 +59,7 @@
       icon: '🚀',
       worldName: 'Thành Phố Khoa Học',
       ageHint: '10–13 tuổi (PET) • Chặng 31–40',
+      place: 'future',
       color: '#2563EB',
       border: '#60A5FA',
       bg: '#DBEAFE',
@@ -65,6 +70,7 @@
       icon: '🏆',
       worldName: 'Đỉnh Cao Học Thuật',
       ageHint: '13–15 tuổi (FCE) • Chặng 41–50',
+      place: 'castle',
       color: '#7C3AED',
       border: '#A78BFA',
       bg: '#EDE9FE',
@@ -274,6 +280,26 @@
     return firstIncomplete;
   }
 
+  /** The lesson that comes next: { unit, stepKey }, or null when the whole road is done. */
+  function getNextLesson() {
+    const units = getJourneyUnits();
+    const start = window.FocusMode?.startUnitId?.();
+    const from = start ? units.findIndex(u => u.id === start) : units.indexOf(getActiveUnitForLevel(getActiveWorldLevel()));
+    const todo = u => !isUnitCompleted(u);
+    // The parents' order never leads back to units they skipped; without it the skipped ones come last
+    const unit = units.slice(Math.max(0, from)).find(todo) || (start ? null : units.find(todo));
+    return unit ? { unit, stepKey: STEP_KEYS.find(k => !isStepCompleted(unit, k)) } : null;
+  }
+
+  /** 'open', or why a step has to wait while the parents keep the order: 'ahead' of the lesson, or a film or game to 'play' again. */
+  function stepAccess(unit, stepKey, next = getNextLesson()) {
+    if (!window.FocusMode?.keepsOrder()) return 'open';
+    if (isUnitCompleted(unit) || isStepCompleted(unit, stepKey)) {
+      return stepKey === 'listen' && window.FocusMode.isLocked() ? 'play' : 'open';
+    }
+    return next && next.unit.id === unit.id && next.stepKey === stepKey ? 'open' : 'ahead';
+  }
+
   function getStepDetails(unit) {
     const topicObj = typeof TOPICS_DATA !== 'undefined' ? TOPICS_DATA.find(t => t.id === unit.topicId) : null;
     const learnedCount = (topicObj && typeof state !== 'undefined' && state.learnedIds)
@@ -368,6 +394,17 @@
   }
 
   function launchUnitStep(unit, stepKey) {
+    const access = stepAccess(unit, stepKey);
+    if (access !== 'open') {
+      window.FocusMode.explain(access);
+      return;
+    }
+    if (!isStepCompleted(unit, stepKey)) {
+      const j = ensureJourneyState();
+      j.activeLevel = unit.level;
+      j.selectedUnitId = unit.id;
+    }
+
     const steps = getStepDetails(unit);
     const stepMeta = steps.find(s => s.key === stepKey) || steps[0];
 
@@ -380,11 +417,15 @@
       stepNum: stepMeta.num,
       stepTitle: stepMeta.title,
       skillTag: stepMeta.skillTag,
+      listenMode: unit.listenMode,
+      storyIdx: unit.storyIdx,
+      gameName: unit.gameName,
       profileId: getActiveProfileId(),
       alreadyDone: isStepCompleted(unit, stepMeta.key),
       completed: false,
       starsEarned: 0,
-      crownedNow: false
+      crownedNow: false,
+      openedPlay: false
     };
 
     if (typeof window.recordActivity === 'function') {
@@ -477,6 +518,7 @@
     if (starsEarned > 0 && typeof state !== 'undefined') {
       state.stars = (state.stars || 0) + starsEarned;
     }
+    const openedPlay = Boolean(window.FocusMode?.recordStep(unit.id, guidedSession.stepKey));
     if (typeof saveProgress === 'function') saveProgress();
     if (typeof updateHeaderAndMissionUI === 'function') updateHeaderAndMissionUI();
 
@@ -491,6 +533,8 @@
     guidedSession.completed = true;
     guidedSession.starsEarned = starsEarned;
     guidedSession.crownedNow = crownedNow;
+    guidedSession.openedPlay = openedPlay;
+    if (openedPlay) window.FocusMode.refresh(); // the padlocks go at once
     renderGuidedActiveBar();
   }
 
@@ -565,6 +609,7 @@
       statusText = guidedSession.crownedNow
         ? `👑 Chinh phục trọn Chặng ${ guidedSession.unitNum }! +${ guidedSession.starsEarned } ⭐`
         : `✅ Đã xong Bước ${ guidedSession.stepNum }/5! +${ guidedSession.starsEarned } ⭐`;
+      if (guidedSession.openedPlay) statusText += ' • Khu chơi đã mở!';
       btnLabel = '🗺️ Học bước tiếp ➔';
     } else if (guidedSession.alreadyDone) {
       statusText = `${ guidedSession.skillTag }: ${ guidedSession.stepTitle } • Ôn lại bước đã xong (không cộng thêm sao)`;
@@ -589,6 +634,7 @@
       if (typeof window.stopAllSpeech === 'function') window.stopAllSpeech();
       if (typeof openView === 'function') openView('view-home');
       switchHomeMainTab('journey');
+      scrollToLesson();
     });
 
     $('btn-jab-dismiss')?.addEventListener('click', () => {
@@ -631,7 +677,7 @@
             <span class="jp-icon" aria-hidden="true">🧭</span>
             <div class="jp-copy">
               <strong>Định vị đúng Chặng cho ${ safeName } (${ ag ? ag.label : '4–15 tuổi' })</strong>
-              <p>Làm bài Kiểm tra xếp chặng nhanh 2 phút để Leo mở sẵn vùng đất vừa sức nhất — hoặc bé bấm chọn tự do bất kỳ chặng nào trong 50 chặng bên dưới!</p>
+              <p>Làm bài Kiểm tra xếp chặng nhanh 2 phút để Leo mở sẵn vùng đất vừa sức nhất — hoặc bé chọn chặng bất kỳ trên bản đồ!</p>
             </div>
           </div>
           <div class="jp-actions">
@@ -716,161 +762,179 @@
     });
   }
 
-  function renderUnitSpotlight(unit) {
-    const box = $('journey-unit-spotlight');
-    if (!box || !unit) return;
+  /* Where the stops of a unit stand, in % of the width: out to one side and back, the next unit to the other side */
+  const LANES = [50, 75, 50, 25, 50];
+  const STOP_COLORS = { vocab: '#FFC83D', listen: '#FF9DB8', read: '#7CCBE8', speak: '#7ED0AE', write: '#FFB27A' };
+  const STOP_ICONS = { vocab: 'cards', listen: 'film', read: 'story', speak: 'talk', write: 'write' };
+  const STOP_NAMES = { vocab: 'Từ mới', listen: 'Nghe', read: 'Đọc', speak: 'Nói', write: 'Viết' };
+  const FRIENDS = ['mimi', 'toby', 'lulu', 'duck', 'cat', 'leo', 'dog', 'bear', 'frog', 'tiger'];
 
-    const wMeta = WORLD_META[unit.level] || WORLD_META['Pre-A1'];
-    const pat = typeof window.getTopicSentencePattern === 'function'
-      ? window.getTopicSentencePattern(unit.topicId)
-      : null;
-    const steps = getStepDetails(unit);
-    const doneSteps = getUnitCompletedStepCount(unit);
-    const unitDone = isUnitCompleted(unit);
-    const nextStep = steps.find(s => !isStepCompleted(unit, s.key)) || steps[0];
+  let currentStopWatcher = null;
 
-    box.style.setProperty('--unit-color', wMeta.color);
-    box.style.setProperty('--unit-border', wMeta.border);
-    box.style.setProperty('--unit-bg', wMeta.bg);
+  const art = (what, name) => window.StorybookArt?.[what]?.(name) || '';
+  const stopIcon = (unit, key) => art('icon', key === 'listen' && unit.listenMode === 'game' ? 'game' : STOP_ICONS[key]);
+  const laneOf = (unit, i) => (unit.worldIdx % 2 ? LANES[i] : 100 - LANES[i]);
+  const patternOf = unit => window.getTopicSentencePattern?.(unit.topicId) || null;
 
-    box.innerHTML = `
-      <div class="jus-header">
-        <div class="jus-title-group">
-          <div class="jus-unit-icon">${ unitDone ? '👑' : (window.StoryLook?.topicIcon?.(unit.topicId) || unit.icon) }</div>
-          <div class="jus-headings">
-            <div class="jus-kicker-row">
-              <span class="jus-unit-badge">🗺️ CHẶNG ${ unit.num } / 50 • ${ unit.level }</span>
-              <span class="jus-step-counter">${ unitDone ? '👑 Đã hoàn thành trọn chặng!' : `Tiến độ: ${ doneSteps } / 5 bước kỹ năng` }</span>
-            </div>
-            <h2 class="jus-title">${ unit.titleVi } <span>(${ unit.titleEn })</span></h2>
-            <p class="jus-desc">${ unit.description }</p>
-          </div>
-        </div>
-        <button type="button" class="btn-jus-primary" id="btn-jus-continue-next">
-          ▶ ${ unitDone ? 'Ôn lại Chặng này' : `Học tiếp Bước ${ nextStep.num }: ${ nextStep.skillTag }` } ➔
-        </button>
-      </div>
-
-      ${ pat ? `
-      <div class="jus-pattern-strip">
-        <div class="jus-pat-body">
-          <span class="jus-pat-tag">💬 Mẫu câu trọng tâm Chặng ${ unit.num }:</span>
-          <strong class="jus-pat-formula">${ pat.formula }</strong>
-          <span class="jus-pat-example">Ví dụ: <em>“${ pat.en }”</em> — ${ pat.vi }</span>
-        </div>
-        <button type="button" class="btn-jus-pat-speak" id="btn-jus-speak-pattern" title="Nghe mẫu câu giao tiếp">
-          🔊 Nghe mẫu câu
-        </button>
-      </div>
-      ` : '' }
-
-      <div class="jus-steps-grid" id="jus-steps-grid">
-        ${ steps.map(st => {
-          const done = isStepCompleted(unit, st.key);
-          const isCurrent = !unitDone && nextStep.key === st.key;
-          return `
-            <button type="button"
-                    class="jus-step-card ${ done ? 'is-done' : '' } ${ isCurrent ? 'is-next' : '' }"
-                    data-jstep="${ st.key }">
-              <div class="jsc-top">
-                <span class="jsc-num">${ done ? '✅' : `Bước ${ st.num }` }</span>
-                <span class="jsc-skill">${ st.skillTag }</span>
-              </div>
-              <div class="jsc-main">
-                <span class="jsc-icon" aria-hidden="true">${ st.icon }</span>
-                <div class="jsc-copy">
-                  <strong>${ st.title }</strong>
-                  <span>${ st.sub }</span>
-                </div>
-              </div>
-              <span class="jsc-cta">${ done ? 'Học lại ↻' : st.cta }</span>
-            </button>
-          `;
-        }).join('') }
-      </div>
-    `;
-
-    $('btn-jus-continue-next')?.addEventListener('click', () => {
-      if (typeof playSoundEffect === 'function') playSoundEffect('pop');
-      launchUnitStep(unit, nextStep.key);
-    });
-
-    $('btn-jus-speak-pattern')?.addEventListener('click', () => {
-      if (pat && typeof window.speakEnglish === 'function') {
-        window.speakEnglish(pat.en, 0.88);
-      }
-    });
-
-    box.querySelectorAll('[data-jstep]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (typeof playSoundEffect === 'function') playSoundEffect('pop');
-        launchUnitStep(unit, btn.dataset.jstep);
-      });
-    });
+  /** Half of the road between two stops: from the edge of the row `in` to the stop, or from the stop `out` to the edge. */
+  function roadHtml(part, x, other, done) {
+    const side = other === x ? 'is-straight' : other > x ? 'is-right' : 'is-left';
+    return `<span class="jm-road is-${ part } ${ side } ${ done ? 'is-done' : '' }" style="--from:${ Math.min(x, (x + other) / 2) }%;--span:${ Math.abs(x - other) / 2 }%" aria-hidden="true"></span>`;
   }
 
-  function renderWorldIslandsGrid(activeLevel, selectedUnit) {
-    const grid = $('journey-islands-grid');
-    const heading = $('journey-world-heading');
-    if (!grid) return;
-
-    const wMeta = WORLD_META[activeLevel] || WORLD_META['Pre-A1'];
-    const units = getJourneyUnits().filter(u => u.level === activeLevel);
-    const firstIncomplete = units.find(u => !isUnitCompleted(u)) || null;
-
-    if (heading) {
-      heading.innerHTML = `
-        <div>
-          <h3>${ wMeta.icon } Bản Đồ 10 Chặng — ${ wMeta.worldName } (${ wMeta.ageHint })</h3>
-          <p class="jw-sub">${ wMeta.desc } <strong>(Mở khóa linh hoạt: chạm chặng bất kỳ để học ngay)</strong></p>
-        </div>
-      `;
-    }
-
-    grid.innerHTML = units.map(u => {
-      const doneCount = getUnitCompletedStepCount(u);
-      const done = isUnitCompleted(u);
-      const isSelected = selectedUnit && selectedUnit.id === u.id;
-      const isRecommendedNow = firstIncomplete && firstIncomplete.id === u.id;
-
-      return `
-        <button type="button"
-                class="journey-island-card ${ done ? 'is-done' : '' } ${ isSelected ? 'is-selected' : '' } ${ isRecommendedNow ? 'is-current-target' : '' }"
-                data-junit="${ u.id }"
-                style="--ji-color:${ wMeta.color }; --ji-border:${ wMeta.border }; --ji-bg:${ wMeta.bg };">
-          <div class="jic-top">
-            <span class="jic-num">Chặng ${ u.num }</span>
-            <span class="jic-status">${ done ? '👑 Đã xong' : isRecommendedNow ? '📍 Đang học' : `${ doneCount }/5` }</span>
-          </div>
-          <div class="jic-icon">${ done ? '👑' : (window.StoryLook?.topicIcon?.(u.topicId) || u.icon) }</div>
-          <strong class="jic-title">${ u.titleVi }</strong>
-          <span class="jic-en">${ u.titleEn }</span>
-          <div class="jic-dots" aria-hidden="true">
-            ${ STEP_KEYS.map(k => `<span class="jic-dot ${ isStepCompleted(u, k) ? 'on' : '' }"></span>`).join('') }
-          </div>
+  function stopHtml(unit, key, i, next) {
+    const done = isUnitCompleted(unit) || isStepCompleted(unit, key);
+    const isNext = Boolean(next) && next.unit.id === unit.id && next.stepKey === key;
+    const locked = stepAccess(unit, key, next) !== 'open';
+    const x = laneOf(unit, i);
+    const look = isNext ? 'is-next' : done ? 'is-done' : 'is-todo';
+    const status = done ? 'đã xong' : isNext ? 'bài tiếp theo' : locked ? 'chưa mở' : 'chưa học';
+    return `
+      <li class="jm-stop" style="--x:${ x }%">
+        ${ roadHtml('in', x, i ? laneOf(unit, i - 1) : x, done || isNext) }
+        ${ roadHtml('out', x, i < STEP_KEYS.length - 1 ? laneOf(unit, i + 1) : x, done) }
+        ${ i === 1 ? `<span class="jm-friend" aria-hidden="true">${ art('figure', FRIENDS[(unit.num - 1) % FRIENDS.length]) }</span>` : '' }
+        <button type="button" class="jm-node ${ look } ${ locked ? 'is-locked' : '' }" data-junit="${ unit.id }" data-jstep="${ key }"
+                aria-haspopup="dialog" aria-label="Chặng ${ unit.num }, bước ${ i + 1 }: ${ STOP_NAMES[key] }, ${ status }" ${ isNext ? 'aria-current="step"' : '' }>
+          ${ isNext ? '<span class="jm-here">Học nào!</span>' : '' }
+          <span class="jm-disc" style="--c:${ STOP_COLORS[key] }">
+            ${ stopIcon(unit, key) }
+            ${ done ? '<i class="jm-badge is-done">✔</i>' : locked ? `<i class="jm-badge">${ art('sign', '🔒') }</i>` : '' }
+          </span>
+          <span class="jm-label">${ STOP_NAMES[key] }</span>
         </button>
-      `;
-    }).join('');
+      </li>`;
+  }
 
-    grid.querySelectorAll('[data-junit]').forEach(card => {
-      card.addEventListener('click', () => {
-        if (typeof playSoundEffect === 'function') playSoundEffect('pop');
-        const j = ensureJourneyState();
-        j.selectedUnitId = card.dataset.junit;
-        if (typeof saveProgress === 'function') saveProgress();
-        renderJourneyMap();
-        $('journey-unit-spotlight')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      });
+  function unitHtml(unit, next) {
+    const done = isUnitCompleted(unit);
+    const pat = patternOf(unit);
+    return `
+      <section class="jm-unit ${ done ? 'is-done' : '' }" aria-label="Chặng ${ unit.num }: ${ unit.titleVi }">
+        <header class="jm-sign">
+          <span class="jm-sign-icon">${ done ? '👑' : (window.StoryLook?.topicIcon?.(unit.topicId) || unit.icon) }</span>
+          <div class="jm-sign-copy">
+            <small>Chặng ${ unit.num } • ${ done ? 'Đã xong' : `${ getUnitCompletedStepCount(unit) }/5 bước` }</small>
+            <strong>${ unit.titleVi }</strong>
+            ${ pat ? `<span>${ pat.formula }</span>` : '' }
+          </div>
+          ${ pat ? `<button type="button" class="jm-say" data-jsay="${ unit.id }" aria-label="Nghe mẫu câu của chặng ${ unit.num }">🔊</button>` : '' }
+        </header>
+        <ol>${ STEP_KEYS.map((key, i) => stopHtml(unit, key, i, next)).join('') }</ol>
+      </section>`;
+  }
+
+  function renderRoad(level) {
+    const map = $('journey-map');
+    if (!map) return;
+    const meta = WORLD_META[level] || WORLD_META['Pre-A1'];
+    const units = getJourneyUnits().filter(u => u.level === level);
+    const next = getNextLesson();
+    const allDone = units.every(isUnitCompleted);
+
+    map.style.setProperty('--jm-color', meta.color);
+    map.innerHTML = `
+      <div class="jm-scene" aria-hidden="true">${ art('placeStill', meta.place) }</div>
+      <div class="jm-path">
+        <div class="jm-world"><strong>${ meta.icon } ${ meta.worldName }</strong><span>${ meta.desc }</span></div>
+        ${ units.map(u => unitHtml(u, next)).join('') }
+        <div class="jm-end">
+          <button type="button" class="jm-node ${ allDone ? 'is-done' : 'is-todo' }" id="btn-jm-exam">
+            <span class="jm-disc" style="--c:#FFC83D">${ art('icon', 'medal') }</span>
+            <span class="jm-label">Thi vượt mốc ${ level }</span>
+          </button>
+        </div>
+      </div>
+      <div class="jm-bar">
+        <button type="button" class="jm-find hidden" id="btn-jm-find" aria-label="Về bài đang học">📍</button>
+        <button type="button" class="btn-jus-primary" id="btn-jus-continue-next">${ next
+          ? `▶ Học tiếp: Chặng ${ next.unit.num } • ${ STOP_NAMES[next.stepKey] }`
+          : '👑 Bé đã đi hết bản đồ!' }</button>
+      </div>`;
+
+    $('btn-jus-continue-next').addEventListener('click', () => {
+      if (typeof playSoundEffect === 'function') playSoundEffect('pop');
+      openNextLesson();
     });
+    $('btn-jm-exam').addEventListener('click', () => window.openMilestonesHub?.());
+    $('btn-jm-find').addEventListener('click', scrollToLesson);
+    map.querySelectorAll('[data-jstep]').forEach(btn => btn.addEventListener('click', () => {
+      openStopCard(units.find(u => u.id === btn.dataset.junit), btn.dataset.jstep);
+    }));
+    map.querySelectorAll('[data-jsay]').forEach(btn => btn.addEventListener('click', () => {
+      const pat = patternOf(units.find(u => u.id === btn.dataset.jsay));
+      if (pat && typeof window.speakEnglish === 'function') window.speakEnglish(pat.en, 0.88);
+    }));
+    watchCurrentStop(Boolean(next));
+  }
+
+  /** The 📍 button shows up while the current stop is off the screen, or in another world. */
+  function watchCurrentStop(hasNext) {
+    currentStopWatcher?.disconnect();
+    currentStopWatcher = null;
+    const find = $('btn-jm-find');
+    const node = document.querySelector('#journey-map .jm-node.is-next');
+    if (!find || !hasNext) return;
+    if (!node) find.classList.remove('hidden');
+    else if (typeof IntersectionObserver === 'function') {
+      currentStopWatcher = new IntersectionObserver(([entry]) => find.classList.toggle('hidden', entry.isIntersecting));
+      currentStopWatcher.observe(node);
+    }
+  }
+
+  /** Shows the world of the next lesson with its stop in the middle of the screen. */
+  function scrollToLesson() {
+    const next = getNextLesson();
+    if (next) {
+      const j = ensureJourneyState();
+      j.activeLevel = next.unit.level;
+      j.selectedUnitId = next.unit.id;
+      renderJourneyMap();
+    }
+    const target = document.querySelector('#journey-map .jm-node.is-next') || $('journey-map');
+    target?.scrollIntoView({ behavior: 'smooth', block: next ? 'center' : 'start' });
+  }
+
+  function openNextLesson() {
+    const next = getNextLesson();
+    if (next) launchUnitStep(next.unit, next.stepKey);
+  }
+
+  /* The card of one stop */
+  function openStopCard(unit, stepKey) {
+    const modal = $('journey-stop-modal');
+    if (!modal || !unit) return;
+    if (typeof playSoundEffect === 'function') playSoundEffect('pop');
+    const access = stepAccess(unit, stepKey);
+    if (access !== 'open') {
+      window.FocusMode.explain(access);
+      return;
+    }
+    const step = getStepDetails(unit).find(s => s.key === stepKey);
+    const done = isUnitCompleted(unit) || isStepCompleted(unit, stepKey);
+    $('journey-stop-body').innerHTML = `
+      <span class="jm-disc" style="--c:${ STOP_COLORS[stepKey] }" aria-hidden="true">${ stopIcon(unit, stepKey) }</span>
+      <small>Chặng ${ unit.num } • Bước ${ step.num }/5 • ${ step.skillTag }</small>
+      <h2 id="journey-stop-title">${ step.title }</h2>
+      <p>${ step.sub }</p>
+      <p class="jm-card-state">${ done ? '✅ Bé đã học bước này' : 'Học xong nhận 3 ⭐' }</p>
+      <button type="button" class="btn-primary-modal" id="btn-journey-stop-go">${ done ? 'Học lại ↻' : step.cta }</button>`;
+    $('btn-journey-stop-go').addEventListener('click', () => {
+      closeStopCard();
+      launchUnitStep(unit, stepKey);
+    });
+    modal.classList.remove('hidden');
+  }
+
+  function closeStopCard() {
+    $('journey-stop-modal')?.classList.add('hidden');
   }
 
   function renderJourneyMap() {
     const activeLevel = getActiveWorldLevel();
-    const selectedUnit = getActiveUnitForLevel(activeLevel);
     renderPlacementBanner();
     renderWorldSelectorBar(activeLevel);
-    renderUnitSpotlight(selectedUnit);
-    renderWorldIslandsGrid(activeLevel, selectedUnit);
+    renderRoad(activeLevel);
   }
 
   /* ==========================================================================
@@ -907,7 +971,9 @@
     $('home-tab-journey')?.addEventListener('click', () => {
       if (typeof playSoundEffect === 'function') playSoundEffect('pop');
       switchHomeMainTab('journey');
+      scrollToLesson();
     });
+    $('btn-close-journey-stop')?.addEventListener('click', closeStopCard);
 
     $('home-tab-library')?.addEventListener('click', () => {
       if (typeof playSoundEffect === 'function') playSoundEffect('pop');
@@ -932,12 +998,18 @@
     if (typeof saveProgress === 'function') saveProgress();
     if (typeof openView === 'function') openView('view-home');
     switchHomeMainTab('journey');
-    renderJourneyMap();
+    scrollToLesson();
   };
+
+  window.getNextLesson = getNextLesson;
+  window.openNextLesson = openNextLesson;
+  /** The step the child opened from the map and has not left yet. */
+  window.getJourneyLesson = () => guidedSession;
 
   window.refreshJourneyUI = function () {
     checkGuidedVocabStep();
-    renderJourneyMap();
+    // Away from home the map is not seen; openView draws it again on the way back
+    if ($('view-home')?.classList.contains('active')) renderJourneyMap();
     renderGuidedActiveBar();
   };
 
@@ -948,13 +1020,15 @@
       if (guidedSession && guidedSession.profileId && currentProfId && guidedSession.profileId !== currentProfId) {
         guidedSession = null;
       }
+      window.FocusMode?.refresh();
       if (guidedSession && guidedSession.completed) {
+        const opened = guidedSession.openedPlay ? ' Khu chơi đã mở!' : '';
         const msg = guidedSession.crownedNow
-          ? `👑 Chúc mừng bé chinh phục trọn vẹn Chặng ${ guidedSession.unitNum }: ${ guidedSession.unitTitleVi }! (+${ guidedSession.starsEarned } ⭐) — Đã mở gợi ý Chặng tiếp theo!`
-          : `✅ Đã hoàn thành Bước ${ guidedSession.stepNum }/5 của Chặng ${ guidedSession.unitNum }! (+${ guidedSession.starsEarned } ⭐) — Bé chọn bước kế tiếp nhé!`;
+          ? `👑 Chúc mừng bé chinh phục trọn vẹn Chặng ${ guidedSession.unitNum }: ${ guidedSession.unitTitleVi }! (+${ guidedSession.starsEarned } ⭐)`
+          : `✅ Đã hoàn thành Bước ${ guidedSession.stepNum }/5 của Chặng ${ guidedSession.unitNum }! (+${ guidedSession.starsEarned } ⭐)`;
         guidedSession = null;
         renderJourneyMap();
-        showJourneyCelebrationBanner(msg);
+        showJourneyCelebrationBanner(msg + opened);
       } else {
         renderJourneyMap();
       }
