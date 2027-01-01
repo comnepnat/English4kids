@@ -712,27 +712,6 @@
             </div>
           </div>
 
-          <details class="gdrive-guide talk-ai-config" id="talk-ai-config-details">
-            <summary>🔑 Cài đặt Gemini API Key (Miễn phí Free Tier — Không cần thẻ tín dụng)</summary>
-            <p class="voice-cloud-desc">
-              Dành cho phụ huynh muốn bé trò chuyện tiếng Anh <strong>tự do mọi chủ đề</strong>. Key chỉ lưu ngay trong máy bạn (không gửi đi đâu khác).
-              Cách lấy miễn phí 30 giây: vào <strong>aistudio.google.com</strong> → đăng nhập Gmail → bấm <em>Create API key in new project</em> (không gắn thẻ Billing) → dán vào ô dưới:
-            </p>
-            <div class="voice-cloud-form">
-              <select id="talk-gemini-model" class="srs-select" aria-label="Chọn model Gemini trong cài đặt">
-                <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Khuyên dùng • Miễn phí)</option>
-                <option value="gemini-3.6-flash">Gemini 3.6 Flash (Thông minh • Miễn phí)</option>
-                <option value="gemini-3.8-flash">Gemini 3.8 Flash (Mạnh nhất • Miễn phí)</option>
-                <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite (Siêu nhẹ • Hạn mức cao)</option>
-                <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (Key cũ)</option>
-                <option value="gemini-2.5-flash">Gemini 2.5 Flash (Key cũ)</option>
-              </select>
-              <input type="password" id="talk-gemini-key" placeholder="Dán Gemini API Key (AIza...) vào đây" autocomplete="off" />
-              <button type="button" class="btn-save-cid" id="btn-save-gemini-key">💾 Lưu &amp; Quét Model</button>
-            </div>
-            <div class="gdrive-last-sync" id="talk-ai-status"></div>
-          </details>
-
           <div class="talk-ai-mascot-bar" id="talk-ai-mascots">
             <span class="tam-label">Chọn bạn trò chuyện:</span>
             <div class="tam-pills">
@@ -999,6 +978,10 @@
               <span>🎙️</span>
               <span>Giọng đọc &amp; Tốc độ</span>
               <span class="voice-speed-chip hidden" id="header-speed-chip">1.0×</span>
+            </button>
+            <button class="pd-tool-btn" id="btn-ai-keys-modal" type="button" title="Gắn API Key Gemini &amp; giọng đọc AI ở cùng một chỗ">
+              <span>🔑</span>
+              <span>Kết nối AI (API Key)</span>
             </button>
             <button class="pd-tool-btn" id="btn-backup-modal" type="button" title="Sao lưu &amp; Đồng bộ Google Drive">
               <span>☁️</span>
@@ -2714,18 +2697,8 @@
 
             <!-- Panel 3: Google Cloud TTS (BYO Key, also supports OpenAI) -->
             <div class="voice-engine-panel hidden" id="voice-panel-google">
-              <p class="voice-cloud-desc">
-                Kết nối API Key cá nhân (chỉ lưu trong máy của bạn) để phát giọng AI điện ảnh qua đám mây:
-              </p>
-              <div class="voice-cloud-form">
-                <select id="voice-cloud-provider" class="srs-select">
-                  <option value="google">Google Cloud TTS (Chirp 3 HD, dự phòng Neural2)</option>
-                  <option value="openai">OpenAI TTS (gpt-4o-mini-tts, dự phòng tts-1)</option>
-                </select>
-                <input type="password" id="voice-cloud-key" placeholder="Dán API Key của bạn vào đây" autocomplete="off" />
-                <button type="button" class="btn-save-cid" id="btn-save-cloud-tts">Lưu</button>
-              </div>
-              <div class="gdrive-last-sync" id="voice-cloud-status"></div>
+              <p class="voice-cloud-desc" id="voice-cloud-key-state">🔑 Chưa gắn API Key giọng đọc.</p>
+              <button type="button" class="btn-backup-primary" id="btn-voice-open-ai-keys">🔑 Mở Kết nối AI (API Key)</button>
             </div>
 
             <!-- Sample Test Buttons (tests active engine immediately) -->
@@ -2743,6 +2716,47 @@
               <li><strong>Câu ví dụ &amp; Phim tương tác:</strong> Ưu tiên <strong>nguồn giọng bạn chọn</strong> ở 3 nút trên (<em>Giọng máy</em> / <em>Kokoro AI WebGPU-WASM</em> / <em>Google Cloud TTS</em>). Nếu dùng Google Cloud có API Key thì truyện tranh cũng dùng Google Cloud.</li>
               <li><strong>Dự phòng thông minh:</strong> Mất mạng hoặc lỗi API Key → tự chuyển sang file thu âm Studio / Kokoro AI (nếu đã tải) → cuối cùng là <em>Giọng máy thiết bị</em>.</li>
             </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: ALL AI API KEYS IN ONE PLACE (Gemini in talk.js, cloud TTS in voice.js) -->
+    <div class="modal-backdrop hidden" id="ai-keys-modal" role="dialog" aria-modal="true" aria-labelledby="ai-keys-title">
+      <div class="modal-dialog voice-dialog">
+        <div class="modal-header">
+          <h2 id="ai-keys-title">🔑 Kết Nối AI (API Key)</h2>
+          <button class="btn-close-modal" id="btn-close-ai-keys" type="button" aria-label="Đóng">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <p class="voice-cloud-desc">Cả hai mục đều không bắt buộc. Key chỉ lưu trong máy này và không nằm trong file sao lưu, đổi máy thì dán lại.</p>
+
+          <div class="voice-setting-card">
+            <label class="voice-sec-label" for="talk-gemini-key">✨ Gemini: chat với Leo, góp ý phát âm &amp; bài viết, Camera AI</label>
+            <p class="voice-cloud-desc">
+              Lấy key miễn phí: vào <strong>aistudio.google.com</strong> → đăng nhập Gmail → bấm <em>Create API key in new project</em> (không gắn thẻ Billing) → dán vào ô dưới.
+            </p>
+            <div class="voice-cloud-form">
+              <select id="talk-gemini-model" class="srs-select" aria-label="Chọn model Gemini"></select>
+              <input type="password" id="talk-gemini-key" placeholder="Dán Gemini API Key vào đây" autocomplete="off" />
+              <button type="button" class="btn-save-cid" id="btn-save-gemini-key">💾 Lưu &amp; Quét Model</button>
+            </div>
+            <div class="gdrive-last-sync" id="talk-ai-status" role="status"></div>
+          </div>
+
+          <div class="voice-setting-card">
+            <label class="voice-sec-label" for="voice-cloud-key">☁️ Giọng đọc AI: Google Cloud hoặc OpenAI</label>
+            <p class="voice-cloud-desc">Đây là key riêng, khác với key Gemini ở trên. Lưu xong app dùng luôn giọng này để đọc câu và truyện.</p>
+            <div class="voice-cloud-form">
+              <select id="voice-cloud-provider" class="srs-select" aria-label="Chọn nhà cung cấp giọng đọc">
+                <option value="google">Google Cloud TTS (Chirp 3 HD, dự phòng Neural2)</option>
+                <option value="openai">OpenAI TTS (gpt-4o-mini-tts, dự phòng tts-1)</option>
+              </select>
+              <input type="password" id="voice-cloud-key" placeholder="Dán API Key giọng đọc vào đây" autocomplete="off" />
+              <button type="button" class="btn-save-cid" id="btn-save-cloud-tts">💾 Lưu</button>
+            </div>
+            <div class="gdrive-last-sync" id="voice-cloud-status" role="status"></div>
           </div>
         </div>
       </div>

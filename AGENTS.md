@@ -48,9 +48,9 @@
 - `assets/audio/cards/` — **50 `.bin`** (33.9 MiB): `<topicId>.bin`.
 
 ### Root Files
-- `index.html` (2,976 L) — 22 `.view-section` views, 9 `.modal-backdrop` dialogs, `#talk-call-overlay`, 55 `<script defer>` tags.
+- `index.html` (2,976 L) — 22 `.view-section` views, 10 `.modal-backdrop` dialogs, `#talk-call-overlay`, 55 `<script defer>` tags.
 - `manifest.json` — Standalone PWA manifest w/ shortcuts (`./?start=quest`, `./?open=album`).
-- `sw.js` (`VERSION = 'e4k-v55'`, 187 precached entries in `SHELL_FILES`).
+- `sw.js` (`VERSION = 'e4k-v56'`, 187 precached entries in `SHELL_FILES`).
 - `README.md`, `styles.css`, `storybook.css`, `storybook-pages.css`, `journey-map.css`.
 
 ### Root JS Modules (57 files; loaded in exact `<script defer>` order)
@@ -69,10 +69,10 @@
   - *Device-local (NOT backed up)*: `e4k_parent_prefs_v1` (PIN, daily limit/usage), `e4k_little_kids_mode_map_v2`, `english4kids_voice_prefs_v1` (incl. `cloudApiKey`), `english4kids_audio_cache_v1` (max 600), `e4k_talk_prefs_v1` (incl. `geminiKey`), `e4k_bedtime_prefs_v1`, `e4k_book_show_vi`, `e4k_single_mic_v1`, `e4k_voice_pace`, `english4kids_install_dismissed_v1`, `english4kids_gdrive_client_id`, `english4kids_gdrive_last_sync`.
   - *IndexedDB*: `e4k_kokoro_audio_v1` (v1, store `clips`).
 - **Per-profile `state` fields**: `stars`, `learnedIds`, `learnedLetters`, `tracedLetters`, `spokenIds`, `writingCompleted`, `completedEpisodes`, `completedBooks`, `completedTalkMissions`, `journey`, `lastActivity`, `soundEnabled`, `srs`, `milestones`, `quest`, `treehouse`, `activityLog` (30 days), `scavenger`, `speechStats` (`weakWords` cap 30; pruned ≥90%), `bedtimeStats`, `deck`, `focus`.
-- **Service Worker (`sw.js`, `VERSION = 'e4k-v55'`)**:
-  - `e4k-v55-shell` (`SHELL_CACHE`, 187 entries): `storybook/*.js`, animal MP3s, phonics MP3s served **cache-first**; other same-origin GETs **network-first**.
+- **Service Worker (`sw.js`, `VERSION = 'e4k-v56'`)**:
+  - `e4k-v56-shell` (`SHELL_CACHE`, 187 entries): `storybook/*.js`, animal MP3s, phonics MP3s served **cache-first**; other same-origin GETs **network-first**.
   - `e4k-voices` (`VOICE_CACHE`): `assets/audio/cards/<topic>.bin` **cache-first**; **survives `VERSION` bumps** (`dropOldPack()` purges stale query-versioned entries).
-  - `e4k-v55-media` (`MEDIA_CACHE`): book MP3s, webp art, remaining icons, fonts **cache-first** (cap `1500` entries).
+  - `e4k-v56-media` (`MEDIA_CACHE`): book MP3s, webp art, remaining icons, fonts **cache-first** (cap `1500` entries).
 
 ## 5. Data Schemas & Formats
 
@@ -103,11 +103,12 @@
 ## 7. Coding Conventions & Authoring Rules
 
 - Every `<script>` in `index.html` must have `defer`, exist on disk, and appear in `sw.js` `SHELL_FILES`.
-- Bump `VERSION` (`'e4k-v55'`) in `sw.js` when editing shell/media assets (`e4k-voices` intentionally persists).
+- Bump `VERSION` (`'e4k-v56'`) in `sw.js` when editing shell/media assets (`e4k-voices` intentionally persists).
 - Regenerating `assets/audio/cards/<topic>.bin` requires updating its 8-char SHA-256 fingerprint in `card-voice.js` `PACKS`.
 - Adding/removing `storybook/<topic>.js` requires updating `storybook.js` `TOPIC_FILES` and `sw.js` `TOPIC_ART`.
 - Adding/removing animal or phonics MP3s requires updating `animal-sounds.js`/`phonics.js`, `sw.js`, and `CREDITS.md`.
 - Any emoji in the 17 checked source/data files must have an SVG sign in `storybook-signs.js` (`Art.sign(...)`).
+- Every AI key is entered in one dialog, `#ai-keys-modal`; open it with `window.openAiKeysModal()` (it asks the parent gate itself).
 - Escape AI/user strings with `escapeHtml`; gate sensitive parent actions behind `window.requireParentGate(...)`.
 - A new exercise explains wrong answers with `window.WhyWrong?.cards/note/tip`; a new book question needs `whyPage` + `whyVi`, a new story dialogue `whyVi`, a new stage label its translation in `STORY_LABELS_VI` (CI-enforced).
 - `state.journey.current` (`{ unitId, stepKey }`) is the step the child left unfinished; the home page opens the map there.
@@ -129,5 +130,5 @@
 
 - Zero secrets or backend required. Fork/host by enabling GitHub Pages on `main`.
 - **Google Drive Sync (`backup.js`)**: Supply a Google OAuth 2.0 Web Client ID (`.apps.googleusercontent.com`) with the deployed origin in Authorized JS Origins; entered in the Backup modal (`english4kids_gdrive_client_id`).
-- **BYO AI keys** (per-device `localStorage`): Gemini key (`e4k_talk_prefs_v1`) and optional Google/OpenAI TTS key (`english4kids_voice_prefs_v1`).
+- **BYO AI keys** (parent dashboard → `Kết nối AI`, per-device `localStorage`): Gemini key (`e4k_talk_prefs_v1`) and optional Google/OpenAI TTS key (`english4kids_voice_prefs_v1`).
 - Changing hosting origin requires JSON backup export/import (since `localStorage` is origin-scoped); re-enter keys, Drive Client ID, PIN/timer, and Little Mode prefs on the new origin.
