@@ -1268,14 +1268,26 @@
     const kSel = $('voice-kokoro-voice');
     if (kSel) kSel.value = prefs.kokoroVoice || 'auto';
 
-    const provSel = $('voice-cloud-provider');
-    const keyInp = $('voice-cloud-key');
-    if (provSel) provSel.value = prefs.cloudProvider === 'openai' ? 'openai' : 'google';
-    if (keyInp) keyInp.value = prefs.cloudApiKey || '';
+    const keyState = $('voice-cloud-key-state');
+    if (keyState) {
+      keyState.textContent = prefs.cloudApiKey
+        ? `✅ Đã gắn API Key ${ prefs.cloudProvider === 'openai' ? 'OpenAI' : 'Google Cloud' }.`
+        : '🔑 Chưa gắn API Key giọng đọc.';
+    }
 
     populateVoiceSelect();
     updateKokoroUI();
   }
+
+  // Fills the cloud voice half of the AI keys dialog (#ai-keys-modal, opened by talk.js)
+  window.syncCloudKeyForm = function () {
+    const provSel = $('voice-cloud-provider');
+    const keyInp = $('voice-cloud-key');
+    const msg = $('voice-cloud-status');
+    if (provSel) provSel.value = prefs.cloudProvider === 'openai' ? 'openai' : 'google';
+    if (keyInp) keyInp.value = prefs.cloudApiKey || '';
+    if (msg) msg.textContent = prefs.cloudApiKey ? '✅ Đã gắn Key' : '🔑 Chưa gắn Key';
+  };
 
   function bindVoiceModalEvents() {
     loadVoicePrefs();
@@ -1330,6 +1342,12 @@
     if (openBtn) openBtn.addEventListener('click', openModal);
     const closeBtn = $('btn-close-voice');
     if (closeBtn) closeBtn.addEventListener('click', closeModal);
+
+    // One dialog at a time, so the Android back key closes what is on screen
+    $('btn-voice-open-ai-keys')?.addEventListener('click', () => {
+      modal.classList.add('hidden');
+      window.openAiKeysModal?.();
+    });
 
     // 3-Choice Engine Selector (Device / Kokoro / Google Cloud)
     document.querySelectorAll('#voice-engine-group [data-engine]').forEach(btn => {
@@ -1432,33 +1450,24 @@
     const saveCloudBtn = $('btn-save-cloud-tts');
     if (saveCloudBtn) {
       saveCloudBtn.addEventListener('click', () => {
-        const doSave = () => {
-          prefs.cloudProvider = ($('voice-cloud-provider').value || 'google');
-          prefs.cloudApiKey = ($('voice-cloud-key').value || '').trim();
-          prefs.speechEngine = prefs.cloudApiKey ? 'google' : 'device';
-          cloudFailStreak = 0;
-          cloudVoiceStart.google = 0;
-          cloudVoiceStart.openai = 0;
-          cloudBlobCache.clear();
-          saveVoicePrefs();
-          syncEnginePanelsUI();
-          updateActiveVoiceStatusUI();
-          playSoundEffect('star');
-          const msg = $('voice-cloud-status');
-          if (msg) {
-            msg.textContent = prefs.cloudApiKey
-              ? '✅ Đã lưu API Key! Bấm "Nghe thử cả câu" để kiểm tra giọng Cloud AI.'
-              : 'ℹ️ Bạn chưa nhập API Key — app tạm dùng Giọng máy thiết bị.';
-          }
-        };
-
-        if (typeof window.requireParentGate === 'function') {
-          window.requireParentGate(doSave, {
-            title: '☁️ Lưu API Key Giọng Đọc',
-            subtitle: 'Xác nhận Phụ huynh để lưu hoặc đổi Cloud TTS API Key.'
-          });
-        } else {
-          doSave();
+        // No gate here: the dialog only opens once a parent is confirmed
+        prefs.cloudProvider = ($('voice-cloud-provider').value || 'google');
+        prefs.cloudApiKey = ($('voice-cloud-key').value || '').trim();
+        if (prefs.cloudApiKey) prefs.speechEngine = 'google';
+        else if (prefs.speechEngine === 'google') prefs.speechEngine = 'device';
+        cloudFailStreak = 0;
+        cloudVoiceStart.google = 0;
+        cloudVoiceStart.openai = 0;
+        cloudBlobCache.clear();
+        saveVoicePrefs();
+        syncEnginePanelsUI();
+        updateActiveVoiceStatusUI();
+        playSoundEffect('star');
+        const msg = $('voice-cloud-status');
+        if (msg) {
+          msg.textContent = prefs.cloudApiKey
+            ? '✅ Đã lưu API Key! Vào "Giọng đọc & Tốc độ" bấm "Nghe thử cả câu" để kiểm tra.'
+            : 'ℹ️ Chưa có API Key, app dùng các giọng đọc không cần Key.';
         }
       });
     }

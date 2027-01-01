@@ -1566,7 +1566,7 @@
       const cfg = typeof window.getTalkGeminiConfig === 'function' ? window.getTalkGeminiConfig() : null;
       if (!cfg || !cfg.apiKey) {
         aiEl.classList.remove('hidden');
-        aiEl.textContent = '🔑 Chưa cài Gemini API key. Phụ huynh có thể thêm key miễn phí trong mục "Gọi Điện & Nhập Vai" (đã khóa an toàn bằng cổng Phụ Huynh) để Leo góp ý ngữ pháp AI. Hiện bé vẫn dùng "Chấm câu (Offline 0đ)" hoàn toàn miễn phí nhé!';
+        aiEl.textContent = '🔑 Chưa cài Gemini API key. Phụ huynh có thể thêm key miễn phí trong Góc Phụ Huynh → Kết nối AI để Leo góp ý ngữ pháp AI. Hiện bé vẫn dùng "Chấm câu (Offline 0đ)" hoàn toàn miễn phí nhé!';
         return;
       }
       aiEl.classList.remove('hidden');

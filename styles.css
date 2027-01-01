@@ -11641,11 +11641,6 @@ body[data-age="age_11_15"] {
   justify-content: center;
 }
 
-.talk-ai-config {
-  max-width: 900px;
-  margin: 0 auto 12px;
-}
-
 .talk-ai-mascot-bar {
   max-width: 900px;
   margin: 0 auto 10px;
@@ -12458,6 +12453,7 @@ body.little-kids-mode #view-home > .cefr-path-grid {
 body.little-kids-mode #btn-profile-switcher,
 body.little-kids-mode #learned-counter-pill,
 body.little-kids-mode #btn-voice-modal,
+body.little-kids-mode #btn-ai-keys-modal,
 body.little-kids-mode #btn-backup-modal,
 body.little-kids-mode #btn-roadmap-modal {
   display: none !important;
@@ -14923,7 +14919,7 @@ body.little-kids-mode #talk-cefr-filter {
 
 .pd-tools-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin-top: 8px;
 }

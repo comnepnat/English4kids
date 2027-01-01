@@ -596,7 +596,7 @@
     } catch (err) {
       visionBusy = false;
       const msg = err?.message === 'BAD_KEY'
-        ? '❌ Gemini API Key chưa đúng hoặc đã hết hạn. Bố mẹ kiểm tra lại trong Phòng Trò Chuyện AI nhé!'
+        ? '❌ Gemini API Key chưa đúng hoặc đã hết hạn. Bố mẹ kiểm tra lại trong Góc Phụ Huynh → Kết nối AI nhé!'
         : `⚠️ Chưa nhận diện được ảnh (${ err?.message || 'kiểm tra kết nối mạng' }). Bé thử chụp rõ sáng hơn hoặc chơi Tab Săn Đồ Vật 0đ nhé!`;
       renderCameraPane(msg);
     }
@@ -640,7 +640,7 @@
         <div class="scav-nokey-card">
           <div class="scav-nokey-icon" aria-hidden="true">📷✨</div>
           <h3>Camera AI — Chụp Ảnh Đồ Vật Học Từ Mới (Tùy chọn)</h3>
-          <p>Chế độ này tái sử dụng <strong>Gemini API Key miễn phí</strong> từ Phòng Trò Chuyện AI để nhận diện đồ vật thật quanh nhà (ảnh chỉ gửi trực tiếp từ máy bạn tới Google, không qua máy chủ trung gian).</p>
+          <p>Chế độ này tái sử dụng <strong>Gemini API Key miễn phí</strong> trong mục Kết nối AI để nhận diện đồ vật thật quanh nhà (ảnh chỉ gửi trực tiếp từ máy bạn tới Google, không qua máy chủ trung gian).</p>
           <div class="scav-nokey-actions">
             <button type="button" class="btn-action-mastered" id="btn-scav-open-key">🔑 Mở cài đặt Gemini API Key</button>
             <button type="button" class="btn-secondary-pill" id="btn-scav-go-offline">🎯 Chơi Săn Đồ Vật 0đ Offline</button>
@@ -650,11 +650,7 @@
       `;
 
       $('btn-scav-open-key')?.addEventListener('click', () => {
-        if (typeof window.openTalkAiKeyConfig === 'function') {
-          window.openTalkAiKeyConfig();
-        } else if (typeof window.openTalkStudio === 'function') {
-          window.openTalkStudio('ai');
-        }
+        window.openAiKeysModal?.({ onClose: () => renderCameraPane() });
       });
       $('btn-scav-go-offline')?.addEventListener('click', () => switchScavengerTab('offline'));
       bindCollectionEvents(box);
