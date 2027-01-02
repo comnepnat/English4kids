@@ -571,8 +571,6 @@
     document.querySelectorAll('[data-face]').forEach(box => { box.innerHTML = Art.face(box.dataset.face); });
     const tired = $('eye-break-leo');
     if (tired) mountActor(tired, 'leo', 'wave', false);
-    const badge = document.querySelector('#btn-home-logo .mascot-badge');
-    if (badge && !badge.querySelector('.sb-badge')) badge.insertAdjacentHTML('beforeend', `<span class="sb-badge">${ Art.face('leo') }</span>`);
   }
 
   /* ------------------------------------------------------------------
@@ -777,6 +775,7 @@
     buildHomeScene();
     dressHome();
     watchSigns();
+    document.body.classList.remove('sb-undrawn');
     document.querySelectorAll('.view-section:not(#view-home, #view-flashcard, #view-srs)').forEach(view => view.classList.add('sb-page'));
     watchHome();
     sync();

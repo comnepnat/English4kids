@@ -485,12 +485,7 @@
   ];
 
   function hydrateStorybookUI() {
-    // 1. Header badge and hub cards: storybook.js draws their pictures, these classes shape the frames
-    const headerMascot = document.querySelector('#btn-home-logo .mascot-badge');
-    if (headerMascot) {
-      headerMascot.classList.add('is-svg-mascot');
-      headerMascot.textContent = '';
-    }
+    // 1. Hub cards: storybook.js draws their pictures, these classes shape the frames
     ['vocab', 'srs', 'milestones', 'stories', 'games', 'phonics', 'writing', 'boardgames', 'treehouse', 'bedtime', 'scavenger'].forEach(key => {
       const btn = document.getElementById(`hub-btn-${ key }`);
       const iconWrap = btn && btn.querySelector('.hub-icon-wrap');

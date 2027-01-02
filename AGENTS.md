@@ -38,10 +38,10 @@
 
 ### Directories & Asset Summaries
 - `.github/workflows/ci.yml` — Runs `node tests/run-tests.js` on Node 22.
-- `tests/run-tests.js` — 47 test assertions.
+- `tests/run-tests.js` — 48 test assertions.
 - `storybook/` — **42 `.js` files** (1.5 MB), lazy-loaded per-topic SVG art (`a1_crafts_diy.js`…`vehicles.js`), precached in `sw.js` `TOPIC_ART`.
 - `assets/art/storybook/` — 3 `.webp` (`meadow`, `patch`, `tree`).
-- `assets/icons/` — 6 `.png` (`apple-touch-icon`, `icon-192`, `icon-512`, `icon-maskable-192`, `icon-maskable-512`, `shortcut-album`).
+- `assets/icons/` — 6 `.png` (`apple-touch-icon-v2`, `icon-192-v2`, `icon-512-v2`, `icon-maskable-192-v2`, `icon-maskable-512-v2`, `shortcut-album-v2`).
 - `assets/audio/animals/` — 39 `.mp3` + `CREDITS.md` + `GPL-2.txt` (12 CC0, 1 CC BY 4.0 `rabbit.mp3`, 26 GPL-2).
 - `assets/audio/phonics/` — 41 `.mp3` + `CREDITS.md` (Kokoro-82M `af_heart`, Apache 2.0).
 - `assets/audio/books/` — **111 `.mp3`** (5.8 MiB): `book_<slug>_p<1..N>.mp3` (19 books; 6 pages each, except `book_future_cities`, `book_global_voices`, `book_mind_choices` have 5).
@@ -50,7 +50,7 @@
 ### Root Files
 - `index.html` (2,976 L) — 22 `.view-section` views, 10 `.modal-backdrop` dialogs, `#talk-call-overlay`, 55 `<script defer>` tags.
 - `manifest.json` — Standalone PWA manifest w/ shortcuts (`./?start=quest`, `./?open=album`).
-- `sw.js` (`VERSION = 'e4k-v56'`, 187 precached entries in `SHELL_FILES`).
+- `sw.js` (`VERSION = 'e4k-v57'`, 187 precached entries in `SHELL_FILES`).
 - `README.md`, `styles.css`, `storybook.css`, `storybook-pages.css`, `journey-map.css`.
 
 ### Root JS Modules (57 files; loaded in exact `<script defer>` order)
@@ -69,10 +69,10 @@
   - *Device-local (NOT backed up)*: `e4k_parent_prefs_v1` (PIN, daily limit/usage), `e4k_little_kids_mode_map_v2`, `english4kids_voice_prefs_v1` (incl. `cloudApiKey`), `english4kids_audio_cache_v1` (max 600), `e4k_talk_prefs_v1` (incl. `geminiKey`), `e4k_bedtime_prefs_v1`, `e4k_book_show_vi`, `e4k_single_mic_v1`, `e4k_voice_pace`, `english4kids_install_dismissed_v1`, `english4kids_gdrive_client_id`, `english4kids_gdrive_last_sync`.
   - *IndexedDB*: `e4k_kokoro_audio_v1` (v1, store `clips`).
 - **Per-profile `state` fields**: `stars`, `learnedIds`, `learnedLetters`, `tracedLetters`, `spokenIds`, `writingCompleted`, `completedEpisodes`, `completedBooks`, `completedTalkMissions`, `journey`, `lastActivity`, `soundEnabled`, `srs`, `milestones`, `quest`, `treehouse`, `activityLog` (30 days), `scavenger`, `speechStats` (`weakWords` cap 30; pruned ≥90%), `bedtimeStats`, `deck`, `focus`.
-- **Service Worker (`sw.js`, `VERSION = 'e4k-v56'`)**:
-  - `e4k-v56-shell` (`SHELL_CACHE`, 187 entries): `storybook/*.js`, animal MP3s, phonics MP3s served **cache-first**; other same-origin GETs **network-first**.
+- **Service Worker (`sw.js`, `VERSION = 'e4k-v57'`)**:
+  - `e4k-v57-shell` (`SHELL_CACHE`, 187 entries): `storybook/*.js`, animal MP3s, phonics MP3s served **cache-first**; other same-origin GETs **network-first**.
   - `e4k-voices` (`VOICE_CACHE`): `assets/audio/cards/<topic>.bin` **cache-first**; **survives `VERSION` bumps** (`dropOldPack()` purges stale query-versioned entries).
-  - `e4k-v56-media` (`MEDIA_CACHE`): book MP3s, webp art, remaining icons, fonts **cache-first** (cap `1500` entries).
+  - `e4k-v57-media` (`MEDIA_CACHE`): book MP3s, webp art, remaining icons, fonts **cache-first** (cap `1500` entries).
 
 ## 5. Data Schemas & Formats
 
@@ -92,7 +92,7 @@
 ## 6. Build, Test & Deploy Commands
 
 - **Build / Lint**: None (zero-build static site).
-- **CI / Tests** (`.github/workflows/ci.yml`, Node 22, 47 assertions):
+- **CI / Tests** (`.github/workflows/ci.yml`, Node 22, 48 assertions):
   ```bash
   node tests/run-tests.js
   ```
@@ -103,11 +103,13 @@
 ## 7. Coding Conventions & Authoring Rules
 
 - Every `<script>` in `index.html` must have `defer`, exist on disk, and appear in `sw.js` `SHELL_FILES`.
-- Bump `VERSION` (`'e4k-v56'`) in `sw.js` when editing shell/media assets (`e4k-voices` intentionally persists).
+- Bump `VERSION` (`'e4k-v57'`) in `sw.js` when editing shell/media assets (`e4k-voices` intentionally persists).
 - Regenerating `assets/audio/cards/<topic>.bin` requires updating its 8-char SHA-256 fingerprint in `card-voice.js` `PACKS`.
 - Adding/removing `storybook/<topic>.js` requires updating `storybook.js` `TOPIC_FILES` and `sw.js` `TOPIC_ART`.
 - Adding/removing animal or phonics MP3s requires updating `animal-sounds.js`/`phonics.js`, `sw.js`, and `CREDITS.md`.
 - Any emoji in the 17 checked source/data files must have an SVG sign in `storybook-signs.js` (`Art.sign(...)`).
+- A new picture for an app icon needs a new file name (`-v2` → `-v3`) in `manifest.json`, `index.html`, `sw.js` and `bedtime.js`: Chrome keeps the icon of an installed app while its URL stays the same.
+- Emoji in the part of `index.html` that shows before the scripts run (header, top of the home page) go in `.sb-wait`, hidden until `storybook.js` has drawn them; the header logo is the inline `Art.face('leo')` (CI-enforced).
 - Every AI key is entered in one dialog, `#ai-keys-modal`; open it with `window.openAiKeysModal()` (it asks the parent gate itself).
 - Escape AI/user strings with `escapeHtml`; gate sensitive parent actions behind `window.requireParentGate(...)`.
 - A new exercise explains wrong answers with `window.WhyWrong?.cards/note/tip`; a new book question needs `whyPage` + `whyVi`, a new story dialogue `whyVi`, a new stage label its translation in `STORY_LABELS_VI` (CI-enforced).

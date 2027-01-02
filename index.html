@@ -14,15 +14,16 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="English4Kids" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
-  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192-v2.png" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon-v2.png" />
   <link rel="preconnect" href="https://api.dictionaryapi.dev" crossorigin>
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="storybook.css" />
   <link rel="stylesheet" href="storybook-pages.css" />
   <link rel="stylesheet" href="journey-map.css" />
 </head>
-<body class="sb-look">
+<!-- sb-undrawn: until the scripts have drawn the page, its emoji (.sb-wait) stay out of sight -->
+<body class="sb-look sb-undrawn" onload="document.body.classList.remove('sb-undrawn')">
   <!-- Decorative Floating Clouds & Stars Background -->
   <div class="sky-decor" aria-hidden="true">
     <!-- Smiling sun -->
@@ -72,7 +73,7 @@
     <!-- Top Header Navigation -->
     <header class="top-header" id="app-header">
       <button class="brand-logo" id="btn-home-logo" type="button" aria-label="Về trang chủ">
-        <div class="mascot-badge" aria-hidden="true">🦁</div>
+        <div class="mascot-badge is-svg-mascot" aria-hidden="true"><span class="sb-badge"><svg aria-hidden="true" focusable="false" viewBox="62 14 290 290"><g class="sb-cape" style="transform-origin:200px 236px"><path d="M176 230C120 262 62 326 20 456C48 440 68 446 86 470C106 446 132 450 148 478C172 452 204 458 220 484L256 240Z" fill="#12908E" /><path d="M176 230C158 300 128 388 86 470C106 446 132 450 148 478C172 452 204 458 220 484L256 240Z" fill="#0B6F70" /></g><g class="sb-tail" style="transform-origin:130px 470px"><path d="M136 474C70 492 34 440 58 392" fill="none" stroke="#F29A1C" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" /><path d="M50 412C26 400 14 370 30 344C38 352 42 354 46 350C44 330 54 312 74 304C74 318 78 326 86 330C100 350 96 388 72 410Q60 418 50 412Z" fill="#F2542D" /><path d="M50 412C40 392 42 372 54 356C58 372 68 376 78 366C84 384 80 400 72 410Q60 418 50 412Z" fill="#C93A1E" /></g><g class="sb-body" style="transform-origin:200px 540px"><path d="M170 236C140 290 112 356 108 430C106 470 100 500 96 522L176 522Q184 498 204 488Q224 498 232 522L312 522C308 488 298 450 290 414C282 350 262 296 246 236Z" fill="#FFB930" /><path d="M170 236C140 290 112 356 108 430C106 470 100 500 96 522L128 522C134 440 160 330 206 268Z" fill="#F29A1C" opacity=".55"/><path d="M214 272C186 330 176 392 184 440C192 474 252 476 264 440C272 392 258 326 238 272Z" fill="#FFF1D0" /><path d="M80 542Q76 512 110 510L172 512Q180 526 178 542Z" fill="#FFB930" /><path d="M230 542Q228 512 258 510Q320 508 328 542Z" fill="#FFB930" /><path d="M98 541q-1-9 3-14M118 542q-1-9 2-14M286 542q0-9-3-14M306 541q0-9-4-14" fill="none" stroke="#2B1B30" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" /><path d="M176 522Q184 498 204 488Q224 498 232 522" fill="none" stroke="#2B1B30" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" /><path d="M176 252C134 270 88 312 82 344C78 370 112 388 150 398Q166 392 160 372C138 366 122 356 124 346C130 328 156 310 180 300Z" fill="#FFB930" /><path d="M160 372C138 366 122 356 124 346C130 328 150 314 168 306M150 398Q166 392 160 374" fill="none" stroke="#2B1B30" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" /></g><g class="sb-arm" style="transform-origin:246px 290px"><g transform="translate(34 6)"><path d="M314 188C304 160 302 112 314 102C328 96 334 110 336 142L344 186Z" fill="#FFB930" /><path d="M196 246C246 284 286 296 298 288C312 276 312 240 308 210L344 202C356 252 356 316 322 336C288 352 236 330 194 302Z" fill="#FFB930" /><path d="M300.0,214.0C292.1 215.3 288.1 191.3 296.0 190.0C288.5 185.0 300.5 167.0 308.0 172.0C305.4 162.4 327.4 156.4 330.0 166.0C334.5 157.1 354.5 167.1 350.0 176.0C361.0 175.1 363.0 199.1 352.0 200.0C356.7 206.5 334.7 222.5 330.0 216.0C329.7 221.0 299.7 219.0 300.0 214.0Z" fill="#FFB930" /><path d="M302 196C310 182 328 182 338 190M314 208q8 5 20 1" fill="none" stroke="#2B1B30" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" /><path d="M298 288C312 276 312 252 310 232" fill="none" stroke="#2B1B30" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" /></g></g><path d="M160 226Q206 266 262 224Q274 238 266 256Q208 294 156 258Q150 240 160 226Z" fill="#12908E" /><path d="M176 256L214 300L248 254" fill="none" stroke="#F0465A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><path d="M214 292l9 18 20 3-14 14 3 20-18-10-18 10 3-20-14-14 20-3z" fill="#FFE07A" stroke="#FFE07A" stroke-width="7" stroke-linejoin="round"/><g class="sb-head" style="transform-origin:206px 232px"><g class="sb-mane" style="transform-origin:200px 160px"><path d="M305.5,166.2C349.7 167.6 332.7 213.6 288.5 212.2C324.2 231.3 286.9 264.4 251.2 245.3C276.3 286.3 227.3 299.0 202.2 258.0C207.4 300.0 157.9 289.3 152.7 247.3C133.2 293.3 94.5 261.7 114.0 215.7C80.7 244.8 61.7 199.5 95.1 170.4C37.9 178.5 43.0 129.9 100.1 121.8C51.0 105.1 78.9 64.3 128.1 81.1C86.6 32.9 131.1 9.3 172.5 57.5C157.4 3.8 208.1 2.8 223.2 56.5C238.3 -7.3 283.7 14.5 268.6 78.3C301.8 35.9 331.5 75.5 298.3 117.9C339.8 97.6 346.9 145.9 305.5 166.2Z" fill="#F2542D" /><path d="M270.0,211.2C291.0 224.8 259.5 251.8 238.6 238.1C249.2 256.5 208.5 264.1 197.9 245.8C195.9 272.6 156.8 258.9 158.8 232.0C146.7 251.7 119.7 220.2 131.9 200.6C103.7 213.0 96.0 172.3 124.2 159.9C99.3 158.5 113.0 119.5 138.0 120.8C114.4 104.1 145.9 77.2 169.4 93.9C158.1 71.6 198.8 63.9 210.1 86.2C212.1 59.4 251.2 73.1 249.2 100.0C265.9 76.4 292.8 107.9 276.1 131.4C296.5 120.5 304.1 161.2 283.8 172.1C308.7 173.5 295.0 212.5 270.0 211.2Z" fill="#C93A1E" /></g><path d="M126 104C112 74 140 54 164 74Q168 92 156 112Z" fill="#FFB930" /><path d="M136 98C130 82 146 74 156 86Q158 96 150 106Z" fill="#E98A6A" /><path d="M250 78C268 56 300 72 292 104Q280 120 264 116Z" fill="#FFB930" /><path d="M264 88C272 78 286 86 282 102Q274 110 266 106Z" fill="#E98A6A" /><path d="M136 160C134 108 166 84 208 84C252 84 280 112 280 158C280 206 250 238 208 238C164 238 138 208 136 160Z" fill="#FFB930" /><path d="M156 84C166 112 198 124 222 118C208 110 206 100 208 94C222 112 248 116 262 104C248 98 242 90 244 78C216 40 168 46 156 84Z" fill="#F2542D" /><path d="M186 62C184 34 206 12 236 14C228 26 232 34 246 36C250 54 236 72 214 76Z" fill="#F2542D" /><path d="M186 194C186 170 212 162 236 164C262 166 274 180 270 200C266 226 238 236 214 230C196 226 186 212 186 194Z" fill="#FFF1D0" /><g class="sb-ms"><path d="M166 188C178 222 226 230 262 186M156 192q8-8 16-6M256 182q8-2 12 4" fill="none" stroke="#2B1B30" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" /></g><g class="sb-mo" transform="rotate(-8 222 200)"><g style="transform-origin:222px 200px"><path d="M196 200Q222 208.4 248 200Q245.4 228 222 228Q198.6 228 196 200Z" fill="#8E1F3B" stroke="#2B1B30" stroke-width="4" stroke-linejoin="round"/><ellipse cx="224.08" cy="221.28" rx="11.96" ry="5.6000000000000005" fill="#FF7F8E"/></g></g><path d="M222 170C226 160 258 158 262 168C264 180 250 190 242 190C234 190 220 182 222 170Z" fill="#2B1B30" /><ellipse cx="236" cy="168" rx="6" ry="2.6" fill="#6B5270" transform="rotate(-6 236 168)"/><g class="sb-ey" style="transform-origin:216px 148px"><ellipse cx="194" cy="148" rx="15.120000000000001" ry="16.240000000000002" fill="#FFF6DF"/><ellipse cx="238" cy="146" rx="15.120000000000001" ry="16.240000000000002" fill="#FFF6DF"/><g class="sb-pu"><ellipse cx="196.5" cy="149" rx="8.288000000000002" ry="10.752" fill="#2B1B30"/><ellipse cx="199.188" cy="144.968" rx="2.576" ry="2.9120000000000004" fill="#fff"/><ellipse cx="240.5" cy="147" rx="8.288000000000002" ry="10.752" fill="#2B1B30"/><ellipse cx="243.188" cy="142.968" rx="2.576" ry="2.9120000000000004" fill="#fff"/></g><path d="M179.60665778910263 139.88A16.62 17.740000000000002 0 0 1 207.04008207949627 137.9312Z" fill="#FFB930" /><path d="M179.60665778910263 139.88L207.04008207949627 137.9312" fill="none" stroke="#2B1B30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M227.59954447920668 133.3328A16.62 17.740000000000002 0 0 1 247.51268171652978 132.6832Z" fill="#FFB930" /><path d="M227.59954447920668 133.3328L247.51268171652978 132.6832" fill="none" stroke="#2B1B30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /></g><g class="sb-ez"><path d="M180.56 152Q194 132.32 207.44 152" fill="none" stroke="#2B1B30" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" /><path d="M224.56 150Q238 130.32 251.44 150" fill="none" stroke="#2B1B30" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" /></g><path d="M172 122q12-10 28-6" fill="none" stroke="#C93A1E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><path d="M228 116q12-14 30-6" fill="none" stroke="#C93A1E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><g class="sb-shades" style="transform-origin:216px 150px"><path d="M152 124H284V138H152Z" fill="#20264F" /><path d="M160 130H216Q220 176 188 178Q158 176 160 130Z" fill="#20264F" /><path d="M222 130H278Q280 174 250 176Q220 174 222 130Z" fill="#20264F" /><path d="M174 142l-6 16M186 142l-10 28M236 142l-6 16M248 142l-10 28" fill="none" stroke="#7F8BD8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" /></g></g></svg></span></div>
         <div class="brand-titles">
           <span class="brand-name">English<span class="highlight">4Kids</span></span>
           <span class="brand-tag">Cùng Sư Tử Leo học tiếng Anh!</span>
@@ -81,36 +82,36 @@
 
       <div class="header-stats">
         <button class="btn-little-toggle" id="btn-little-mode-toggle" type="button" aria-pressed="false" title="Bật Chế độ Bé Nhỏ (3–5 tuổi) — Giao diện nút hình lớn tối giản">
-          <span class="little-toggle-icon" aria-hidden="true">🐣</span>
+          <span class="little-toggle-icon sb-wait" aria-hidden="true">🐣</span>
           <span class="little-toggle-label">Bé 3–5t</span>
         </button>
 
         <button class="profile-switcher-pill" id="btn-profile-switcher" type="button" title="Chuyển đổi hoặc tạo hồ sơ cho nhiều bé">
-          <span class="ps-avatar" id="header-profile-avatar">🦁</span>
+          <span class="ps-avatar sb-wait" id="header-profile-avatar">🦁</span>
           <span class="ps-name" id="header-profile-name">Bé 1</span>
           <span class="ps-age" id="header-profile-age">6–7t</span>
           <span class="ps-caret">▾</span>
         </button>
 
         <div class="stat-pill star-pill is-clickable" id="star-counter-pill" role="button" tabindex="0" title="Tổng số sao bé đạt được — Bấm để mở Nhà Trên Cây &amp; Đổi Sao!">
-          <span class="stat-icon">⭐</span>
+          <span class="stat-icon sb-wait">⭐</span>
           <span class="stat-val" id="total-stars-count">0</span>
           <span class="stat-label">Sao</span>
         </div>
 
         <div class="stat-pill learned-pill" id="learned-counter-pill" title="Số từ vựng bé đã thuộc">
-          <span class="stat-icon">🎓</span>
+          <span class="stat-icon sb-wait">🎓</span>
           <span class="stat-val" id="total-learned-count">0</span>
           <span class="stat-label">Từ</span>
         </div>
 
         <button class="btn-icon-action" id="btn-parent-modal" type="button" title="Góc Phụ Huynh: Báo cáo 4 kỹ năng, từ bé hay quên, cài đặt giọng, sao lưu &amp; hẹn giờ nghỉ mắt">
-          <span>👨‍👩‍👧</span>
+          <span class="sb-wait">👨‍👩‍👧</span>
           <span class="btn-text-desktop">Phụ huynh</span>
         </button>
 
         <button class="btn-icon-action" id="btn-sound-toggle" type="button" title="Bật/Tắt hiệu ứng âm thanh">
-          <span id="sound-toggle-icon">🔊</span>
+          <span class="sb-wait" id="sound-toggle-icon">🔊</span>
         </button>
       </div>
     </header>
@@ -210,18 +211,18 @@
         <!-- Leo's Daily Quest + Garden + Sticker album -->
         <div class="quest-banner" id="quest-banner">
           <div class="quest-banner-main">
-            <div class="quest-banner-icon" id="quest-banner-icon" aria-hidden="true">🦁</div>
+            <div class="quest-banner-icon sb-wait" id="quest-banner-icon" aria-hidden="true">🦁</div>
             <div class="quest-banner-text">
-              <span class="quest-banner-kicker">⭐ Nhiệm vụ của Leo hôm nay</span>
+              <span class="quest-banner-kicker"><span class="sb-wait">⭐</span> Nhiệm vụ của Leo hôm nay</span>
               <strong id="quest-banner-title">12 thẻ • khoảng 5 phút</strong>
               <span id="quest-banner-sub">Ôn từ cũ và học vài từ mới bằng trò chơi!</span>
             </div>
-            <button type="button" class="quest-start-btn" id="btn-start-quest">▶ Bắt đầu</button>
+            <button type="button" class="quest-start-btn" id="btn-start-quest"><span class="sb-wait">▶</span> Bắt đầu</button>
           </div>
           <div class="quest-banner-side">
             <div class="garden-strip" id="garden-strip" aria-label="Khu vườn của Leo tuần này"></div>
             <button type="button" class="album-open-btn" id="btn-open-album">
-              <span aria-hidden="true">📒</span> Album sticker <strong id="album-count-pill">0</strong>
+              <span class="sb-wait" aria-hidden="true">📒</span> Album sticker <strong id="album-count-pill">0</strong>
             </button>
           </div>
         </div>
@@ -229,14 +230,14 @@
         <!-- TOP 2-MODE SWITCHER: Guided 50-Unit Adventure Map vs Free Explore Library -->
         <div class="home-mode-tabs" id="home-mode-tabs" role="tablist" aria-label="Chọn chế độ học trên Trang chủ">
           <button type="button" class="home-mode-tab active" id="home-tab-journey" role="tab" aria-selected="true">
-            <span class="hmt-icon" aria-hidden="true">🗺️</span>
+            <span class="hmt-icon sb-wait" aria-hidden="true">🗺️</span>
             <div class="hmt-copy">
               <strong>Lộ Trình Theo Chặng (50 Chặng)</strong>
               <span>Dẫn đường từng bước • Đủ 4 kỹ năng Nghe – Nói – Đọc – Viết</span>
             </div>
           </button>
           <button type="button" class="home-mode-tab" id="home-tab-library" role="tab" aria-selected="false">
-            <span class="hmt-icon" aria-hidden="true">📚</span>
+            <span class="hmt-icon sb-wait" aria-hidden="true">📚</span>
             <div class="hmt-copy">
               <strong>Thư Viện Tự Do (Tất Cả Khu)</strong>
               <span>Kho 2.500 từ, Ôn SRS, Truyện, Phim, Trò chơi, Viết &amp; Thi vượt mốc</span>

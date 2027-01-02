@@ -1316,6 +1316,19 @@ test('Signs: every topic and every emoji of the pages, stories and lessons has a
   });
 });
 
+test('Home: while the scripts load, the logo is already drawn and no emoji shows', () => {
+  const Art = require('../storybook-animals.js');
+  const html = read('index.html').replace(/<!--[\s\S]*?-->/g, '');
+  assert(html.includes(`<span class="sb-badge">${ Art.face('leo') }</span>`), 'The logo in index.html is not the drawing of Leo: paste Art.face(\'leo\') there again');
+  assert(/<body class="[^"]*\bsb-undrawn\b/.test(html) && /\.sb-undrawn \.sb-wait \{ visibility: hidden; \}/.test(read('storybook.css')), 'The emoji are not hidden while the page loads');
+  assert(/watchSigns\(\);\s*document\.body\.classList\.remove\('sb-undrawn'\)/.test(read('storybook.js')), 'The signs stay hidden after they are drawn');
+  const part = (from, to) => html.slice(html.indexOf(from), html.indexOf(to));
+  const shown = part('<header class="top-header"', '</header>') + part('<div class="quest-banner" ', '<div class="home-pane-journey"');
+  assert(shown.includes('btn-sound-toggle') && shown.includes('home-tab-library'), 'The top of the home page was not found');
+  const loose = shown.replace(/<(\w+) [^>]*\bsb-wait\b[^>]*>[^<]*<\/\1>/g, '').replace(/<[^>]+>/g, ' ').match(/\p{Extended_Pictographic}/gu);
+  assert(!loose, `Emoji seen before they are drawn, put them in .sb-wait: ${ (loose || []).join(' ') }`);
+});
+
 test('Listening quiz: a round of drawn cards never brings in a card without a drawing', () => {
   const out = vm.runInContext(`
     (function () {

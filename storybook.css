@@ -292,6 +292,9 @@ body.sb-look .top-header {
 .sb-look .sb-badge svg { display: block; width: 100%; height: 100%; }
 .sb-badge * { animation: none !important; }
 
+/* Emoji of the page that are about to be replaced by drawings */
+.sb-undrawn .sb-wait { visibility: hidden; }
+
 .sb-look .brand-name { color: var(--sb-navy); }
 .sb-look .brand-name .highlight { color: #F2542D; }
 .sb-look .brand-tag { color: var(--sb-soft); }

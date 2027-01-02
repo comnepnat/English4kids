@@ -7,7 +7,7 @@
  * - Images, fonts and word-audio MP3s: cache first, so each picture or sound is
  *   downloaded once and then appears instantly.
  */
-const VERSION = 'e4k-v56';
+const VERSION = 'e4k-v57';
 const SHELL_CACHE = `${ VERSION }-shell`;
 const MEDIA_CACHE = `${ VERSION }-media`;
 const VOICE_CACHE = 'e4k-voices'; // recorded sentences: kept when the app is updated, each pack has its own version
@@ -104,8 +104,8 @@ const SHELL_FILES = [
   'little-mode.js',
   'pwa.js',
   'manifest.json',
-  'assets/icons/icon-192.png',
-  'assets/icons/icon-512.png',
+  'assets/icons/icon-192-v2.png',
+  'assets/icons/icon-512-v2.png',
   ...TOPIC_ART,
   ...ANIMAL_CALLS,
   ...LETTER_SOUNDS

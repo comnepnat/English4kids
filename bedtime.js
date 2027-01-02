@@ -304,7 +304,7 @@
         updateMediaSession(
           `${ book.titleEn } (Trang ${ pageIdx + 1 }/${ pages.length })`,
           book.titleVi,
-          'assets/icons/icon-512.png'
+          'assets/icons/icon-512-v2.png'
         );
 
         const okEn = await playStudioMp3(mp3Url, page.en, token);
@@ -339,7 +339,7 @@
         updateMediaSession(
           `${ card.en } — ${ card.vi }`,
           `${ topic.titleVi } (${ topic.level })`,
-          'assets/icons/icon-512.png'
+          'assets/icons/icon-512-v2.png'
         );
 
         const okWord = await speakEnglishAsync(card.en, 0.88, token);
